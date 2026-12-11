@@ -1,0 +1,118 @@
+spring:
+  application:
+    name: devfolio-api
+  autoconfigure:
+    exclude:
+      # La autenticación es propia (JWT + TOTP): sin usuario "user" con contraseña generada
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  threads:
+    virtual:
+      enabled: true            # Java 25: hilos virtuales para I/O (Gemini, MinIO, healthchecks)
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/devfolio}
+    username: ${DB_USER:devfolio}
+    password: ${DB_PASSWORD:devfolio}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:8}   # servidor modesto: pocas conexiones bastan
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate       # el esquema lo manda Flyway, Hibernate solo valida
+  flyway:
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
+      republish-outstanding-events-on-restart: true
+  ai:
+    model:
+      chat: ${AI_CHAT_PROVIDER:google-genai}
+      embedding:
+        text: ${AI_EMBEDDING_PROVIDER:google-genai}
+      image: none            # no usamos imagen/voz: evita crear clientes innecesarios
+      audio:
+        speech: none
+        transcription: none
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:}
+        chat:
+          options:
+            model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+            temperature: 0.3
+            max-output-tokens: 1024
+        embedding:
+          api-key: ${GEMINI_API_KEY:}
+          text:
+            options:
+              model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+              dimensions: 768
+    vectorstore:
+      pgvector:
+        initialize-schema: false   # la tabla la crea Flyway (V5)
+        table-name: document_embeddings
+        dimensions: 768
+        distance-type: COSINE_DISTANCE
+        index-type: HNSW
+
+server:
+  forward-headers-strategy: framework
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    version: '@project.version@'
+
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:false}
+
+app:
+  security:
+    jwt-secret: ${APP_JWT_SECRET}
+    encryption-key: ${APP_ENCRYPTION_KEY}
+    cookie-name: evervc_session
+    cookie-secure: ${APP_COOKIE_SECURE:true}
+    session-minutes: ${APP_SESSION_MINUTES:480}
+    hash-salt: ${APP_HASH_SALT:change-me}
+    admin-email: ${APP_ADMIN_EMAIL:}
+    admin-password: ${APP_ADMIN_PASSWORD:}
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:3000}
+  storage:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+    bucket: ${MINIO_BUCKET:devfolio-media}
+    public-url: ${MINIO_PUBLIC_URL:http://localhost:9000}
+  ai:
+    chat-requests-per-minute: ${AI_CHAT_PER_MINUTE:5}
+    chat-requests-per-day: ${AI_CHAT_PER_DAY:40}
+    top-k: 6
+    similarity-threshold: 0.55
+    turnstile-secret: ${TURNSTILE_SECRET:}
+  web:
+    revalidate-url: ${WEB_REVALIDATE_URL:}
+    revalidate-secret: ${WEB_REVALIDATE_SECRET:}

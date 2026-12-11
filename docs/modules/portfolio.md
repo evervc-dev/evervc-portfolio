@@ -1,0 +1,36 @@
+# Módulo `portfolio`
+
+Perfil, proyectos, skills, experiencia y certificaciones, en dos idiomas; con estado de salud en vivo de cada proyecto.
+
+**Paquete:** `com.evervc.devfolio.portfolio` · **Eventos:** `ProjectPublished`, `ProjectUnpublished`, `PortfolioChanged`
+
+## Requisitos funcionales
+
+| ID | Requisito | Verificado por |
+|---|---|---|
+| PORT-FR-01 | El público obtiene en una llamada perfil + proyectos destacados + skills + experiencia + certificaciones, en su idioma | `ApiFlowIT#publicPortfolioIsLocalized` |
+| PORT-FR-02 | Los textos traducibles se guardan como `{es, en}` y caen al español si falta el inglés | `ApiFlowIT` paso 9 |
+| PORT-FR-03 | CRUD admin de proyectos, skills, experiencias y certificaciones; edición del perfil (fila única) | `resource-manager` (admin) · manual |
+| PORT-FR-04 | Proyecto con estado DRAFT/PUBLISHED/ARCHIVED; solo PUBLISHED es público | `PortfolioService` |
+| PORT-FR-05 | Publicar/despublicar un proyecto lo indexa/desindexa para el RAG | evento → `ai` |
+| PORT-FR-06 | Si un proyecto tiene `healthUrl`, se sondea cada 5 min y se muestra UP / DEGRADED / DOWN | `ProjectHealthMonitor` · badge en la web |
+| PORT-FR-07 | Cualquier cambio revalida las páginas del portafolio en la web | `PortfolioChanged` → `revalidation` |
+
+## Requisitos no funcionales
+- PORT-NFR-01 · El sondeo de salud usa timeout de 5 s, no bloquea peticiones y su estado vive en memoria (no escribe en la BD cada 5 min).
+- PORT-NFR-02 · Lecturas públicas cacheadas por la web (ISR); la API no recibe tráfico por visita.
+
+## API
+
+| Método | Ruta | Notas |
+|---|---|---|
+| GET | `/api/v1/public/portfolio?locale=` | Vista completa de la landing |
+| GET | `/api/v1/public/projects?locale=` | Proyectos publicados |
+| GET | `/api/v1/public/projects/{slug}?locale=` | Detalle (Markdown) |
+| GET | `/api/v1/public/projects/status` | `{slug: UP\|DEGRADED\|DOWN\|UNKNOWN}` |
+| GET/POST/PUT/DELETE | `/api/v1/admin/portfolio/{projects\|skills\|experiences\|certifications}[/{id}]` | CRUD |
+| GET/PUT | `/api/v1/admin/portfolio/profile` | Perfil |
+
+## Datos (V3)
+`profile` (id=1), `projects` (slug, `title`/`summary`/`body` JSONB, `stack` text[], urls, `featured`, `sort_order`,
+`status`), `skills` (categoría, nivel 1–5), `experiences`, `certifications`. Semilla en V7 con marcadores `[EDITAR]`.

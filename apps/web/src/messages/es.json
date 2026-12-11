@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "title": "Ever · Backend & Cloud Developer",
+    "description": "Portafolio y blog técnico de Ever: APIs seguras con Spring, infraestructura self-hosted y un asistente IA que responde sobre su experiencia."
+  },
+  "nav": {
+    "projects": "Proyectos",
+    "stack": "Stack",
+    "experience": "Experiencia",
+    "blog": "Blog",
+    "search": "Buscar",
+    "menu": "Abrir menú",
+    "close": "Cerrar menú",
+    "theme": "Cambiar tema",
+    "language": "Idioma",
+    "terminal": "Modo terminal",
+    "skip": "Saltar al contenido",
+    "apps": "Accesos rápidos",
+    "assistant": "Asistente IA",
+    "rss": "RSS",
+    "source": "Código"
+  },
+  "hero": {
+    "available": "Disponible para nuevos proyectos",
+    "unavailable": "Actualmente no disponible",
+    "cta": "Ver proyectos",
+    "ask": "Pregúntale a mi IA",
+    "cv": "Descargar CV",
+    "cvEs": "CV en español",
+    "cvEn": "CV in English",
+    "terminalHint": "o abre el modo terminal"
+  },
+  "stack": {
+    "eyebrow": "02 · Stack",
+    "title": "Herramientas con las que construyo y despliego",
+    "all": "Todo",
+    "BACKEND": "Backend",
+    "CLOUD_DEVOPS": "Cloud & DevOps",
+    "SECURITY": "Seguridad",
+    "FRONTEND": "Frontend",
+    "DATA": "Datos",
+    "AI": "IA",
+    "level": "Nivel {level} de 5",
+    "levels": {
+      "1": "Explorando",
+      "2": "Básico",
+      "3": "Sólido",
+      "4": "Avanzado",
+      "5": "Experto"
+    }
+  },
+  "projects": {
+    "eyebrow": "01 · Proyectos",
+    "title": "Cosas que he construido y que siguen en producción",
+    "all": "Ver todos los proyectos",
+    "code": "Código",
+    "demo": "Demo",
+    "details": "Ver arquitectura",
+    "architecture": "Arquitectura",
+    "challenges": "Retos resueltos",
+    "stack": "Stack",
+    "status": {
+      "UP": "En línea",
+      "DEGRADED": "Lento",
+      "DOWN": "Caído",
+      "UNKNOWN": "Sin datos"
+    },
+    "statusDetail": "{latency} ms · comprobado {when}",
+    "emptyTitle": "Aún no hay proyectos publicados",
+    "emptyBody": "Los proyectos aparecerán aquí en cuanto se publiquen desde el panel.",
+    "back": "Volver a proyectos",
+    "updated": "Actualizado {date}"
+  },
+  "experience": {
+    "eyebrow": "03 · Experiencia",
+    "title": "Trayectoria",
+    "present": "Actualidad",
+    "certifications": "Certificaciones",
+    "credential": "Ver credencial",
+    "emptyTitle": "Experiencia en camino",
+    "emptyBody": "Esta sección se está completando."
+  },
+  "blog": {
+    "eyebrow": "04 · Blog",
+    "title": "Notas técnicas",
+    "subtitle": "Lo que aprendo construyendo, explicado sin humo.",
+    "all": "Ver todos los artículos",
+    "readingTime": "{minutes} min de lectura",
+    "allTags": "Todos",
+    "filter": "Filtrar por etiqueta",
+    "emptyTitle": "Todavía no hay artículos",
+    "emptyBody": "El primero está en el horno. Mientras tanto, puedes preguntarle a la IA por mis proyectos.",
+    "emptyCta": "Preguntar a la IA",
+    "toc": "En este artículo",
+    "related": "Sigue leyendo",
+    "share": "Compartir",
+    "copyLink": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "translation": "Read in English",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {page} de {total}",
+    "reactions": {
+      "LIKE": "Me gusta",
+      "INSIGHTFUL": "Útil",
+      "MIND_BLOWN": "Increíble"
+    },
+    "views": "{count, plural, one {# lectura} other {# lecturas}}",
+    "back": "Volver al blog"
+  },
+  "contact": {
+    "eyebrow": "05 · Contacto",
+    "title": "¿Construimos algo juntos?",
+    "body": "Escríbeme o pregúntale primero a mi asistente IA: conoce mis proyectos y artículos.",
+    "email": "Escribir un correo",
+    "copy": "Copiar correo",
+    "copied": "Correo copiado"
+  },
+  "chat": {
+    "open": "Abrir asistente IA",
+    "title": "Asistente de Ever",
+    "subtitle": "Responde con fuentes de mis proyectos y artículos",
+    "placeholder": "Pregunta sobre mi experiencia, stack o artículos…",
+    "send": "Enviar",
+    "close": "Cerrar asistente",
+    "sources": "Fuentes",
+    "thinking": "Buscando en el portafolio…",
+    "error": "No pude responder ahora. Inténtalo en un momento.",
+    "rateLimited": "Has hecho muchas preguntas seguidas. Espera un minuto.",
+    "disclaimer": "Respuestas generadas por IA a partir del contenido del sitio. Pueden contener errores.",
+    "suggestions": [
+      "¿Qué experiencia tiene con Spring Security?",
+      "¿Cómo despliega sus proyectos?",
+      "¿Qué stack usó en evervc.dev?"
+    ],
+    "clear": "Nueva conversación"
+  },
+  "command": {
+    "placeholder": "Busca páginas, proyectos, artículos… o haz una pregunta",
+    "pages": "Páginas",
+    "projects": "Proyectos",
+    "posts": "Artículos",
+    "actions": "Acciones",
+    "ask": "Preguntar a la IA: \"{query}\"",
+    "theme": "Cambiar tema claro/oscuro",
+    "language": "Switch to English",
+    "terminal": "Abrir modo terminal",
+    "cv": "Descargar CV",
+    "empty": "Sin resultados. Pulsa Enter para preguntarle a la IA.",
+    "hint": "Navega con ↑ ↓ · Enter para abrir · Esc para cerrar"
+  },
+  "terminal": {
+    "welcome": "Bienvenido a evervc.dev — escribe 'help' para ver los comandos.",
+    "notFound": "comando no encontrado: {cmd}. Prueba 'help'."
+  },
+  "footer": {
+    "built": "Hecho con Spring Boot, Next.js y mucho café. Autoalojado en Coolify.",
+    "source": "Código fuente",
+    "version": "versión {version}"
+  },
+  "notFound": {
+    "title": "404 · Esta ruta no existe",
+    "body": "Quizás el artículo cambió de nombre. Prueba la búsqueda con ⌘K.",
+    "home": "Volver al inicio"
+  }
+}

@@ -1,0 +1,49 @@
+@startuml
+title <size:24>devfolio</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("devfolio_boundary", "devfolio", $tags="") {
+  Container_Boundary("devfolio.devfolio_boundary", "devfolio", $tags="") {
+    Component(devfolio.devfolio.Analytics, "Analytics", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.Shared, "Shared", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.Auth, "Auth", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.Blog, "Blog", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.Media, "Media", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.Portfolio, "Portfolio", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.AI, "AI", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.Revalidation, "Revalidation", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(devfolio.devfolio.Auth, devfolio.devfolio.Shared, "uses", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Blog, devfolio.devfolio.Shared, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Blog, devfolio.devfolio.Shared, "uses", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Media, devfolio.devfolio.Shared, "uses", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Portfolio, devfolio.devfolio.Shared, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.AI, devfolio.devfolio.Portfolio, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.AI, devfolio.devfolio.Blog, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.AI, devfolio.devfolio.Shared, "uses", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Revalidation, devfolio.devfolio.Portfolio, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Revalidation, devfolio.devfolio.Blog, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Revalidation, devfolio.devfolio.Shared, "uses", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Analytics, devfolio.devfolio.AI, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Analytics, devfolio.devfolio.Auth, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Analytics, devfolio.devfolio.Blog, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

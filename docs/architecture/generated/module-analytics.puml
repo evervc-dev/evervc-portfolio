@@ -1,0 +1,35 @@
+@startuml
+title <size:24>Analytics</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("devfolio_boundary", "devfolio", $tags="") {
+  Container_Boundary("devfolio.devfolio_boundary", "devfolio", $tags="") {
+    Component(devfolio.devfolio.Analytics, "Analytics", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.Auth, "Auth", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.Blog, "Blog", $techn="Module", $descr="", $tags="", $link="")
+    Component(devfolio.devfolio.AI, "AI", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(devfolio.devfolio.AI, devfolio.devfolio.Blog, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Analytics, devfolio.devfolio.AI, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Analytics, devfolio.devfolio.Auth, "listens to", $techn="", $tags="", $link="")
+Rel(devfolio.devfolio.Analytics, devfolio.devfolio.Blog, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

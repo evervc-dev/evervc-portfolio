@@ -1,0 +1,191 @@
+package com.evervc.devfolio;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.evervc.devfolio.support.FakeAiConfig;
+import com.evervc.devfolio.support.IntegrationTest;
+import dev.samstevens.totp.code.DefaultCodeGenerator;
+import jakarta.servlet.http.Cookie;
+import java.time.Instant;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+/**
+ * Recorrido end-to-end del backend: login 2FA → publicar artículo → evento → embeddings → chat RAG con fuentes.
+ * Los pasos comparten estado a propósito (como lo haría un usuario real), por eso van ordenados.
+ */
+@IntegrationTest
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class ApiFlowIT {
+
+    static Cookie session;
+    static String postId;
+
+    @Autowired MockMvc mvc;
+    @Autowired JdbcClient jdbc;
+
+    @Test @Order(1)
+    void wrongPasswordIsRejectedWithGenericMessage() throws Exception {
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"admin@evervc.dev\",\"password\":\"nope-nope-nope\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("Credenciales inválidas"));
+    }
+
+    @Test @Order(2)
+    void firstLoginEnrollsTotpAndSetsHttpOnlyCookie() throws Exception {
+        String body = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"admin@evervc.dev\",\"password\":\"correct-horse-battery\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.step").value("TOTP_SETUP"))
+                .andReturn().getResponse().getContentAsString();
+        String challenge = field(body, "challenge");
+        String secret = field(body, "secret");
+
+        mvc.perform(post("/api/v1/auth/totp").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"challenge\":\"" + challenge + "\",\"code\":\"000000\"}"))
+                .andExpect(status().isUnauthorized());
+
+        String code = new DefaultCodeGenerator().generate(secret, Math.floorDiv(Instant.now().getEpochSecond(), 30));
+        MvcResult ok = mvc.perform(post("/api/v1/auth/totp").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"challenge\":\"" + challenge + "\",\"code\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Set-Cookie", org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("HttpOnly"),
+                        org.hamcrest.Matchers.containsString("SameSite=Strict"))))
+                .andReturn();
+        session = ok.getResponse().getCookie("evervc_session");
+        assertThat(session).isNotNull();
+
+        mvc.perform(get("/api/v1/auth/me").cookie(session)).andExpect(status().isOk()).andExpect(jsonPath("$.email").value("admin@evervc.dev"));
+        mvc.perform(get("/api/v1/auth/me")).andExpect(status().isUnauthorized());
+
+        // Segundo login: ya no ofrece enrolar, exige TOTP.
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"admin@evervc.dev\",\"password\":\"correct-horse-battery\"}"))
+                .andExpect(jsonPath("$.step").value("TOTP"));
+    }
+
+    @Test @Order(3)
+    void adminMutationsRequireAntiCsrfHeader() throws Exception {
+        mvc.perform(post("/api/v1/admin/posts").cookie(session).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test @Order(4)
+    void publishingAPostMakesItPublicAndIndexesIt() throws Exception {
+        String created = mvc.perform(post("/api/v1/admin/posts").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"locale":"es","title":"Spring Security con JWT en cookies",
+                                 "contentMd":"## Por qué cookies\\nSpring Security valida el JWT en una cookie HttpOnly. Docker y Coolify lo despliegan.",
+                                 "tags":["Spring Security","Docker"]}"""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.slug").value("spring-security-con-jwt-en-cookies"))
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andReturn().getResponse().getContentAsString();
+        postId = field(created, "id");
+
+        mvc.perform(get("/api/v1/public/posts/spring-security-con-jwt-en-cookies")).andExpect(status().isNotFound());
+
+        mvc.perform(post("/api/v1/admin/posts/" + postId + "/status").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PUBLISHED\"}"))
+                .andExpect(jsonPath("$.status").value("PUBLISHED"));
+
+        mvc.perform(get("/api/v1/public/posts?locale=es&tag=docker"))
+                .andExpect(jsonPath("$.items[0].title").value("Spring Security con JWT en cookies"))
+                .andExpect(jsonPath("$.items[0].tags.length()").value(2));
+
+        // El listener de Modulith es asíncrono y post-commit: esperamos a que aparezcan los embeddings.
+        long chunks = 0;
+        for (int i = 0; i < 50 && chunks == 0; i++) {
+            Thread.sleep(100);
+            chunks = jdbc.sql("select count(*) from document_embeddings where metadata->>'slug' = ?")
+                    .param("spring-security-con-jwt-en-cookies").query(Long.class).single();
+        }
+        assertThat(chunks).isPositive();
+    }
+
+    @Test @Order(5)
+    void viewsAndReactionsAreAnonymousAndIdempotent() throws Exception {
+        String slug = "/api/v1/public/posts/spring-security-con-jwt-en-cookies";
+        mvc.perform(post(slug + "/views")).andExpect(status().isNoContent());
+        mvc.perform(post(slug + "/views")).andExpect(status().isNoContent());
+        mvc.perform(post(slug + "/reactions").contentType(MediaType.APPLICATION_JSON).content("{\"kind\":\"LIKE\"}"))
+                .andExpect(jsonPath("$.counts.LIKE").value(1))
+                .andExpect(jsonPath("$.views").value(1));
+        mvc.perform(post(slug + "/reactions").contentType(MediaType.APPLICATION_JSON).content("{\"kind\":\"LIKE\"}"))
+                .andExpect(jsonPath("$.counts.LIKE").doesNotExist());
+        mvc.perform(post(slug + "/reactions").contentType(MediaType.APPLICATION_JSON).content("{\"kind\":\"HACK\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test @Order(6)
+    void chatStreamsSourcesThenTokensAndIsRateLimited() throws Exception {
+        String req = "{\"question\":\"¿Qué experiencia tiene con Spring Security y Docker?\",\"locale\":\"es\"}";
+        MvcResult started = mvc.perform(post("/api/v1/public/ai/chat").contentType(MediaType.APPLICATION_JSON).content(req))
+                .andExpect(request().asyncStarted()).andReturn();
+        String sse = mvc.perform(asyncDispatch(started)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertThat(sse).contains("event:sources").contains("spring-security-con-jwt-en-cookies")
+                .contains("event:token").contains("event:done");
+        assertThat(sse.indexOf("event:sources")).isLessThan(sse.indexOf("event:token"));
+        assertThat(String.join("", sse.lines().filter(l -> l.startsWith("data:")).map(l -> l.substring(5)).toList()))
+                .contains("JWT en cookies");
+
+        // Límite de 3/min en tests: la 1ª ya contó; 2 más pasan y la siguiente es 429.
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post("/api/v1/public/ai/chat").contentType(MediaType.APPLICATION_JSON).content(req)).andReturn();
+        }
+        mvc.perform(post("/api/v1/public/ai/chat").contentType(MediaType.APPLICATION_JSON).content(req))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test @Order(7)
+    void dashboardAggregatesAuditTrail() throws Exception {
+        Thread.sleep(500);
+        mvc.perform(get("/api/v1/admin/analytics").cookie(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.publishedPosts").value(1))
+                .andExpect(jsonPath("$.failedLogins").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)))
+                .andExpect(jsonPath("$.topQuestions[0].times").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+    }
+
+    @Test @Order(8)
+    void unpublishingRemovesEmbeddings() throws Exception {
+        mvc.perform(post("/api/v1/admin/posts/" + postId + "/status").cookie(session).header("X-Evervc-Admin", "1")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ARCHIVED\"}")).andExpect(status().isOk());
+        long chunks = 1;
+        for (int i = 0; i < 50 && chunks > 0; i++) {
+            Thread.sleep(100);
+            chunks = jdbc.sql("select count(*) from document_embeddings where metadata->>'sourceId' = ?").param(postId).query(Long.class).single();
+        }
+        assertThat(chunks).isZero();
+    }
+
+    @Test @Order(9)
+    void publicPortfolioIsLocalized() throws Exception {
+        mvc.perform(get("/api/v1/public/portfolio?locale=en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.featuredProjects[0].slug").value("evervc-dev"))
+                .andExpect(jsonPath("$.featuredProjects[0].title").value("evervc.dev — Portfolio with a RAG assistant"));
+        mvc.perform(get("/api/v1/admin/portfolio/projects")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+    }
+
+    private static String field(String json, String name) {
+        Matcher m = Pattern.compile("\"" + name + "\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        assertThat(m.find()).as("campo %s en %s", name, json).isTrue();
+        return m.group(1);
+    }
+}

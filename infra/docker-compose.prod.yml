@@ -1,0 +1,83 @@
+# Producción (referencia para Coolify "Docker Compose" o para un `docker compose up` directo).
+# Imágenes desde GHCR, versiones fijadas por SemVer. Límites de memoria pensados para un servidor
+# compartido de 12 GB: el stack completo cabe en ~1.9 GB.
+#   cp infra/.env.prod.example infra/.env.prod   # y rellena los secretos
+#   docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d
+name: evervc
+
+x-restart: &restart
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  web:
+    <<: *restart
+    image: ghcr.io/evervc-dev/devfolio-web:${WEB_VERSION:-latest}
+    environment:
+      API_INTERNAL_URL: http://api:8080
+      REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:?}
+    depends_on:
+      api: { condition: service_healthy }
+    mem_limit: 384m
+    cpus: 1.0
+    ports: ["127.0.0.1:3000:3000"]   # lo publica Cloudflare Tunnel / el proxy de Coolify
+
+  api:
+    <<: *restart
+    image: ghcr.io/evervc-dev/devfolio-api:${API_VERSION:-latest}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/devfolio
+      DB_USER: devfolio
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?}
+      APP_HASH_SALT: ${APP_HASH_SALT:?}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:?}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?}
+      APP_CORS_ORIGINS: https://evervc.dev
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:?}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?}
+      MINIO_PUBLIC_URL: https://media.evervc.dev
+      WEB_REVALIDATE_URL: http://web:3000/api/revalidate
+      WEB_REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio: { condition: service_started }
+    mem_limit: 768m        # la JVM usa el 75 % (MaxRAMPercentage) → ~576 MB de heap máx.
+    cpus: 1.5
+    ports: ["127.0.0.1:8080:8080"]
+
+  postgres:
+    <<: *restart
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: devfolio
+      POSTGRES_USER: devfolio
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "work_mem=8MB", "-c", "max_connections=40"]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devfolio"]
+      interval: 10s
+      retries: 10
+    mem_limit: 512m
+
+  minio:
+    <<: *restart
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+    volumes: [miniodata:/data]
+    ports: ["127.0.0.1:9000:9000"]   # media.evervc.dev → solo lectura pública del prefijo public/
+    mem_limit: 256m
+
+volumes:
+  pgdata:
+  miniodata:

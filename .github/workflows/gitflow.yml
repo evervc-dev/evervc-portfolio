@@ -1,0 +1,39 @@
+name: Gitflow · reglas de PR
+
+# Hace cumplir el flujo: qué rama puede entrar en cuál, y que main solo reciba versiones nuevas.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  branch-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Origen permitido para el destino
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          echo "$HEAD → $BASE"
+          case "$BASE" in
+            main)    [[ "$HEAD" =~ ^(release|hotfix)/ ]] || { echo "::error::A main solo entran release/* y hotfix/*"; exit 1; } ;;
+            develop) [[ "$HEAD" == main || "$HEAD" =~ ^(feature|bugfix|release|hotfix|docs|chore)/ ]] || { echo "::error::Nombre de rama no válido para develop"; exit 1; } ;;
+            release/*) [[ "$HEAD" =~ ^(bugfix|docs)/ ]] || { echo "::error::En una release solo bugfix/* o docs/*"; exit 1; } ;;
+          esac
+      - name: Nombre de release/hotfix con SemVer
+        env:
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD" =~ ^(release|hotfix)/ ]]; then
+            [[ "$HEAD" =~ ^(release|hotfix)/(api|web|all)-[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Usa release/<api|web|all>-X.Y.Z"; exit 1; }
+          fi
+
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Título en Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          [[ "$TITLE" =~ ^(feat|fix|docs|chore|refactor|perf|test|build|ci|style|revert)(\([a-z0-9-]+\))?!?:\ .+ ]] \
+            || { echo "::error::El título debe seguir Conventional Commits (p. ej. 'feat(blog): reacciones')"; exit 1; }

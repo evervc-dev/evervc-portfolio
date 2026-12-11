@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "title": "Ever · Backend & Cloud Developer",
+    "description": "Ever's portfolio and tech blog: secure Spring APIs, self-hosted infrastructure and an AI assistant that answers questions about his work."
+  },
+  "nav": {
+    "projects": "Projects",
+    "stack": "Stack",
+    "experience": "Experience",
+    "blog": "Blog",
+    "search": "Search",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "theme": "Toggle theme",
+    "language": "Language",
+    "terminal": "Terminal mode",
+    "skip": "Skip to content",
+    "apps": "Quick access",
+    "assistant": "AI assistant",
+    "rss": "RSS",
+    "source": "Source"
+  },
+  "hero": {
+    "available": "Available for new projects",
+    "unavailable": "Not available right now",
+    "cta": "See projects",
+    "ask": "Ask my AI",
+    "cv": "Download CV",
+    "cvEs": "CV en español",
+    "cvEn": "CV in English",
+    "terminalHint": "or open terminal mode"
+  },
+  "stack": {
+    "eyebrow": "02 · Stack",
+    "title": "Tools I build and ship with",
+    "all": "All",
+    "BACKEND": "Backend",
+    "CLOUD_DEVOPS": "Cloud & DevOps",
+    "SECURITY": "Security",
+    "FRONTEND": "Frontend",
+    "DATA": "Data",
+    "AI": "AI",
+    "level": "Level {level} of 5",
+    "levels": {
+      "1": "Exploring",
+      "2": "Basic",
+      "3": "Solid",
+      "4": "Advanced",
+      "5": "Expert"
+    }
+  },
+  "projects": {
+    "eyebrow": "01 · Projects",
+    "title": "Things I've built that are still running in production",
+    "all": "See all projects",
+    "code": "Code",
+    "demo": "Demo",
+    "details": "See architecture",
+    "architecture": "Architecture",
+    "challenges": "Challenges solved",
+    "stack": "Stack",
+    "status": {
+      "UP": "Online",
+      "DEGRADED": "Slow",
+      "DOWN": "Down",
+      "UNKNOWN": "No data"
+    },
+    "statusDetail": "{latency} ms · checked {when}",
+    "emptyTitle": "No published projects yet",
+    "emptyBody": "Projects will show up here as soon as they are published from the admin panel.",
+    "back": "Back to projects",
+    "updated": "Updated {date}"
+  },
+  "experience": {
+    "eyebrow": "03 · Experience",
+    "title": "Career",
+    "present": "Present",
+    "certifications": "Certifications",
+    "credential": "View credential",
+    "emptyTitle": "Experience coming soon",
+    "emptyBody": "This section is being filled in."
+  },
+  "blog": {
+    "eyebrow": "04 · Blog",
+    "title": "Tech notes",
+    "subtitle": "What I learn while building, explained without the fluff.",
+    "all": "See all posts",
+    "readingTime": "{minutes} min read",
+    "allTags": "All",
+    "filter": "Filter by tag",
+    "emptyTitle": "No posts yet",
+    "emptyBody": "The first one is in the oven. Meanwhile, ask the AI about my projects.",
+    "emptyCta": "Ask the AI",
+    "toc": "On this page",
+    "related": "Keep reading",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "translation": "Leer en español",
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {total}",
+    "reactions": {
+      "LIKE": "Like",
+      "INSIGHTFUL": "Insightful",
+      "MIND_BLOWN": "Mind-blowing"
+    },
+    "views": "{count, plural, one {# read} other {# reads}}",
+    "back": "Back to blog"
+  },
+  "contact": {
+    "eyebrow": "05 · Contact",
+    "title": "Shall we build something together?",
+    "body": "Email me, or ask my AI assistant first: it knows my projects and posts.",
+    "email": "Send an email",
+    "copy": "Copy email",
+    "copied": "Email copied"
+  },
+  "chat": {
+    "open": "Open AI assistant",
+    "title": "Ever's assistant",
+    "subtitle": "Answers with sources from my projects and posts",
+    "placeholder": "Ask about my experience, stack or posts…",
+    "send": "Send",
+    "close": "Close assistant",
+    "sources": "Sources",
+    "thinking": "Searching the portfolio…",
+    "error": "I couldn't answer right now. Please try again shortly.",
+    "rateLimited": "You've asked a lot in a row. Wait a minute.",
+    "disclaimer": "AI-generated answers based on this site's content. They may contain mistakes.",
+    "suggestions": [
+      "What experience does he have with Spring Security?",
+      "How does he deploy his projects?",
+      "What stack powers evervc.dev?"
+    ],
+    "clear": "New conversation"
+  },
+  "command": {
+    "placeholder": "Search pages, projects, posts… or ask a question",
+    "pages": "Pages",
+    "projects": "Projects",
+    "posts": "Posts",
+    "actions": "Actions",
+    "ask": "Ask the AI: \"{query}\"",
+    "theme": "Toggle light/dark theme",
+    "language": "Cambiar a español",
+    "terminal": "Open terminal mode",
+    "cv": "Download CV",
+    "empty": "No results. Press Enter to ask the AI.",
+    "hint": "Navigate with ↑ ↓ · Enter to open · Esc to close"
+  },
+  "terminal": {
+    "welcome": "Welcome to evervc.dev — type 'help' to see the commands.",
+    "notFound": "command not found: {cmd}. Try 'help'."
+  },
+  "footer": {
+    "built": "Built with Spring Boot, Next.js and a lot of coffee. Self-hosted on Coolify.",
+    "source": "Source code",
+    "version": "version {version}"
+  },
+  "notFound": {
+    "title": "404 · This route doesn't exist",
+    "body": "Maybe the post was renamed. Try searching with ⌘K.",
+    "home": "Back home"
+  }
+}

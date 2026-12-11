@@ -1,0 +1,14 @@
+# Secretos y entornos locales
+.env
+.env.*
+!.env.example
+!.env.prod.example
+infra/.env.prod
+
+# IDE / SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Las apps tienen su propio .gitignore (target/, node_modules/, .next/…)

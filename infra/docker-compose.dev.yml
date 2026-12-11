@@ -1,0 +1,31 @@
+# Entorno local: solo la infraestructura. La API y la web corren con ./mvnw y npm run dev.
+#   docker compose -f infra/docker-compose.dev.yml up -d
+name: evervc-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: devfolio
+      POSTGRES_USER: devfolio
+      POSTGRES_PASSWORD: devfolio
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devfolio"]
+      interval: 5s
+      retries: 10
+
+  minio:
+    # MinIO "original" ya no publica imágenes abiertas: usamos la build de Chainguard
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+
+volumes:
+  pgdata:
+  miniodata:

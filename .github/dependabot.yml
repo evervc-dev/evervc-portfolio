@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /apps/api
+    schedule: { interval: weekly }
+    target-branch: develop
+    groups: { spring: { patterns: ["org.springframework*"] } }
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule: { interval: weekly }
+    target-branch: develop
+    groups: { next-react: { patterns: ["next", "react", "react-dom", "eslint-config-next"] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    target-branch: develop
