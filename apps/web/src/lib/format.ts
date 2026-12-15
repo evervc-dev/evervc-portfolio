@@ -3,6 +3,17 @@ export function formatDate(iso: string | null | undefined, locale: string, opts:
   return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-ES", opts).format(new Date(iso));
 }
 
+/**
+ * Fecha de calendario ("2025-02-07") como "feb 2025". Se formatea en UTC: con la zona local (UTC−6)
+ * el 1 de un mes caía en el mes anterior. Un 1 de enero significa "solo conozco el año" y se muestra "2021".
+ */
+export function formatMonthYear(iso: string | null | undefined, locale: string) {
+  if (!iso) return "";
+  const yearOnly = /^\d{4}-01-01/.test(iso);
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-ES", yearOnly ? { year: "numeric", timeZone: "UTC" } : { month: "short", year: "numeric", timeZone: "UTC" })
+    .format(new Date(iso.slice(0, 10)));
+}
+
 export function relativeTime(iso: string | null | undefined, locale: string) {
   if (!iso) return "";
   const diff = (new Date(iso).getTime() - Date.now()) / 1000;

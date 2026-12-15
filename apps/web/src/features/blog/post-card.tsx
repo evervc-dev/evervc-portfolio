@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SmartImage } from "@/components/ui/smart-image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ export async function PostCard({ post }: { post: Post }) {
     <article className="group card lift relative flex h-full flex-col overflow-hidden">
       {post.coverImageUrl && (
         <div className="relative aspect-[16/9] overflow-hidden bg-surface-2">
-          <Image src={post.coverImageUrl} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+          <SmartImage src={post.coverImageUrl} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         </div>
       )}
       <div className="flex flex-1 flex-col gap-3 p-6">

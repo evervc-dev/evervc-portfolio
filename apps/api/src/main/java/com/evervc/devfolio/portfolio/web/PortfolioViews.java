@@ -43,8 +43,22 @@ final class PortfolioViews {
                 p.getUpdatedAt().toString());
     }
 
-    static SkillView skill(Skill s) {
-        return new SkillView(s.getName(), s.getCategory().name(), s.getLevel(), s.getIcon());
+    /**
+     * Skills agrupadas: primero por el orden de su categoría y luego por el suyo. Cada una lleva el nombre de la
+     * categoría, que la web usa como clave en stack.json (el orden de aparición es el orden de los grupos).
+     */
+    static List<SkillView> skills(List<SkillCategory> categories, List<Skill> skills) {
+        Map<java.util.UUID, Integer> rank = new java.util.HashMap<>();
+        Map<java.util.UUID, String> names = new java.util.HashMap<>();
+        for (int i = 0; i < categories.size(); i++) {
+            rank.put(categories.get(i).getId(), i);
+            names.put(categories.get(i).getId(), categories.get(i).getName());
+        }
+        return skills.stream()
+                .filter(s -> rank.containsKey(s.getCategoryId()))
+                .sorted(java.util.Comparator.<Skill>comparingInt(s -> rank.get(s.getCategoryId())).thenComparingInt(Skill::getDisplayOrder))
+                .map(s -> new SkillView(s.getName(), names.get(s.getCategoryId()), s.getLevel(), s.getIcon()))
+                .toList();
     }
 
     static ExperienceView experience(Experience e, String loc) {

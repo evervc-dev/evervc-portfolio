@@ -6,11 +6,9 @@ import java.util.UUID;
 @Entity
 @Table(name = "skills")
 public class Skill {
-    public enum Category { BACKEND, CLOUD_DEVOPS, SECURITY, FRONTEND, DATA, AI }
-
     @Id private UUID id;
     @Column(nullable = false) private String name;
-    @Enumerated(EnumType.STRING) @Column(nullable = false) private Category category;
+    @Column(name = "category_id", nullable = false) private UUID categoryId;
     /** 1–5: autoevaluación de dominio. */
     @Column(nullable = false) private int level;
     private String icon;
@@ -18,14 +16,14 @@ public class Skill {
 
     protected Skill() {}
 
-    public Skill(String name, Category category, int level, String icon, int displayOrder) {
+    public Skill(String name, UUID categoryId, int level, String icon, int displayOrder) {
         this.id = UUID.randomUUID();
-        update(name, category, level, icon, displayOrder);
+        update(name, categoryId, level, icon, displayOrder);
     }
 
-    public void update(String name, Category category, int level, String icon, int displayOrder) {
+    public void update(String name, UUID categoryId, int level, String icon, int displayOrder) {
         this.name = name;
-        this.category = category;
+        this.categoryId = categoryId;
         this.level = Math.max(1, Math.min(5, level));
         this.icon = icon;
         this.displayOrder = displayOrder;
@@ -33,7 +31,7 @@ public class Skill {
 
     public UUID getId() { return id; }
     public String getName() { return name; }
-    public Category getCategory() { return category; }
+    public UUID getCategoryId() { return categoryId; }
     public int getLevel() { return level; }
     public String getIcon() { return icon; }
     public int getDisplayOrder() { return displayOrder; }

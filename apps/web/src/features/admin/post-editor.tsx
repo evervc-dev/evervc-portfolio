@@ -214,13 +214,14 @@ export function PostEditor({ id }: { id: string | null }) {
                   <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f, "cover"); }} />
                 </label>
               </div>
+              {draft.coverImageUrl && <CoverPreview key={draft.coverImageUrl} url={draft.coverImageUrl} />}
             </Labeled>
           </section>
         </aside>
       </div>
 
       <Modal open={review !== null} onClose={() => setReview(null)} title="Revisión del copiloto" className="w-[min(92vw,720px)]">
-        <div className="prose prose-sm max-h-[60vh] max-w-none overflow-y-auto dark:prose-invert"><ReactMarkdown rehypePlugins={[rehypeSanitize]}>{review ?? ""}</ReactMarkdown></div>
+        <div className="prose prose-sm max-w-none dark:prose-invert"><ReactMarkdown rehypePlugins={[rehypeSanitize]}>{review ?? ""}</ReactMarkdown></div>
       </Modal>
     </div>
   );
@@ -244,5 +245,26 @@ function Labeled({ label, hint, children }: { label: string; hint?: string; chil
       <span className="flex justify-between text-sm font-medium">{label}{hint && <span className="font-mono text-xs font-normal text-muted">{hint}</span>}</span>
       {children}
     </label>
+  );
+}
+
+/**
+ * Vista previa de la portada. Si la URL no carga como imagen (p. ej. el enlace a un artículo en vez de a su imagen)
+ * lo dice aquí, antes de publicar, en lugar de dejar un hueco en el sitio.
+ */
+function CoverPreview({ url }: { url: string }) {
+  const [state, setState] = useState<"loading" | "ok" | "error">("loading");
+  if (state === "error") {
+    return (
+      <p role="alert" className="mt-2 rounded-[var(--radius-md)] border border-warning/40 bg-warning/10 p-3 text-xs leading-relaxed">
+        Esta URL no se pudo mostrar como imagen. Si es la página de un artículo, abre la imagen y usa «Copiar dirección de imagen»
+        (suele terminar en .jpg, .png o .webp), o mejor descárgala y súbela con el botón: las imágenes externas pueden desaparecer.
+      </p>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- vista previa de una URL arbitraria del editor
+    <img src={url} alt="Vista previa de la portada" onLoad={() => setState("ok")} onError={() => setState("error")}
+      className={cn("mt-2 aspect-[21/9] w-full rounded-[var(--radius-md)] border border-line bg-surface object-cover", state === "loading" && "animate-pulse")} />
   );
 }

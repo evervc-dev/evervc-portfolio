@@ -24,7 +24,7 @@ class PortfolioPublicController {
         String loc = PortfolioViews.locale(locale);
         return new PortfolioView(
                 PortfolioViews.profile(service.profile(), loc),
-                service.skills().stream().map(PortfolioViews::skill).toList(),
+                PortfolioViews.skills(service.skillCategories(), service.skills()),
                 service.experiences().stream().map(e -> PortfolioViews.experience(e, loc)).toList(),
                 service.certifications().stream().map(PortfolioViews::certification).toList(),
                 service.publishedProjects().stream().filter(p -> p.isFeatured()).map(p -> PortfolioViews.card(p, loc, monitor)).toList());

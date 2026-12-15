@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import Image from "next/image";
+import { SmartImage } from "@/components/ui/smart-image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -37,7 +37,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <article>
       <header className="relative isolate overflow-hidden border-b border-line">
-        {p.coverImageUrl && <Image src={p.coverImageUrl} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />}
+        {p.coverImageUrl && <SmartImage src={p.coverImageUrl} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />}
         {/* Overlay oscuro para que el texto se lea sobre la foto */}
         <div className={p.coverImageUrl ? "absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/60 to-black/40" : "bg-dots absolute inset-0 -z-10"} aria-hidden="true" />
         <div className={`container-grid gap-y-6 py-20 md:py-28 ${p.coverImageUrl ? "text-white" : ""}`}>

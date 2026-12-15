@@ -1,6 +1,7 @@
 import { MarkdownAsync } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
+import { ArticleImage } from "./article-image";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypePrettyCode from "rehype-pretty-code";
 import type { Element, Root } from "hast";
@@ -54,10 +55,8 @@ export async function Markdown({ source }: { source: string }) {
           const external = href?.startsWith("http");
           return <a href={href} {...props} {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})} />;
         },
-        img: ({ node: _n, alt, ...props }) => (
-          // eslint-disable-next-line @next/next/no-img-element -- imágenes de MinIO con dimensiones desconocidas
-          <img alt={alt ?? ""} loading="lazy" decoding="async" className="rounded-[var(--radius-md)] border border-line" {...props} />
-        ),
+        // Marco uniforme, pie de foto y visor a pantalla completa (ver ArticleImage).
+        img: ({ node: _n, alt, src }) => (typeof src === "string" && src ? <ArticleImage src={src} alt={alt ?? ""} /> : null),
       }}
     >
       {source}

@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.*;
+import org.hibernate.Hibernate;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -155,9 +156,16 @@ public class BlogService implements BlogMetrics {
         return out;
     }
 
+    /**
+     * La consulta agrupa y pagina, así que no puede traer las etiquetas con un EntityGraph: se inicializan aquí,
+     * dentro de la transacción (son pocos posts). Sin esto, el controlador las leía sin sesión y el detalle fallaba
+     * en cuanto un artículo tenía relacionados.
+     */
     @Transactional(readOnly = true)
     public List<Post> related(Post p, int limit) {
-        return posts.findRelated(p.getId(), p.getLocale(), PageRequest.of(0, limit));
+        List<Post> found = posts.findRelated(p.getId(), p.getLocale(), PageRequest.of(0, limit));
+        found.forEach(r -> Hibernate.initialize(r.getTags()));
+        return found;
     }
 
     @Transactional(readOnly = true)

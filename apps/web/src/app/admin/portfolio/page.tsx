@@ -1,12 +1,54 @@
 "use client";
-import { Award, Briefcase, FolderGit2, Layers, UserRound } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Award, Briefcase, FolderGit2, FolderTree, Layers, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Segmented } from "@/components/ui/segmented";
 import { PageTitle } from "@/features/admin/admin-shell";
+import { adminFetch } from "@/features/admin/admin-api";
 import { ResourceManager } from "@/features/admin/resource-manager";
 
 type Tab = "projects" | "skills" | "experiences" | "certifications" | "profile";
 const es = (v: unknown) => ((v as Record<string, string>) ?? {}).es ?? "";
+
+type Category = { id: string; name: string; displayOrder: number };
+
+/** Stack: primero los grupos (claves de stack.json, en orden) y debajo las tecnologías de cada grupo. */
+function StackAdmin() {
+  const cats = useQuery({ queryKey: ["admin", "skill-categories"], queryFn: () => adminFetch<Category[]>("/admin/portfolio/skill-categories") });
+  const list = cats.data ?? [];
+  const nameOf = (id: unknown) => list.find((c) => c.id === id)?.name ?? "—";
+  return (
+    <div className="space-y-10">
+      <section aria-labelledby="cats-title" className="space-y-3">
+        <div>
+          <h2 id="cats-title" className="font-semibold">Categorías</h2>
+          <p className="text-sm text-muted">Son las claves de <code className="font-mono">stack.json</code> en la portada, en este orden (p. ej. lenguajes, frameworks, bases_de_datos). Solo se borra una categoría vacía.</p>
+        </div>
+        <ResourceManager key="sc" path="skill-categories" title="Categoría" icon={<FolderTree />}
+          describe={(r) => ({ primary: String(r.name), secondary: `Orden ${r.displayOrder}` })}
+          defaults={{ name: "", displayOrder: (list.at(-1)?.displayOrder ?? 0) + 1 }}
+          fields={[
+            { key: "name", label: "Nombre", type: "text", required: true, hint: "Corto y en minúsculas se lee mejor como clave JSON: lenguajes, frameworks, devops." },
+            { key: "displayOrder", label: "Orden", type: "number", hint: "Menor = más arriba." },
+          ]} />
+      </section>
+
+      <section aria-labelledby="skills-title" className="space-y-3">
+        <h2 id="skills-title" className="font-semibold">Tecnologías</h2>
+        <ResourceManager key="s" path="skills" title="Tecnología" icon={<Layers />}
+          describe={(r) => ({ primary: String(r.name), secondary: `Nivel ${r.level}/5 · orden ${r.displayOrder}`, badge: nameOf(r.categoryId) })}
+          defaults={{ name: "", categoryId: list[0]?.id ?? "", level: 3, displayOrder: 0 }}
+          fields={[
+            { key: "name", label: "Nombre", type: "text", required: true },
+            { key: "categoryId", label: "Categoría", type: "select", options: list.map((c) => ({ value: c.id, label: c.name })) },
+            { key: "level", label: "Nivel (1-5)", type: "number" },
+            { key: "icon", label: "Icono (slug de simpleicons.org; vacío = se deduce del nombre)", type: "text" },
+            { key: "displayOrder", label: "Orden dentro de la categoría", type: "number" },
+          ]} />
+      </section>
+    </div>
+  );
+}
 
 export default function PortfolioAdmin() {
   const [tab, setTab] = useState<Tab>("projects");
@@ -37,18 +79,7 @@ export default function PortfolioAdmin() {
             { key: "status", label: "Estado", type: "select", options: ["DRAFT", "PUBLISHED", "ARCHIVED"] },
           ]} />
       )}
-      {tab === "skills" && (
-        <ResourceManager key="s" path="skills" title="Stack" icon={<Layers />}
-          describe={(r) => ({ primary: String(r.name), secondary: `Nivel ${r.level}/5`, badge: String(r.category) })}
-          defaults={{ name: "", category: "BACKEND", level: 3, displayOrder: 0 }}
-          fields={[
-            { key: "name", label: "Nombre", type: "text", required: true },
-            { key: "category", label: "Categoría", type: "select", options: ["BACKEND", "CLOUD_DEVOPS", "SECURITY", "FRONTEND", "DATA", "AI"] },
-            { key: "level", label: "Nivel (1-5)", type: "number" },
-            { key: "icon", label: "Icono (slug de simpleicons.org; vacío = se deduce del nombre)", type: "text" },
-            { key: "displayOrder", label: "Orden", type: "number" },
-          ]} />
-      )}
+      {tab === "skills" && <StackAdmin />}
       {tab === "experiences" && (
         <ResourceManager key="e" path="experiences" title="Experiencia" icon={<Briefcase />}
           describe={(r) => ({ primary: `${es(r.role)} · ${r.company}`, secondary: `${r.startDate} → ${r.endDate ?? "actual"}` })}

@@ -25,7 +25,7 @@ export type Field =
   | Base & { type: "localized"; multiline?: boolean; rows?: number; required?: boolean; placeholder?: string }
   | Base & { type: "list" }
   | Base & { type: "toggle" }
-  | Base & { type: "select"; options: string[] }
+  | Base & { type: "select"; options: (string | { value: string; label: string })[] }
   /** Sube a MinIO y guarda la URL. Con localized, guarda {es, en} (un archivo por idioma). */
   | Base & { type: "upload"; accept: "image" | "pdf"; folder: string; localized?: boolean }
   /** Mapa red → URL (LinkedIn, GitHub…). */
@@ -93,7 +93,7 @@ function FormModal({ fields, initial, title, single, busy, onClose, onSave }: { 
   return (
     <Modal open onClose={onClose} title={`${single || initial.id ? "Editar" : "Nuevo"} · ${title}`} className="w-[min(94vw,720px)]"
       footer={<><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button variant="primary" disabled={busy} onClick={() => onSave(row)}>Guardar</Button></>}>
-      <div className="max-h-[62vh] space-y-4 overflow-y-auto pr-1">
+      <div className="space-y-4">
         {fields.map((f) => {
           const v = row[f.key];
           if (f.type === "toggle") return <Toggle key={f.key} label={f.label} description={f.hint} checked={!!v} onChange={(x) => set(f.key, x)} />;
@@ -147,11 +147,11 @@ function FormModal({ fields, initial, title, single, busy, onClose, onSave }: { 
               ) : f.type === "textarea" ? (
                 <textarea aria-label={f.label} rows={4} className="input text-sm" value={(v as string) ?? ""} onChange={(e) => set(f.key, e.target.value)} />
               ) : f.type === "list" ? (
-                <input aria-label={f.label} className="input text-sm" placeholder="Separado por comas" value={((v as string[]) ?? []).join(", ")}
-                  onChange={(e) => set(f.key, e.target.value.split(",").map((x) => x.trim()).filter(Boolean))} />
+                <ListInput label={f.label} value={(v as string[]) ?? []} onChange={(list) => set(f.key, list)} />
               ) : f.type === "select" ? (
                 <select aria-label={f.label} className="input text-sm" value={(v as string) ?? ""} onChange={(e) => set(f.key, e.target.value)}>
-                  {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                  {!(v as string) && <option value="" disabled>Elige una opción…</option>}
+                  {f.options.map((o) => typeof o === "string" ? <option key={o} value={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               ) : (
                 <input aria-label={f.label} type={f.type} className="input text-sm" value={(v as string | number) ?? ""}
@@ -201,5 +201,19 @@ function UploadInput({ label, accept, folder, value, onChange }: { label: string
         </div>
       </div>
     </div>
+  );
+}
+
+/** "Java, Spring Boot" ↔ ["Java", "Spring Boot"]. Guarda el texto tal cual se escribe: re-armarlo en cada tecla borraba la coma recién escrita. */
+export function parseList(text: string) {
+  return text.split(",").map((x) => x.trim()).filter(Boolean);
+}
+
+export function ListInput({ label, value, onChange }: { label: string; value: string[]; onChange: (list: string[]) => void }) {
+  const [text, setText] = useState(() => value.join(", "));
+  return (
+    <input aria-label={label} className="input text-sm" placeholder="Separado por comas: Java, Spring Boot, Docker" value={text}
+      onChange={(e) => { setText(e.target.value); onChange(parseList(e.target.value)); }}
+      onBlur={() => setText(parseList(text).join(", "))} />
   );
 }

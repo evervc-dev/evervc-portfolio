@@ -6,6 +6,7 @@ import com.evervc.devfolio.portfolio.ProjectPublished;
 import com.evervc.devfolio.portfolio.ProjectUnpublished;
 import com.evervc.devfolio.portfolio.domain.*;
 import com.evervc.devfolio.shared.text.Slugs;
+import com.evervc.devfolio.shared.web.BadRequestException;
 import com.evervc.devfolio.shared.web.ConflictException;
 import com.evervc.devfolio.shared.web.NotFoundException;
 import java.time.Clock;
@@ -27,7 +28,9 @@ public class PortfolioService {
                                  List<String> techStack, String category, boolean featured, int displayOrder,
                                  ContentStatus status) {}
 
-    public record SkillCommand(String name, Skill.Category category, int level, String icon, int displayOrder) {}
+    public record SkillCommand(String name, UUID categoryId, int level, String icon, int displayOrder) {}
+
+    public record SkillCategoryCommand(String name, int displayOrder) {}
 
     public record ExperienceCommand(String company, Map<String, String> role, Map<String, String> description,
                                     LocalDate startDate, LocalDate endDate, String location, List<String> tech, int displayOrder) {}
@@ -41,17 +44,19 @@ public class PortfolioService {
 
     private final ProjectRepository projects;
     private final SkillRepository skills;
+    private final SkillCategoryRepository skillCategories;
     private final ExperienceRepository experiences;
     private final CertificationRepository certifications;
     private final ProfileRepository profiles;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public PortfolioService(ProjectRepository projects, SkillRepository skills, ExperienceRepository experiences,
+    public PortfolioService(ProjectRepository projects, SkillRepository skills, SkillCategoryRepository skillCategories, ExperienceRepository experiences,
                             CertificationRepository certifications, ProfileRepository profiles,
                             ApplicationEventPublisher events, Clock clock) {
         this.projects = projects;
         this.skills = skills;
+        this.skillCategories = skillCategories;
         this.experiences = experiences;
         this.certifications = certifications;
         this.profiles = profiles;
@@ -119,9 +124,10 @@ public class PortfolioService {
     // ---------- Skills / experiencia / certificaciones / perfil ----------
 
     public Skill saveSkill(UUID id, SkillCommand c) {
-        Skill s = id == null ? new Skill(c.name(), c.category(), c.level(), c.icon(), c.displayOrder())
+        if (c.categoryId() == null || !skillCategories.existsById(c.categoryId())) throw new BadRequestException("Elige una categoría existente");
+        Skill s = id == null ? new Skill(c.name(), c.categoryId(), c.level(), c.icon(), c.displayOrder())
                 : skills.findById(id).orElseThrow(() -> new NotFoundException("Skill no encontrada"));
-        if (id != null) s.update(c.name(), c.category(), c.level(), c.icon(), c.displayOrder());
+        if (id != null) s.update(c.name(), c.categoryId(), c.level(), c.icon(), c.displayOrder());
         changed();
         return skills.save(s);
     }
@@ -142,6 +148,25 @@ public class PortfolioService {
         return certifications.save(e);
     }
 
+    public SkillCategory saveSkillCategory(UUID id, SkillCategoryCommand c) {
+        String name = c.name() == null ? "" : c.name().strip();
+        if (name.isEmpty() || name.length() > 40) throw new BadRequestException("El nombre debe tener entre 1 y 40 caracteres");
+        if (skillCategories.existsByNameIgnoreCaseAndIdNot(name, id == null ? new UUID(0, 0) : id))
+            throw new ConflictException("Ya existe una categoría «" + name + "»");
+        SkillCategory cat = id == null ? new SkillCategory(UUID.randomUUID())
+                : skillCategories.findById(id).orElseThrow(() -> new NotFoundException("Categoría no encontrada"));
+        cat.update(name, c.displayOrder());
+        changed();
+        return skillCategories.save(cat);
+    }
+
+    /** No se borra una categoría con skills: primero hay que moverlas (evita perder tecnologías sin querer). */
+    public void deleteSkillCategory(UUID id) {
+        if (skills.existsByCategoryId(id)) throw new ConflictException("La categoría tiene tecnologías: muévelas a otra antes de eliminarla");
+        skillCategories.deleteById(id);
+        changed();
+    }
+
     public void deleteSkill(UUID id) { skills.deleteById(id); changed(); }
     public void deleteExperience(UUID id) { experiences.deleteById(id); changed(); }
     public void deleteCertification(UUID id) { certifications.deleteById(id); changed(); }
@@ -155,6 +180,7 @@ public class PortfolioService {
     }
 
     @Transactional(readOnly = true) public List<Skill> skills() { return skills.findAllByOrderByDisplayOrderAsc(); }
+    @Transactional(readOnly = true) public List<SkillCategory> skillCategories() { return skillCategories.findAllByOrderByDisplayOrderAscNameAsc(); }
     @Transactional(readOnly = true) public List<Experience> experiences() { return experiences.findAllByOrderByDisplayOrderAsc(); }
     @Transactional(readOnly = true) public List<Certification> certifications() { return certifications.findAllByOrderByDisplayOrderAsc(); }
     @Transactional(readOnly = true) public Profile profile() {

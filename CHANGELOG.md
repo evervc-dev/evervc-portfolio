@@ -4,6 +4,25 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+### Agregado
+- Categorías del stack editables desde el panel (nombre y orden): son las claves de `stack.json` en la portada. Una categoría con tecnologías no se puede borrar hasta mover sus tecnologías.
+- Imágenes del blog a pantalla completa: clic en una imagen del artículo o en la portada abre un visor sin recortes (Esc, botón o clic fuera para cerrar). Las imágenes del artículo tienen marco uniforme (centradas, alto máximo) y el texto alternativo como pie de foto.
+- Editor: vista previa de la portada que avisa si la URL no es una imagen.
+
+### Diseño
+- Muro de íconos del stack más compacto (6 por fila) para que no baje más que el archivo `stack.json`.
+
+### API
+- **Artículos con relacionados daban 404.** El detalle leía las etiquetas de los artículos relacionados fuera de la transacción (`LazyInitializationException`); solo pasaba con dos o más artículos que comparten etiqueta. Prueba de regresión en `ApiFlowIT`.
+- Un error interno ya no llega al cliente como 401: Spring Security deja pasar el despacho a `/error`, así que se ve como 500.
+- Migración **V9**: tabla `skill_categories`; `skills.category` (enum fijo) pasa a `category_id`. Las categorías existentes se conservan. Endpoints `/api/v1/admin/portfolio/skill-categories`.
+
+### Corregido (Web)
+- Modales del panel con doble scroll: los inputs ocultos de subida estiraban el diálogo y se podía bajar hasta perder de vista campos y botones. Ahora hay un solo scroll, con encabezado y botones siempre visibles.
+- Portadas e imágenes de otros dominios rompían la página («hostname is not configured»). Ahora se muestran sin pasar por el optimizador (que sigue limitado al almacenamiento propio para evitar SSRF); una URL que no es imagen muestra un aviso en lugar del ícono roto.
+- Panel: el campo de lista (Tecnologías, Stack) borraba la coma al escribirla y juntaba todo en un solo valor.
+- Trayectoria y certificaciones: una fecha del día 1 se mostraba con el mes anterior (zona horaria UTC−6). Una fecha del 1 de enero se muestra solo con el año, para cuando solo se conoce el año.
+
 ## [0.1.1] · 2026-12-15
 
 ### Cambiado
