@@ -29,8 +29,13 @@ Perfil, proyectos, skills, experiencia y certificaciones, en dos idiomas; con es
 | GET | `/api/v1/public/projects/{slug}?locale=` | Detalle (Markdown) |
 | GET | `/api/v1/public/projects/status` | `{slug: UP\|DEGRADED\|DOWN\|UNKNOWN}` |
 | GET/POST/PUT/DELETE | `/api/v1/admin/portfolio/{projects\|skills\|experiences\|certifications}[/{id}]` | CRUD |
-| GET/PUT | `/api/v1/admin/portfolio/profile` | Perfil |
+| GET/PUT | `/api/v1/admin/portfolio/profile` | Perfil (incluye `role`, `about`, `highlights`, `avatarUrl`, `cvUrls`, `socials`) |
 
 ## Datos (V3)
 `profile` (id=1), `projects` (slug, `title`/`summary`/`body` JSONB, `stack` text[], urls, `featured`, `sort_order`,
 `status`), `skills` (categoría, nivel 1–5), `experiences`, `certifications`. Semilla en V7 con marcadores `[EDITAR]`.
+
+**V8 · Sobre mí.** `profile.role`, `profile.about` y `profile.highlights` (JSONB `{es,en}`). `about` separa párrafos con una
+línea en blanco; `highlights` guarda una línea por dato con el formato `valor | etiqueta` y la API lo entrega como
+`[{value,label}]` (máx. 6; las líneas sin `|` o con lados vacíos se ignoran). La foto y el CV se suben con
+`POST /api/v1/admin/media?folder=profile|cv` y se guarda la URL resultante.

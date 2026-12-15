@@ -7,6 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PostCard } from "@/features/blog/post-card";
 import { TagFilter } from "@/features/blog/tag-filter";
+import { i18nEnabled } from "@/i18n/routing";
 import { AskAiButton } from "@/features/portfolio/contact-actions";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ tag?: string; page?: string }> };
@@ -14,7 +15,7 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ tag?
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "blog" });
-  return { title: t("title"), description: t("subtitle"), alternates: { canonical: `/${locale}/blog`, languages: { es: "/es/blog", en: "/en/blog" }, types: { "application/rss+xml": `/${locale}/blog/rss.xml` } } };
+  return { title: t("title"), description: t("subtitle"), alternates: { canonical: `/${locale}/blog`, ...(i18nEnabled && { languages: { es: "/es/blog", en: "/en/blog" } }), types: { "application/rss+xml": `/${locale}/blog/rss.xml` } } };
 }
 
 export default async function BlogPage({ params, searchParams }: Props) {

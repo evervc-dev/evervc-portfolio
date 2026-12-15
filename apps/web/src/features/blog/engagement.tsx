@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Menu } from "@/components/ui/menu";
+import { Tooltip } from "@/components/ui/tooltip";
 import { buttonStyles } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { env } from "@/lib/env";
@@ -47,17 +48,24 @@ export function Engagement({ slug, locale, title }: { slug: string; locale: stri
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
-      <div className="flex items-center gap-2">
-        {KINDS.map(({ kind, icon: Icon }) => {
-          const active = data?.mine.includes(kind);
-          return (
-            <button key={kind} type="button" onClick={() => react(kind)} aria-pressed={!!active} aria-label={t(`reactions.${kind}`)}
-              className={cn("inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors", active ? "border-primary bg-primary/10 text-primary" : "border-line hover:border-primary/40")}>
-              <Icon className={cn("h-4 w-4", active && "fill-current")} aria-hidden="true" />
-              <span className="font-mono text-xs">{data?.counts[kind] ?? 0}</span>
-            </button>
-          );
-        })}
+      {/* Etiqueta visible + tooltip por reacción: en móvil no hay hover, así que el texto debe estar a la vista */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span id="react-label" className="text-sm text-muted">{t("react")}</span>
+        <div role="group" aria-labelledby="react-label" className="flex items-center gap-2">
+          {KINDS.map(({ kind, icon: Icon }) => {
+            const active = data?.mine.includes(kind);
+            const label = t(`reactions.${kind}`);
+            return (
+              <Tooltip key={kind} content={active ? t("undoReaction", { label }) : label}>
+                <button type="button" onClick={() => react(kind)} aria-pressed={!!active} aria-label={label}
+                  className={cn("inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors", active ? "border-primary bg-primary/10 text-primary" : "border-line hover:border-primary/40")}>
+                  <Icon className={cn("h-4 w-4", active && "fill-current")} aria-hidden="true" />
+                  <span className="font-mono text-xs">{data?.counts[kind] ?? 0}</span>
+                </button>
+              </Tooltip>
+            );
+          })}
+        </div>
       </div>
       <div className="flex items-center gap-3">
         {data && <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted"><Eye className="h-3.5 w-3.5" aria-hidden="true" />{t("views", { count: data.views })}</span>}
@@ -65,9 +73,11 @@ export function Engagement({ slug, locale, title }: { slug: string; locale: stri
           { label: t("share"), icon: <Link2 className="h-4 w-4" aria-hidden="true" />, onSelect: share },
           { label: t("copyLink"), icon: <Link2 className="h-4 w-4" aria-hidden="true" />, onSelect: async () => { await navigator.clipboard.writeText(window.location.href); toast.success(t("copied")); } },
         ]} trigger={(p) => (
-          <button type="button" {...p} aria-label={t("share")} className={buttonStyles({ variant: "ghost", size: "icon", className: "h-10 w-10" })}>
-            <Ellipsis className="h-5 w-5" aria-hidden="true" />
-          </button>
+          <Tooltip content={t("shareHint")}>
+            <button type="button" {...p} aria-label={t("share")} className={buttonStyles({ variant: "ghost", size: "icon", className: "h-10 w-10" })}>
+              <Ellipsis className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </Tooltip>
         )} />
       </div>
     </div>

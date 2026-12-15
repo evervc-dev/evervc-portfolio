@@ -8,6 +8,9 @@ const tone = { UP: "success", DEGRADED: "warning", DOWN: "danger", UNKNOWN: "neu
 
 /** Estado en vivo (lo calcula la API cada 5 min). Tooltip con latencia y antigüedad del chequeo. */
 export async function StatusBadge({ health }: { health: Health }) {
+  // En el sitio público solo se muestra "En línea": un "Caído" no ayuda al visitante y resta confianza.
+  // El estado real sigue disponible en la API y en el panel.
+  if (health.state !== "UP") return null;
   const t = await getTranslations("projects");
   const locale = await getLocale();
   const label = t(`status.${health.state}`);

@@ -2,7 +2,6 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { AvatarStack } from "@/components/ui/avatar-stack";
 import { GithubIcon } from "@/components/brand/social-icons";
 import { LogoMark } from "@/components/brand/logo";
 import { buttonStyles } from "@/components/ui/button";
@@ -14,13 +13,13 @@ import { StatusBadge } from "./status-badge";
 export async function ProjectCard({ project, large, wide }: { project: Project; large?: boolean; wide?: boolean }) {
   const t = await getTranslations("projects");
   return (
-    <article className={cn("group card relative flex flex-col overflow-hidden transition-[border,transform] duration-300 hover:-translate-y-1 hover:border-primary/40", large && "md:min-h-[480px]", wide && "md:grid md:grid-cols-2")}>
+    <article className={cn("group card lift relative flex flex-col overflow-hidden", large && "md:min-h-[480px]", wide && "md:grid md:grid-cols-2")}>
       <div className={cn("relative overflow-hidden bg-surface-2", large ? "aspect-[16/10] md:aspect-auto md:flex-1" : wide ? "aspect-[16/10] md:aspect-auto md:min-h-[380px]" : "aspect-[16/10]")}>
         {project.coverImageUrl ? (
           <Image src={project.coverImageUrl} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         ) : (
           <div className="bg-dots absolute inset-0 grid place-items-center">
-            <LogoMark className="h-20 w-20 opacity-90" title="" />
+            <LogoMark className="h-20 w-20 opacity-80" title="" />
           </div>
         )}
         {/* Overlay oscuro: legibilidad del título sobre la imagen */}
@@ -36,7 +35,9 @@ export async function ProjectCard({ project, large, wide }: { project: Project; 
       <div className={cn("flex flex-col gap-5 p-6", wide && "md:justify-center md:p-10")}>
         <p className={cn("text-[15px] leading-relaxed text-muted", wide ? "md:text-lg" : "line-clamp-3")}>{project.summary}</p>
         <div className="relative z-10 flex items-center justify-between gap-3">
-          <AvatarStack items={project.techStack} />
+          <p className="min-w-0 truncate font-mono text-xs text-muted">
+            {project.techStack.slice(0, 3).join(" · ")}{project.techStack.length > 3 ? ` +${project.techStack.length - 3}` : ""}
+          </p>
           <div className="flex gap-1">
             {project.repoUrl && (
               <a href={project.repoUrl} target="_blank" rel="noreferrer" aria-label={`${t("code")}: ${project.title}`} className={buttonStyles({ variant: "ghost", size: "icon", className: "h-9 w-9" })}>

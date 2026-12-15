@@ -4,6 +4,51 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+### Cambiado
+- Traducción **en pausa**: el sitio se publica solo en español. Se ocultan el selector de idioma (header, menú móvil, ⌘K, `lang` en la terminal), `hreflang` y la traducción con IA del panel; `/en/*` redirige (307) a `/es`. Todo el código bilingüe se conserva y `NEXT_PUBLIC_I18N_ENABLED=true` lo reactiva.
+
+### Agregado
+- Sección **Sobre mí** (`#about`): foto, saludo, puesto y ubicación, historia en párrafos, datos destacados, descarga del CV y redes.
+- Identidad en el hero: foto, nombre completo y puesto junto a la insignia de disponibilidad.
+- Todo el perfil se edita desde el panel: nombre, puesto, titular, bio, *Sobre mí*, datos destacados (`valor | etiqueta`), ubicación, correo, **foto y CV con subida de archivo** (vista previa, reemplazar, quitar) y **redes** (LinkedIn, GitHub, X, YouTube, Instagram, Facebook).
+- Vista previa al compartir: imagen OG de la portada (foto, nombre, puesto, titular) y de cada proyecto; la del blog muestra el autor. Título y descripción del sitio salen del perfil; JSON-LD `Person` con `sameAs`.
+- 404 con la marca (header, footer y tres salidas) para cualquier ruta desconocida, con `noindex`.
+- Footer en tres columnas (marca, navegación, contacto + redes) y franja legal con el nombre completo.
+
+### Diseño
+- Navegación: Sobre mí · Proyectos · Blog · Contacto.
+- La portada solo muestra secciones con contenido; la numeración de las secciones se calcula sola.
+- El estado de un proyecto solo se muestra cuando está **en línea**; "Caído" o "Desconocido" ya no aparecen en público.
+- `/projects` tiene su propio `h1`.
+- Reacciones del blog con etiqueta visible "¿Qué te pareció?" y tooltip en cada botón (Me gusta, Me fue útil, Me voló la cabeza, compartir).
+- Nueva identidad: logo **Prompt** `[Λ_` (la consola con el pico de Arch) y paleta **Mist** (teal/menta sobre carbón), en sitio, admin, favicon, imágenes OG y terminal.
+- Rediseño enfocado: hero con un solo foco (titular + cursor de marca) y dos acciones; header de 7 a 4 controles; stack como lista agrupada; sin consola decorativa ni separadores; CV movido a contacto; bento dentro del menú móvil.
+- Capas al estilo GitHub: header, footer y barra del admin en un tono más profundo (`chrome`) con borde fijo, y contenido un paso más claro.
+- Movimiento: entrada escalonada del hero, aurora lenta detrás del titular, aparición al hacer scroll y tarjetas que se elevan al pasar el cursor (respetan `prefers-reduced-motion`).
+- Contenido en carbón casi neutro (el header conserva el tono profundo de la marca); el halo del hero pasa a ser una luz ancha desde el header.
+- Stack como archivo `stack.json` con resaltado y botón de copiar + muro de íconos de marca (simple-icons, CC0); el panel acepta un slug de ícono.
+- Botón flotante "Volver al inicio" (aparece tras bajar una pantalla, encima del asistente).
+- Skill del proyecto `ui-ux-guidelines` con las reglas de UX/UI que guían el diseño.
+
+### Corregido (Web)
+- Menú móvil: se cierra al tocar un enlace a una sección de la misma página (`/#experience`) y con Escape.
+- Interruptores (switch) del panel: el círculo se salía del riel al activarse; ahora queda dentro con el mismo margen en ambos estados.
+- El panel de admin ya no se ve "por un momento" sin sesión: solo se pinta con la sesión confirmada.
+- Terminal en móvil (320–425 px): el `neofetch` ya no se desarma; logo e info se apilan cuando no caben lado a lado.
+- Tarjetas del blog y proyectos sin separación vertical en móvil.
+- Contacto a 320 px: correo, copiar y GitHub en una sola fila (etiqueta más corta: "Escríbeme").
+
+### API
+- Migración **V8**: el perfil gana `role`, `about` y `highlights` (JSONB por idioma); la vista pública entrega los destacados ya separados (máx. 6, líneas inválidas se ignoran). El resumen semilla del proyecto deja de decir "blog bilingüe".
+- `APP_MFA_REQUIRED=false` permite entrar al panel solo con contraseña **en local**; la API se niega a arrancar si las cookies son `Secure` (producción).
+- El resumen automático ignora las imágenes (antes colaba su texto alternativo).
+- Modelo de chat por defecto `gemini-3.5-flash-lite` (`gemini-2.5-flash` ya no está disponible para cuentas nuevas).
+- El arranque explica en el log por qué no crea el administrador; aviso si falta `WEB_REVALIDATE_URL`/`SECRET`.
+
+### Web
+- La revalidación de seguridad era de 1 h en portafolio y blog: ahora 5 min, como dice la documentación. Sin caché en `next dev`.
+- Imágenes de MinIO local: Next 16 bloquea IPs privadas en `next/image` (SSRF); se permite solo en desarrollo.
+
 ## [0.1.0] · 2026-12-10
 
 ### API

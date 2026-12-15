@@ -45,6 +45,9 @@ class AuthController {
             case PasswordStep.TotpRequired t -> ResponseEntity.ok(Map.of("step", "TOTP", "challenge", t.challenge()));
             case PasswordStep.TotpSetup s -> ResponseEntity.ok(Map.of(
                     "step", "TOTP_SETUP", "challenge", s.challenge(), "otpauthUri", s.otpauthUri(), "secret", s.secret()));
+            case PasswordStep.Authenticated a -> ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, cookie(a.sessionToken(), jwt.sessionTtl()).toString())
+                    .<Map<String, Object>>body(Map.of("step", "DONE"));
         };
     }
 

@@ -4,6 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const mediaHost = process.env.NEXT_PUBLIC_MEDIA_HOST ?? "media.evervc.dev";
+const isDev = process.env.NODE_ENV !== "production";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -19,8 +20,12 @@ const config: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: mediaHost },
-      { protocol: "http", hostname: "localhost", port: "9000" },
+      // MinIO local (infra/docker-compose.dev.yml)
+      ...(isDev ? [{ protocol: "http" as const, hostname: "localhost", port: "9000" }] : []),
     ],
+    // Next 16 bloquea por defecto imágenes que resuelven a IPs privadas (protección SSRF). Solo se
+    // relaja en desarrollo, donde MinIO es localhost; en producción media.evervc.dev es público.
+    dangerouslyAllowLocalIP: isDev,
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

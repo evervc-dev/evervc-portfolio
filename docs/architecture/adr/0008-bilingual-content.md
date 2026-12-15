@@ -1,6 +1,6 @@
 # ADR-0008 · Contenido bilingüe
 
-**Estado:** Aceptado · 2026-12
+**Estado:** Aceptado · 2026-12 · En pausa desde [ADR-0011](0011-pause-translation.md)
 
 ## Decisión
 - **Interfaz**: `next-intl`, rutas `/es/...` y `/en/...` siempre con prefijo, `hreflang` en cada página.

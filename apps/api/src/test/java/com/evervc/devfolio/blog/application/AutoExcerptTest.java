@@ -13,6 +13,12 @@ class AutoExcerptTest {
     }
 
     @Test
+    void dropsImagesIncludingTheirAltText() {
+        String md = "Eso es todo. ![image](http://localhost:9000/devfolio-media/public/a.jpg)";
+        assertThat(BlogService.autoExcerpt(md)).isEqualTo("Eso es todo.");
+    }
+
+    @Test
     void cutsLongTextOnWordBoundary() {
         String out = BlogService.autoExcerpt("palabra ".repeat(60));
         assertThat(out).endsWith("…").hasSizeLessThanOrEqualTo(181);

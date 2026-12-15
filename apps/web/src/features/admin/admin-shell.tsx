@@ -9,7 +9,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/cn";
-import { adminFetch } from "./admin-api";
+import { adminFetch, ApiError } from "./admin-api";
 
 const nav = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
@@ -36,8 +36,21 @@ function Shell({ children }: { children: ReactNode }) {
     router.push("/admin/login");
   };
 
-  if (me.isPending) {
-    return <div className="grid min-h-dvh place-items-center"><Skeleton className="h-10 w-48" /></div>;
+  // El panel solo se pinta con la sesión confirmada. Sin sesión (401) adminFetch ya redirige al login:
+  // mientras tanto se mantiene el esqueleto, así nunca se ve el panel "por un momento".
+  if (!me.isSuccess) {
+    const unauthorized = me.error instanceof ApiError && me.error.status === 401;
+    if (me.isError && !unauthorized) {
+      return (
+        <div className="grid min-h-dvh place-items-center px-5 text-center">
+          <div className="space-y-4">
+            <p className="text-muted">No se pudo contactar con la API.</p>
+            <button type="button" onClick={() => me.refetch()} className={buttonStyles({ variant: "secondary" })}>Reintentar</button>
+          </div>
+        </div>
+      );
+    }
+    return <div className="grid min-h-dvh place-items-center" aria-busy="true"><Skeleton className="h-10 w-48" /></div>;
   }
 
   const sidebar = (
@@ -67,8 +80,8 @@ function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
-      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block">{sidebar}</aside>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-bg/90 px-4 backdrop-blur lg:hidden">
+      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-chrome lg:block">{sidebar}</aside>
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-chrome/90 px-4 backdrop-blur lg:hidden">
         <Logo />
         <button type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open} className={buttonStyles({ variant: "ghost", size: "icon" })}>
           <MenuIcon className="h-5 w-5" aria-hidden="true" />

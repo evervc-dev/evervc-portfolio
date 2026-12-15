@@ -3,6 +3,7 @@ package com.evervc.devfolio.shared;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 /** Configuración propia de la aplicación (prefijo {@code app}). Todo llega por variables de entorno. */
@@ -23,7 +24,9 @@ public record AppProperties(
             long sessionMinutes,
             String hashSalt,
             String adminEmail,
-            String adminPassword) {}
+            String adminPassword,
+            /** 2FA obligatorio. Solo puede ser false en local: con cookie-secure=true la API no arranca (ver AuthService). */
+            @DefaultValue("true") boolean mfaRequired) {}
 
     public record Cors(List<String> allowedOrigins) {}
 

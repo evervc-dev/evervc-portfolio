@@ -7,10 +7,15 @@ import type { Page, Portfolio, PostCard, PostDetail, ProjectCard, ProjectDetail 
  * /api/revalidate con esas etiquetas cuando cambia el contenido. Si la API no responde
  * devolvemos null y la UI muestra estados vacíos en vez de romper la página.
  */
-async function get<T>(path: string, tags: string[], revalidate = 3600): Promise<T | null> {
+/** Revalidación de seguridad: si el aviso de la API no llega, el contenido se pone al día en ≤ 5 min. */
+const SAFETY_REVALIDATE = 300;
+/** En `next dev` no se cachea: lo que guardas en el panel se ve al recargar. */
+const isDev = process.env.NODE_ENV === "development";
+
+async function get<T>(path: string, tags: string[], revalidate = SAFETY_REVALIDATE): Promise<T | null> {
   try {
     const res = await fetch(`${env.internalApiUrl}/api/v1/public${path}`, {
-      next: { tags, revalidate },
+      next: { tags, revalidate: isDev ? 0 : revalidate },
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(8000),
     });
@@ -25,9 +30,9 @@ async function get<T>(path: string, tags: string[], revalidate = 3600): Promise<
 
 export const api = {
   portfolio: (locale: string) => get<Portfolio>(`/portfolio?locale=${locale}`, ["portfolio"]),
-  projects: (locale: string) => get<ProjectCard[]>(`/projects?locale=${locale}`, ["portfolio"], 300),
+  projects: (locale: string) => get<ProjectCard[]>(`/projects?locale=${locale}`, ["portfolio"]),
   project: (slug: string, locale: string) =>
-    get<ProjectDetail>(`/projects/${encodeURIComponent(slug)}?locale=${locale}`, ["portfolio", `project:${slug}`], 300),
+    get<ProjectDetail>(`/projects/${encodeURIComponent(slug)}?locale=${locale}`, ["portfolio", `project:${slug}`]),
   posts: (locale: string, opts: { tag?: string; page?: number; size?: number } = {}) => {
     const q = new URLSearchParams({ locale, page: String(opts.page ?? 0), size: String(opts.size ?? 9) });
     if (opts.tag) q.set("tag", opts.tag);

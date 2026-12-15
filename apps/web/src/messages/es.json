@@ -18,7 +18,10 @@
     "apps": "Accesos rápidos",
     "assistant": "Asistente IA",
     "rss": "RSS",
-    "source": "Código"
+    "source": "Código",
+    "contact": "Contacto",
+    "top": "Volver al inicio",
+    "about": "Sobre mí"
   },
   "hero": {
     "available": "Disponible para nuevos proyectos",
@@ -31,7 +34,7 @@
     "terminalHint": "o abre el modo terminal"
   },
   "stack": {
-    "eyebrow": "02 · Stack",
+    "eyebrow": "Stack",
     "title": "Herramientas con las que construyo y despliego",
     "all": "Todo",
     "BACKEND": "Backend",
@@ -47,10 +50,12 @@
       "3": "Sólido",
       "4": "Avanzado",
       "5": "Experto"
-    }
+    },
+    "copy": "Copiar JSON",
+    "icons": "Tecnologías"
   },
   "projects": {
-    "eyebrow": "01 · Proyectos",
+    "eyebrow": "Proyectos",
     "title": "Cosas que he construido y que siguen en producción",
     "all": "Ver todos los proyectos",
     "code": "Código",
@@ -69,10 +74,11 @@
     "emptyTitle": "Aún no hay proyectos publicados",
     "emptyBody": "Los proyectos aparecerán aquí en cuanto se publiquen desde el panel.",
     "back": "Volver a proyectos",
-    "updated": "Actualizado {date}"
+    "updated": "Actualizado {date}",
+    "pageEyebrow": "Portafolio"
   },
   "experience": {
-    "eyebrow": "03 · Experiencia",
+    "eyebrow": "Experiencia",
     "title": "Trayectoria",
     "present": "Actualidad",
     "certifications": "Certificaciones",
@@ -81,7 +87,7 @@
     "emptyBody": "Esta sección se está completando."
   },
   "blog": {
-    "eyebrow": "04 · Blog",
+    "eyebrow": "Blog",
     "title": "Notas técnicas",
     "subtitle": "Lo que aprendo construyendo, explicado sin humo.",
     "all": "Ver todos los artículos",
@@ -102,17 +108,20 @@
     "page": "Página {page} de {total}",
     "reactions": {
       "LIKE": "Me gusta",
-      "INSIGHTFUL": "Útil",
-      "MIND_BLOWN": "Increíble"
+      "INSIGHTFUL": "Me fue útil",
+      "MIND_BLOWN": "Me voló la cabeza"
     },
     "views": "{count, plural, one {# lectura} other {# lecturas}}",
-    "back": "Volver al blog"
+    "back": "Volver al blog",
+    "react": "¿Qué te pareció?",
+    "undoReaction": "Quitar «{label}»",
+    "shareHint": "Compartir o copiar el enlace"
   },
   "contact": {
-    "eyebrow": "05 · Contacto",
+    "eyebrow": "Contacto",
     "title": "¿Construimos algo juntos?",
     "body": "Escríbeme o pregúntale primero a mi asistente IA: conoce mis proyectos y artículos.",
-    "email": "Escribir un correo",
+    "email": "Escríbeme",
     "copy": "Copiar correo",
     "copied": "Correo copiado"
   },
@@ -156,11 +165,24 @@
   "footer": {
     "built": "Hecho con Spring Boot, Next.js y mucho café. Autoalojado en Coolify.",
     "source": "Código fuente",
-    "version": "versión {version}"
+    "version": "versión {version}",
+    "navigation": "Navegación",
+    "contact": "Contacto",
+    "rights": "© {year} {name}. Todos los derechos reservados.",
+    "rss": "RSS del blog"
   },
   "notFound": {
-    "title": "404 · Esta ruta no existe",
-    "body": "Quizás el artículo cambió de nombre. Prueba la búsqueda con ⌘K.",
-    "home": "Volver al inicio"
+    "title": "Esta ruta no existe",
+    "body": "Puede que el enlace esté roto o que la página haya cambiado de nombre. Prueba la búsqueda con ⌘K.",
+    "home": "Volver al inicio",
+    "projects": "Ver proyectos",
+    "ask": "Preguntar a mi IA"
+  },
+  "about": {
+    "eyebrow": "Sobre mí",
+    "title": "Hola, soy {name}",
+    "cv": "Descargar CV",
+    "photoAlt": "Foto de {name}",
+    "location": "Ubicación"
   }
 }

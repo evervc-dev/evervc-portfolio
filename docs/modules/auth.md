@@ -22,6 +22,7 @@ bruta y CSRF. Decisión de diseño: [ADR-0005](../architecture/adr/0005-cookie-j
 | AUTH-NFR-01 | El token de sesión no es legible desde JS | Cookie `HttpOnly; Secure; SameSite=Strict` · `ApiFlowIT` paso 2 |
 | AUTH-NFR-02 | Un challenge MFA no sirve como sesión | claim `typ` · `JwtAndTotpTest#mfaChallengeCannotBeUsedAsSession` |
 | AUTH-NFR-03 | Mensaje y tiempo idénticos para e-mail inexistente y contraseña incorrecta | hash señuelo BCrypt · `ApiFlowIT#wrongPasswordIsRejectedWithGenericMessage` |
+| AUTH-NFR-09 | El 2FA solo puede desactivarse en local (`APP_MFA_REQUIRED=false`); con cookies `Secure` la API no arranca | `MfaPolicyTest` |
 | AUTH-NFR-04 | Bloqueo de 15 min tras 5 fallos (contraseña o TOTP) | `AdminUser.registerFailure` |
 | AUTH-NFR-05 | Máx. 10 peticiones/min por IP a `/api/v1/auth/**` | `LoginRateLimitFilter` (429) |
 | AUTH-NFR-06 | Mutaciones admin exigen `X-Evervc-Admin: 1` | `ApiFlowIT#adminMutationsRequireAntiCsrfHeader` |
@@ -32,7 +33,7 @@ bruta y CSRF. Decisión de diseño: [ADR-0005](../architecture/adr/0005-cookie-j
 
 | Método | Ruta | Cuerpo → Respuesta |
 |---|---|---|
-| POST | `/api/v1/auth/login` | `{email, password}` → `{step: TOTP \| TOTP_SETUP, challenge, secret?, otpauthUri?}` · 401 genérico |
+| POST | `/api/v1/auth/login` | `{email, password}` → `{step: TOTP \| TOTP_SETUP, challenge, secret?, otpauthUri?}` · en local sin 2FA: `{step: DONE}` + cookie · 401 genérico |
 | POST | `/api/v1/auth/totp` | `{challenge, code}` → 200 + `Set-Cookie: evervc_session=…` · 401 |
 | POST | `/api/v1/auth/logout` | → 204, cookie expirada |
 | GET | `/api/v1/auth/me` | → `{email}` · 401 |
@@ -56,7 +57,7 @@ stateDiagram-v2
 
 ## Configuración
 
-`APP_JWT_SECRET` (≥ 32 bytes), `APP_ENCRYPTION_KEY`, `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD`, `APP_COOKIE_SECURE`
+`APP_JWT_SECRET` (≥ 32 bytes), `APP_ENCRYPTION_KEY`, `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD`, `APP_COOKIE_SECURE`, `APP_MFA_REQUIRED` (solo local)
 (solo `false` en local por HTTP), `APP_CORS_ORIGINS`. Ver [variables](../operations/environment.md).
 
 ## Riesgos y pendientes

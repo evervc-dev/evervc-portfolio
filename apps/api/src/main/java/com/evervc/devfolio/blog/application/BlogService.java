@@ -117,7 +117,8 @@ public class BlogService implements BlogMetrics {
         if (md == null) return "";
         String plain = md.replaceAll("(?s)```.*?```", " ")
                 .replaceAll("(?m)^#{1,6}\\s.*$", " ")              // los encabezados no son resumen
-                .replaceAll("!?\\[([^\\]]*)]\\([^)]*\\)", "$1")    // [texto](url) → texto
+                .replaceAll("!\\[[^\\]]*]\\([^)]*\\)", " ")        // las imágenes no aportan texto al resumen
+                .replaceAll("\\[([^\\]]*)]\\([^)]*\\)", "$1")     // [texto](url) → texto
                 .replaceAll("(?m)^\\s*([>*+-]|\\d+\\.)\\s+", "")     // viñetas y citas
                 .replaceAll("[*_`~]", "")                          // énfasis, sin dejar huecos
                 .replaceAll("\\s+", " ").trim();

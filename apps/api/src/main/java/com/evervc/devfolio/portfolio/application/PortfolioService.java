@@ -36,7 +36,8 @@ public class PortfolioService {
 
     public record ProfileCommand(String fullName, Map<String, String> headline, Map<String, String> bio, String location,
                                  String contactEmail, String avatarUrl, Map<String, String> cvUrls,
-                                 Map<String, String> socials, boolean availableForWork) {}
+                                 Map<String, String> socials, boolean availableForWork,
+                                 Map<String, String> role, Map<String, String> about, Map<String, String> highlights) {}
 
     private final ProjectRepository projects;
     private final SkillRepository skills;
@@ -147,7 +148,8 @@ public class PortfolioService {
 
     public Profile saveProfile(ProfileCommand c) {
         Profile p = profiles.findById((short) 1).orElseThrow(() -> new NotFoundException("Perfil no inicializado"));
-        p.update(c.fullName(), c.headline(), c.bio(), c.location(), c.contactEmail(), c.avatarUrl(), c.cvUrls(), c.socials(), c.availableForWork());
+        p.update(c.fullName(), c.headline(), c.bio(), c.location(), c.contactEmail(), c.avatarUrl(), c.cvUrls(), c.socials(), c.availableForWork(),
+                c.role(), c.about(), c.highlights());
         changed();
         return p;
     }

@@ -15,6 +15,8 @@ export interface Certification { name: string; issuer: string; issuedOn: string 
 export interface Profile {
   fullName: string; headline: string; bio: string; location: string | null; contactEmail: string | null;
   avatarUrl: string | null; cvUrl: string; socials: Record<string, string>; availableForWork: boolean;
+  /** Puesto corto, texto de "Sobre mí" (párrafos separados por línea en blanco) y datos destacados. */
+  role: string; about: string; highlights: { value: string; label: string }[];
 }
 export interface Portfolio { profile: Profile; skills: Skill[]; experience: Experience[]; certifications: Certification[]; featuredProjects: ProjectCard[] }
 

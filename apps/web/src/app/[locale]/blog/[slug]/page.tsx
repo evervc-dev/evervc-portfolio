@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Markdown } from "@/features/blog/markdown";
 import { Toc } from "@/features/blog/toc";
 import { Engagement } from "@/features/blog/engagement";
+import { i18nEnabled } from "@/i18n/routing";
 import { PostCard } from "@/features/blog/post-card";
 
 export const revalidate = 3600;
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.seoDescription ?? post.excerpt,
-    alternates: { canonical: `/${locale}/blog/${slug}`, languages },
+    alternates: { canonical: `/${locale}/blog/${slug}`, ...(i18nEnabled && { languages }) },
     openGraph: { type: "article", title: post.title, description: post.seoDescription ?? post.excerpt, publishedTime: post.publishedAt, modifiedTime: post.updatedAt, tags: post.tags.map((t) => t.name) },
   };
 }
@@ -38,15 +39,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [post, t] = await Promise.all([api.post(slug, locale), getTranslations("blog")]);
+  const [post, t, portfolio] = await Promise.all([api.post(slug, locale), getTranslations("blog"), api.portfolio(locale)]);
   if (!post) notFound();
   const toc = extractToc(post.contentMd);
-  const other = Object.entries(post.translations).find(([l]) => l !== locale);
+  const other = i18nEnabled ? Object.entries(post.translations).find(([l]) => l !== locale) : undefined;
   // Datos estructurados para Google (rich results de artículo)
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.excerpt,
     datePublished: post.publishedAt, dateModified: post.updatedAt, inLanguage: locale, image: post.coverImageUrl ?? undefined,
-    author: { "@type": "Person", name: "Ever", url: env.siteUrl }, mainEntityOfPage: `${env.siteUrl}/${locale}/blog/${slug}`,
+    author: { "@type": "Person", name: portfolio?.profile.fullName ?? "Ever", url: env.siteUrl }, mainEntityOfPage: `${env.siteUrl}/${locale}/blog/${slug}`,
   };
 
   return (

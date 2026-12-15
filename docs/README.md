@@ -14,7 +14,7 @@
 | ↳ [media](modules/media.md) · [analytics](modules/analytics.md) · [revalidation](modules/revalidation.md) · [shared](modules/shared.md) | |
 | ↳ [web (Next.js)](modules/web.md) · [admin](modules/admin.md) | |
 | [Estrategia de pruebas](testing/strategy.md) | Pirámide, qué se prueba dónde, cómo correrlo |
-| [Diseño y marca](design/brand.md) | Logo "Stack", tokens, tipografía, componentes |
+| [Diseño y marca](design/brand.md) | Logo "Prompt", paleta Mist, tipografía, componentes, principios de UX |
 | [Operación](operations/deployment.md) | Despliegue en Coolify, [variables](operations/environment.md), [runbook](operations/runbook.md) |
 | [Flujo de trabajo](workflow/gitflow.md) | Gitflow, [versionado SemVer](workflow/versioning.md), CI/CD |
 

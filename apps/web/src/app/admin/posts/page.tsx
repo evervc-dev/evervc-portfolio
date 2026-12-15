@@ -13,6 +13,7 @@ import { Modal } from "@/components/ui/modal";
 import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminFetch, json, type AdminPost, type PostStatus } from "@/features/admin/admin-api";
+import { i18nEnabled } from "@/i18n/routing";
 import { PageTitle } from "@/features/admin/admin-shell";
 
 const tone = { DRAFT: "neutral", PUBLISHED: "success", ARCHIVED: "warning" } as const;
@@ -47,7 +48,7 @@ export default function PostsPage() {
       {posts.isPending ? (
         <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
       ) : shown.length === 0 ? (
-        <EmptyState icon={<FilePlus2 />} title="No hay artículos aquí" body="Escribe el primero: el copiloto te ayuda con el SEO, las etiquetas y la traducción."
+        <EmptyState icon={<FilePlus2 />} title="No hay artículos aquí" body={`Escribe el primero: el copiloto te ayuda con el SEO, las etiquetas${i18nEnabled ? " y la traducción" : " y la revisión"}.`}
           action={<Link href="/admin/posts/new" className={buttonStyles({ variant: "secondary" })}>Escribir artículo</Link>} />
       ) : (
         <ul className="card divide-y divide-line">
@@ -57,7 +58,7 @@ export default function PostsPage() {
                 <Link href={`/admin/posts/${p.id}`} className="block truncate font-medium hover:text-primary">{p.title}</Link>
                 <p className="truncate font-mono text-xs text-muted">/{p.locale}/blog/{p.slug} · {p.readingTimeMin} min · {new Date(p.updatedAt).toLocaleDateString("es")}</p>
               </div>
-              <Badge className="hidden sm:inline-flex">{p.locale.toUpperCase()}</Badge>
+              {i18nEnabled && <Badge className="hidden sm:inline-flex">{p.locale.toUpperCase()}</Badge>}
               <Badge tone={tone[p.status]} dot>{label[p.status]}</Badge>
               {/* Kebab (⋮): acciones por fila, cómodo en móvil */}
               <Menu label={`Acciones de ${p.title}`} items={[
@@ -68,7 +69,7 @@ export default function PostsPage() {
                   : p.status === "DRAFT"
                     ? [{ label: "Publicar", icon: <Rocket className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "PUBLISHED" }) }]
                     : [{ label: "Volver a borrador", icon: <Undo2 className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "DRAFT" }) }]),
-                { label: p.locale === "es" ? "Crear versión EN" : "Crear versión ES", icon: <Languages className="h-4 w-4" />, onSelect: () => router.push(`/admin/posts/new?from=${p.id}`) },
+                ...(i18nEnabled ? [{ label: p.locale === "es" ? "Crear versión EN" : "Crear versión ES", icon: <Languages className="h-4 w-4" />, onSelect: () => router.push(`/admin/posts/new?from=${p.id}`) }] : []),
                 ...(p.status !== "ARCHIVED" ? [{ label: "Archivar", icon: <Archive className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "ARCHIVED" }) }] : []),
                 { label: "Eliminar", icon: <Trash2 className="h-4 w-4" />, danger: true, onSelect: () => setToDelete(p) },
               ]} trigger={(t) => (

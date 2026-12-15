@@ -5,7 +5,7 @@ import java.util.Map;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Perfil único (fila id=1): hero, bio, CV y redes. */
+/** Perfil único (fila id=1): hero, "Sobre mí", CV y redes. Todo editable desde el panel. */
 @Entity
 @Table(name = "profile")
 public class Profile {
@@ -19,11 +19,18 @@ public class Profile {
     @JdbcTypeCode(SqlTypes.JSON) @Column(name = "cv_urls", nullable = false) private Map<String, String> cvUrls;
     @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private Map<String, String> socials;
     @Column(name = "available_for_work", nullable = false) private boolean availableForWork;
+    /** Puesto corto (p. ej. "Desarrollador Full Stack & DevOps Jr"). */
+    @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private Map<String, String> role = Map.of();
+    /** Texto de "Sobre mí": párrafos separados por una línea en blanco. */
+    @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private Map<String, String> about = Map.of();
+    /** Datos destacados, una línea por dato: "valor | etiqueta". */
+    @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private Map<String, String> highlights = Map.of();
 
     protected Profile() {}
 
     public void update(String fullName, Map<String, String> headline, Map<String, String> bio, String location, String contactEmail,
-                       String avatarUrl, Map<String, String> cvUrls, Map<String, String> socials, boolean availableForWork) {
+                       String avatarUrl, Map<String, String> cvUrls, Map<String, String> socials, boolean availableForWork,
+                       Map<String, String> role, Map<String, String> about, Map<String, String> highlights) {
         this.fullName = fullName;
         this.headline = headline;
         this.bio = bio;
@@ -33,6 +40,9 @@ public class Profile {
         this.cvUrls = cvUrls;
         this.socials = socials;
         this.availableForWork = availableForWork;
+        this.role = role == null ? Map.of() : role;
+        this.about = about == null ? Map.of() : about;
+        this.highlights = highlights == null ? Map.of() : highlights;
     }
 
     public String getFullName() { return fullName; }
@@ -44,4 +54,7 @@ public class Profile {
     public Map<String, String> getCvUrls() { return cvUrls; }
     public Map<String, String> getSocials() { return socials; }
     public boolean isAvailableForWork() { return availableForWork; }
+    public Map<String, String> getRole() { return role; }
+    public Map<String, String> getAbout() { return about; }
+    public Map<String, String> getHighlights() { return highlights; }
 }

@@ -44,7 +44,7 @@ spring:
         api-key: ${GEMINI_API_KEY:}
         chat:
           options:
-            model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+            model: ${GEMINI_CHAT_MODEL:gemini-3.5-flash-lite}
             temperature: 0.3
             max-output-tokens: 1024
         embedding:
@@ -99,6 +99,8 @@ app:
     hash-salt: ${APP_HASH_SALT:change-me}
     admin-email: ${APP_ADMIN_EMAIL:}
     admin-password: ${APP_ADMIN_PASSWORD:}
+    # Solo local: false salta el paso del código 2FA. Rechazado si cookie-secure=true (producción).
+    mfa-required: ${APP_MFA_REQUIRED:true}
   cors:
     allowed-origins: ${APP_CORS_ORIGINS:http://localhost:3000}
   storage:

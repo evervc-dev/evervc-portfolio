@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { EllipsisVertical, FileText, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -10,19 +10,29 @@ import { Menu } from "@/components/ui/menu";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
+import { SOCIAL_NETWORKS } from "@/components/brand/social-links";
+import { i18nEnabled } from "@/i18n/routing";
 import { adminFetch, json } from "./admin-api";
 
 /**
  * CRUD declarativo: cada recurso del portafolio se describe con una lista de campos
  * y este componente pinta la lista, el formulario (modal) y las mutaciones.
  */
+type Base = { key: string; label: string; hint?: string };
 export type Field =
-  | { key: string; label: string; type: "text" | "url" | "date" | "number"; required?: boolean }
-  | { key: string; label: string; type: "textarea" }
-  | { key: string; label: string; type: "localized"; multiline?: boolean; required?: boolean }
-  | { key: string; label: string; type: "list" }
-  | { key: string; label: string; type: "toggle" }
-  | { key: string; label: string; type: "select"; options: string[] };
+  | Base & { type: "text" | "url" | "date" | "number"; required?: boolean }
+  | Base & { type: "textarea" }
+  | Base & { type: "localized"; multiline?: boolean; rows?: number; required?: boolean; placeholder?: string }
+  | Base & { type: "list" }
+  | Base & { type: "toggle" }
+  | Base & { type: "select"; options: string[] }
+  /** Sube a MinIO y guarda la URL. Con localized, guarda {es, en} (un archivo por idioma). */
+  | Base & { type: "upload"; accept: "image" | "pdf"; folder: string; localized?: boolean }
+  /** Mapa red → URL (LinkedIn, GitHub…). */
+  | Base & { type: "socials" };
+
+/** Idiomas que se editan: con la traducción en pausa solo español (los valores en inglés se conservan). */
+const EDIT_LOCALES = i18nEnabled ? (["es", "en"] as const) : (["es"] as const);
 
 type Row = Record<string, unknown> & { id?: string };
 
@@ -72,34 +82,64 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
             })}
           </ul>
         )}
-      {editing && <FormModal fields={fields} initial={editing} title={title} busy={save.isPending} onClose={() => setEditing(null)} onSave={(r) => save.mutate(r)} />}
+      {editing && <FormModal fields={fields} initial={editing} title={title} single={single} busy={save.isPending} onClose={() => setEditing(null)} onSave={(r) => save.mutate(r)} />}
     </div>
   );
 }
 
-function FormModal({ fields, initial, title, busy, onClose, onSave }: { fields: Field[]; initial: Row; title: string; busy: boolean; onClose: () => void; onSave: (r: Row) => void }) {
+function FormModal({ fields, initial, title, single, busy, onClose, onSave }: { fields: Field[]; initial: Row; title: string; single?: boolean; busy: boolean; onClose: () => void; onSave: (r: Row) => void }) {
   const [row, setRow] = useState<Row>(initial);
   const set = (k: string, v: unknown) => setRow((r) => ({ ...r, [k]: v }));
   return (
-    <Modal open onClose={onClose} title={`${initial.id ? "Editar" : "Nuevo"} · ${title}`} className="w-[min(94vw,720px)]"
+    <Modal open onClose={onClose} title={`${single || initial.id ? "Editar" : "Nuevo"} · ${title}`} className="w-[min(94vw,720px)]"
       footer={<><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button variant="primary" disabled={busy} onClick={() => onSave(row)}>Guardar</Button></>}>
       <div className="max-h-[62vh] space-y-4 overflow-y-auto pr-1">
         {fields.map((f) => {
           const v = row[f.key];
-          if (f.type === "toggle") return <Toggle key={f.key} label={f.label} checked={!!v} onChange={(x) => set(f.key, x)} />;
+          if (f.type === "toggle") return <Toggle key={f.key} label={f.label} description={f.hint} checked={!!v} onChange={(x) => set(f.key, x)} />;
           return (
             <div key={f.key} className="space-y-1.5">
               <span className="text-sm font-medium">{f.label}</span>
+              {f.hint && <p className="text-xs text-muted">{f.hint}</p>}
               {f.type === "localized" ? (
-                <div className="grid gap-2 md:grid-cols-2">
-                  {(["es", "en"] as const).map((l) => {
+                <div className={EDIT_LOCALES.length > 1 ? "grid gap-2 md:grid-cols-2" : "grid gap-2"}>
+                  {EDIT_LOCALES.map((l) => {
                     const val = ((v as Record<string, string>) ?? {})[l] ?? "";
                     const onChange = (x: string) => set(f.key, { ...((v as Record<string, string>) ?? {}), [l]: x });
+                    const ph = f.placeholder ?? (EDIT_LOCALES.length > 1 ? l.toUpperCase() : "");
                     return (
                       <label key={l} className="block">
                         <span className="sr-only">{f.label} {l}</span>
-                        {f.multiline ? <textarea rows={5} className="input text-sm" placeholder={l.toUpperCase()} value={val} onChange={(e) => onChange(e.target.value)} />
-                          : <input className="input text-sm" placeholder={l.toUpperCase()} value={val} onChange={(e) => onChange(e.target.value)} />}
+                        {f.multiline ? <textarea rows={f.rows ?? 5} className="input text-sm" placeholder={ph} value={val} onChange={(e) => onChange(e.target.value)} />
+                          : <input className="input text-sm" placeholder={ph} value={val} onChange={(e) => onChange(e.target.value)} />}
+                      </label>
+                    );
+                  })}
+                </div>
+              ) : f.type === "upload" ? (
+                f.localized ? (
+                  <div className="space-y-2">
+                    {EDIT_LOCALES.map((l) => {
+                      const map = (v as Record<string, string>) ?? {};
+                      return <UploadInput key={l} label={EDIT_LOCALES.length > 1 ? `${f.label} (${l.toUpperCase()})` : f.label} accept={f.accept} folder={f.folder}
+                        value={map[l] ?? ""} onChange={(url) => set(f.key, { ...map, [l]: url })} />;
+                    })}
+                  </div>
+                ) : <UploadInput label={f.label} accept={f.accept} folder={f.folder} value={(v as string) ?? ""} onChange={(url) => set(f.key, url || null)} />
+              ) : f.type === "socials" ? (
+                <div className="grid gap-2 md:grid-cols-2">
+                  {SOCIAL_NETWORKS.map(({ key, label, Icon, placeholder }) => {
+                    const map = (v as Record<string, string>) ?? {};
+                    return (
+                      <label key={key} className="flex items-center gap-2">
+                        <Icon className="h-4 w-4 shrink-0 text-muted" />
+                        <span className="sr-only">{label}</span>
+                        <input type="url" className="input text-sm" placeholder={placeholder} value={map[key] ?? ""}
+                          onChange={(e) => {
+                            const next = { ...map };
+                            if (e.target.value.trim()) next[key] = e.target.value.trim(); else delete next[key];
+                            set(f.key, next);
+                          }} />
                       </label>
                     );
                   })}
@@ -122,5 +162,44 @@ function FormModal({ fields, initial, title, busy, onClose, onSave }: { fields: 
         })}
       </div>
     </Modal>
+  );
+}
+
+/** Campo de archivo: sube a MinIO (la API valida el tipo real y el tamaño) y guarda la URL; también acepta pegar una URL. */
+function UploadInput({ label, accept, folder, value, onChange }: { label: string; accept: "image" | "pdf"; folder: string; value: string; onChange: (url: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const pick = async (file: File) => {
+    setBusy(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const r = await adminFetch<{ url: string }>(`/admin/media?folder=${encodeURIComponent(folder)}`, { method: "POST", body: form });
+      onChange(r.url);
+      toast.success("Archivo subido");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex items-center gap-3 rounded-[var(--radius-md)] border border-line p-2">
+      <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-sm)] bg-surface-2 text-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element -- vista previa de una URL arbitraria del panel */}
+        {value && accept === "image" ? <img src={value} alt="" className="h-full w-full object-cover" /> : <FileText className="h-5 w-5" aria-hidden="true" />}
+      </div>
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <input aria-label={`${label}: URL`} type="url" className="input h-9 text-xs" placeholder="https://… o sube un archivo" value={value} onChange={(e) => onChange(e.target.value)} />
+        <div className="flex items-center gap-3 text-xs">
+          <label className={buttonStyles({ variant: "secondary", size: "sm", className: busy ? "pointer-events-none opacity-60" : "cursor-pointer" })}>
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />{busy ? "Subiendo…" : value ? "Reemplazar" : "Subir"}
+            <input type="file" className="sr-only" accept={accept === "image" ? "image/png,image/jpeg,image/webp,image/avif" : "application/pdf"}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); e.target.value = ""; }} />
+          </label>
+          {value && <a href={value} target="_blank" rel="noreferrer" className="text-primary hover:underline">Ver</a>}
+          {value && <button type="button" onClick={() => onChange("")} className="text-muted hover:text-danger">Quitar</button>}
+        </div>
+      </div>
+    </div>
   );
 }

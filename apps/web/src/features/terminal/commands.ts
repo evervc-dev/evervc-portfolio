@@ -1,6 +1,7 @@
 import type { SearchIndex } from "@/features/command/use-search-index";
+import { i18nEnabled } from "@/i18n/routing";
 
-export type Line = { kind: "in" | "out" | "err" | "ascii" | "link"; text: string; href?: string };
+export type Line = { kind: "in" | "out" | "err" | "ascii" | "link"; text: string; href?: string; aside?: string };
 
 export interface TerminalContext {
   locale: string;
@@ -12,13 +13,20 @@ export interface TerminalContext {
   exit: () => void;
 }
 
-const LOGO = String.raw`
- ███████ ██    ██     evervc.dev
- ██      ██    ██     ──────────────────────
- █████   ██    ██     role   backend · cloud
- ██       ██  ██      stack  java · spring · docker
- ███████   ████       infra  coolify · cloudflare
-                      ai     spring-ai · pgvector`;
+/** neofetch: logo e info van en bloques separados; la terminal los pone lado a lado o apilados según el ancho. */
+const LOGO = String.raw` .--        /\
+ |         /  \
+ |        /    \
+ |       /      \
+ '--    /        \ __`;
+
+const INFO = `evervc.dev
+──────────────────────
+os     arch linux (btw)
+role   backend · cloud
+stack  java · spring · docker
+infra  coolify · cloudflare
+ai     spring-ai · pgvector`;
 
 export const HELP: [string, string][] = [
   ["help", "lista de comandos"],
@@ -30,7 +38,7 @@ export const HELP: [string, string][] = [
   ["stack", "mi stack por categoría"],
   ["ask <pregunta>", "pregúntale a la IA"],
   ["theme dark|light", "cambiar tema"],
-  ["lang es|en", "cambiar idioma"],
+  ...(i18nEnabled ? [["lang es|en", "cambiar idioma"] as [string, string]] : []),
   ["contact", "cómo contactarme"],
   ["clear", "limpiar pantalla"],
   ["exit", "salir del modo terminal"],
@@ -52,7 +60,7 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
     case "whoami":
       return [out("ever — backend & cloud developer. construyo APIs seguras y las despliego yo mismo.")];
     case "neofetch":
-      return [{ kind: "ascii", text: LOGO }];
+      return [{ kind: "ascii", text: LOGO, aside: INFO }];
     case "ls":
       if (arg === "projects" || arg === "proyectos") return projects.length ? projects.map((p) => out(`  ${p.slug.padEnd(28)} ${p.health.state.toLowerCase()}`)) : [out("  (vacío)")];
       if (arg === "posts" || arg === "blog") return posts.length ? posts.map((p) => out(`  ${p.slug}`)) : [out("  (vacío)")];
@@ -84,6 +92,7 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
       ctx.setTheme(arg);
       return [out(`tema → ${arg}`)];
     case "lang":
+      if (!i18nEnabled) return [{ kind: "out", text: "por ahora el sitio está solo en español." }];
       if (arg !== "es" && arg !== "en") return [{ kind: "err", text: "uso: lang es|en" }];
       ctx.setLocale(arg);
       return [out(`idioma → ${arg}`)];

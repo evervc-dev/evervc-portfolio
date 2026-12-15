@@ -15,7 +15,8 @@ import { adminFetch, ApiError, json } from "@/features/admin/admin-api";
 const credentials = z.object({ email: z.email("Correo inválido"), password: z.string().min(1, "Requerido") });
 const codeSchema = z.object({ code: z.string().regex(/^\d{6}$/, "6 dígitos") });
 
-type LoginResponse = { step: "TOTP" | "TOTP_SETUP"; challenge: string; otpauthUri?: string; secret?: string };
+/** DONE: solo en local con APP_MFA_REQUIRED=false; la API ya puso la cookie de sesión. */
+type LoginResponse = { step: "TOTP" | "TOTP_SETUP" | "DONE"; challenge: string; otpauthUri?: string; secret?: string };
 
 /** Login en dos pasos. La primera vez muestra el QR para enrolar Google Authenticator/Aegis/1Password. */
 export default function LoginPage() {
@@ -26,7 +27,13 @@ export default function LoginPage() {
 
   const submitCreds = credForm.handleSubmit(async (v) => {
     try {
-      setStep(await adminFetch<LoginResponse>("/auth/login", { method: "POST", body: json(v) }));
+      const res = await adminFetch<LoginResponse>("/auth/login", { method: "POST", body: json(v) });
+      if (res.step === "DONE") {
+        toast.success("Sesión iniciada (2FA desactivado en local)");
+        router.push("/admin");
+        return;
+      }
+      setStep(res);
     } catch (e) {
       toast.error(e instanceof ApiError && e.status === 429 ? "Demasiados intentos. Espera un minuto." : "Credenciales inválidas");
     }
