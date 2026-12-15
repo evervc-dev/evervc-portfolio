@@ -94,6 +94,10 @@ jobs:
     needs: image
     runs-on: ubuntu-latest
     environment: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+    # Este job no hace checkout: sin esto heredaría working-directory apps/… y fallaría antes de empezar
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
     steps:
       - name: Webhook de Coolify
         env:

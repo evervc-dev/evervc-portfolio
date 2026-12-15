@@ -4,6 +4,12 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.3] · 2026-12-15 (web)
+
+### Corregido
+- La imagen Docker de la web no se construía en el CI: las variables `NEXT_PUBLIC_*` del repositorio aún no existen, llegaban vacías al build y anulaban los valores por defecto (`new URL("")`). El Dockerfile usa el respaldo también con valores vacíos y `env.ts` usa `||` en lugar de `??`.
+- Los jobs de deploy (API y Web) fallaban antes de empezar al heredar `working-directory: apps/…` sin haber descargado el código; ahora se omiten con un aviso si Coolify no está configurado, como estaba previsto.
+
 ## [0.1.2] · 2026-12-15
 
 ### Agregado

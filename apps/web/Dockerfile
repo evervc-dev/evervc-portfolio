@@ -15,9 +15,13 @@ ARG NEXT_PUBLIC_MEDIA_HOST=media.evervc.dev
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 # Traducción en pausa: "true" reactiva el sitio en inglés (selector, /en, hreflang)
 ARG NEXT_PUBLIC_I18N_ENABLED=false
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
-    NEXT_PUBLIC_MEDIA_HOST=$NEXT_PUBLIC_MEDIA_HOST NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY \
-    NEXT_PUBLIC_I18N_ENABLED=$NEXT_PUBLIC_I18N_ENABLED
+# `:-` también cubre el argumento vacío: el CI pasa `vars.*` y, si la variable no existe en GitHub, llega "" y
+# reemplazaría el valor por defecto del ARG (el build fallaba con `new URL("")`).
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api.evervc.dev} \
+    NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://evervc.dev} \
+    NEXT_PUBLIC_MEDIA_HOST=${NEXT_PUBLIC_MEDIA_HOST:-media.evervc.dev} \
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY \
+    NEXT_PUBLIC_I18N_ENABLED=${NEXT_PUBLIC_I18N_ENABLED:-false}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
