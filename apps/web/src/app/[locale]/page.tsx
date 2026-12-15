@@ -1,10 +1,10 @@
 import { ArrowRight, Award, Mail, MapPin } from "lucide-react";
-import Image from "next/image";
+import { SmartImage } from "@/components/ui/smart-image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { env } from "@/lib/env";
-import { formatDate } from "@/lib/format";
+import { formatMonthYear } from "@/lib/format";
 import { nameParts } from "@/lib/names";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
@@ -61,7 +61,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               {profile?.fullName && (
                 <p className="flex items-center gap-3">
-                  {avatar && <Image src={avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full border border-line object-cover object-top" priority />}
+                  {avatar && <SmartImage src={avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full border border-line object-cover object-top" priority />}
                   <span className="leading-tight">
                     <span className="block font-medium">{profile.fullName}</span>
                     {profile.role && <span className="block font-mono text-xs text-muted">{profile.role}</span>}
@@ -88,7 +88,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             {avatar && (
               <div className="reveal col-span-4 md:col-span-4 lg:col-span-5">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
-                  <Image src={avatar} alt={t("about.photoAlt", { name: profile.fullName })} fill sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
+                  <SmartImage src={avatar} alt={t("about.photoAlt", { name: profile.fullName })} fill sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
                 </div>
               </div>
             )}
@@ -164,7 +164,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <div className="col-span-4 md:col-span-8 lg:col-span-7">
                 <Stepper orientation="vertical" current={0} steps={data.experience.map((e) => ({
                   title: `${e.role} · ${e.company}`,
-                  meta: `${formatDate(e.startDate, locale, { month: "short", year: "numeric" })} — ${e.endDate ? formatDate(e.endDate, locale, { month: "short", year: "numeric" }) : t("experience.present")}`,
+                  meta: `${formatMonthYear(e.startDate, locale)} — ${e.endDate ? formatMonthYear(e.endDate, locale) : t("experience.present")}`,
                   description: e.description,
                 }))} />
               </div>
@@ -178,7 +178,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                       <Award className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                       <div className="min-w-0">
                         <p className="font-medium">{c.name}</p>
-                        <p className="text-sm text-muted">{c.issuer}{c.issuedOn ? ` · ${formatDate(c.issuedOn, locale, { year: "numeric", month: "short" })}` : ""}</p>
+                        <p className="text-sm text-muted">{c.issuer}{c.issuedOn ? ` · ${formatMonthYear(c.issuedOn, locale)}` : ""}</p>
                         {safeUrl(c.credentialUrl) && <a href={safeUrl(c.credentialUrl)!} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-primary hover:underline">{t("experience.credential")}</a>}
                       </div>
                     </li>

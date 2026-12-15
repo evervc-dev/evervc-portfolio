@@ -1,5 +1,6 @@
 package com.evervc.devfolio.auth.application;
 
+import jakarta.servlet.DispatcherType;
 import com.evervc.devfolio.shared.AppProperties;
 import java.time.Clock;
 import java.util.List;
@@ -42,6 +43,8 @@ public class SecurityConfig {
                         .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
                 .authorizeHttpRequests(auth -> auth
+                        // El despacho interno a /error debe pasar: si no, cualquier 500 llega al cliente disfrazado de 401
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/totp", "/api/v1/auth/logout").permitAll()

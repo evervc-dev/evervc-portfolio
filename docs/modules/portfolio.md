@@ -39,3 +39,8 @@ Perfil, proyectos, skills, experiencia y certificaciones, en dos idiomas; con es
 línea en blanco; `highlights` guarda una línea por dato con el formato `valor | etiqueta` y la API lo entrega como
 `[{value,label}]` (máx. 6; las líneas sin `|` o con lados vacíos se ignoran). La foto y el CV se suben con
 `POST /api/v1/admin/media?folder=profile|cv` y se guarda la URL resultante.
+
+**V9 · Categorías del stack.** `skill_categories (id, name, display_order)` con nombre único sin distinguir
+mayúsculas; `skills.category_id` la referencia. La vista pública entrega las skills ordenadas por categoría y luego por
+skill, con el nombre de la categoría (la web lo usa como clave de `stack.json`). Borrar una categoría con skills → 409.
+CRUD en `/api/v1/admin/portfolio/skill-categories`.

@@ -38,6 +38,11 @@ class PortfolioAdminController {
     @PutMapping("/skills/{id}") Skill updateSkill(@PathVariable UUID id, @RequestBody SkillCommand c) { return service.saveSkill(id, c); }
     @DeleteMapping("/skills/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteSkill(@PathVariable UUID id) { service.deleteSkill(id); }
 
+    @GetMapping("/skill-categories") List<SkillCategory> skillCategories() { return service.skillCategories(); }
+    @PostMapping("/skill-categories") SkillCategory createSkillCategory(@RequestBody SkillCategoryCommand c) { return service.saveSkillCategory(null, c); }
+    @PutMapping("/skill-categories/{id}") SkillCategory updateSkillCategory(@PathVariable UUID id, @RequestBody SkillCategoryCommand c) { return service.saveSkillCategory(id, c); }
+    @DeleteMapping("/skill-categories/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteSkillCategory(@PathVariable UUID id) { service.deleteSkillCategory(id); }
+
     @GetMapping("/experiences") List<Experience> experiences() { return service.experiences(); }
     @PostMapping("/experiences") Experience createExp(@RequestBody ExperienceCommand c) { return service.saveExperience(null, c); }
     @PutMapping("/experiences/{id}") Experience updateExp(@PathVariable UUID id, @RequestBody ExperienceCommand c) { return service.saveExperience(id, c); }

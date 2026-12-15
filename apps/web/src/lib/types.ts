@@ -8,8 +8,8 @@ export interface ProjectCard {
 export interface ProjectDetail extends Omit<ProjectCard, "featured"> {
   architectureMd: string; challengesMd: string; updatedAt: string;
 }
-export type SkillCategory = "BACKEND" | "CLOUD_DEVOPS" | "SECURITY" | "FRONTEND" | "DATA" | "AI";
-export interface Skill { name: string; category: SkillCategory; level: number; icon: string | null }
+/** `category` es el nombre del grupo editable en el panel ("lenguajes", "frameworks"…); la API ya las entrega en orden. */
+export interface Skill { name: string; category: string; level: number; icon: string | null }
 export interface Experience { company: string; role: string; description: string; startDate: string; endDate: string | null; location: string | null; tech: string[] }
 export interface Certification { name: string; issuer: string; issuedOn: string | null; credentialUrl: string | null }
 export interface Profile {

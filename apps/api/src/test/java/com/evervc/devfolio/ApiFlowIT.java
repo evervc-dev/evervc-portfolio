@@ -188,4 +188,33 @@ class ApiFlowIT {
         assertThat(m.find()).as("campo %s en %s", name, json).isTrue();
         return m.group(1);
     }
+
+    /** Regresión: con un artículo relacionado, el detalle leía sus etiquetas sin sesión y respondía error (visto como 401). */
+    @Test @Order(10)
+    void postDetailWithRelatedPostsLoadsTheirTags() throws Exception {
+        String a = createAndPublish("Relacionado A", "[\"Laravel\",\"PHP\"]");
+        String b = createAndPublish("Relacionado B", "[\"PHP\"]");
+
+        mvc.perform(get("/api/v1/public/posts/relacionado-a?locale=es"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.related.length()").value(1))
+                .andExpect(jsonPath("$.related[0].slug").value("relacionado-b"))
+                .andExpect(jsonPath("$.related[0].tags[0].name").value("PHP"));
+
+        for (String id : new String[] {a, b}) {
+            mvc.perform(delete("/api/v1/admin/posts/" + id).cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNoContent());
+        }
+    }
+
+    private String createAndPublish(String title, String tagsJson) throws Exception {
+        String created = mvc.perform(post("/api/v1/admin/posts").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"locale\":\"es\",\"title\":\"" + title + "\",\"contentMd\":\"Texto de prueba.\",\"tags\":" + tagsJson + "}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = field(created, "id");
+        mvc.perform(post("/api/v1/admin/posts/" + id + "/status").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PUBLISHED\"}"))
+                .andExpect(status().isOk());
+        return id;
+    }
 }

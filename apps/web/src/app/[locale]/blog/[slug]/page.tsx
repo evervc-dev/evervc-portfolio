@@ -1,5 +1,6 @@
 import { ArrowLeft, Languages } from "lucide-react";
-import Image from "next/image";
+import { Lightbox } from "@/components/ui/lightbox";
+import { SmartImage } from "@/components/ui/smart-image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -70,7 +71,13 @@ export default async function PostPage({ params }: Props) {
         </div>
       </header>
       {post.coverImageUrl && (
-        <div className="container-grid"><div className="relative col-span-full aspect-[21/9] overflow-hidden rounded-[var(--radius-lg)] border border-line"><Image src={post.coverImageUrl} alt="" fill priority sizes="1200px" className="object-cover" /></div></div>
+        <div className="container-grid">
+          <Lightbox src={post.coverImageUrl} alt={post.title} className="col-span-full">
+            <span className="relative block aspect-[21/9] overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
+              <SmartImage src={post.coverImageUrl} alt="" fill priority sizes="1200px" className="object-cover transition-transform duration-500 group-hover/lb:scale-[1.01]" />
+            </span>
+          </Lightbox>
+        </div>
       )}
       <div className="container-grid gap-y-10 py-14">
         <aside className="col-span-4 md:col-span-8 lg:order-last lg:col-span-3 lg:col-start-10">

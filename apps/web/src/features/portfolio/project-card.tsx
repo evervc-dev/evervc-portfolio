@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
+import { SmartImage } from "@/components/ui/smart-image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { GithubIcon } from "@/components/brand/social-icons";
@@ -16,7 +16,7 @@ export async function ProjectCard({ project, large, wide }: { project: Project; 
     <article className={cn("group card lift relative flex flex-col overflow-hidden", large && "md:min-h-[480px]", wide && "md:grid md:grid-cols-2")}>
       <div className={cn("relative overflow-hidden bg-surface-2", large ? "aspect-[16/10] md:aspect-auto md:flex-1" : wide ? "aspect-[16/10] md:aspect-auto md:min-h-[380px]" : "aspect-[16/10]")}>
         {project.coverImageUrl ? (
-          <Image src={project.coverImageUrl} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+          <SmartImage src={project.coverImageUrl} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         ) : (
           <div className="bg-dots absolute inset-0 grid place-items-center">
             <LogoMark className="h-20 w-20 opacity-80" title="" />
