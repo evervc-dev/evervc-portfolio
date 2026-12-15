@@ -33,6 +33,7 @@ gitGraph
 | `feature/<tema>` | `develop` | `develop` | CI |
 | `bugfix/<tema>` | `develop` o `release/*` | la misma | CI |
 | `docs/<tema>`, `chore/<tema>` | `develop` | `develop` | CI |
+| `dependabot/…` (automáticas) | `develop` | `develop` | CI |
 | `release/<api\|web\|all>-X.Y.Z` | `develop` | `main` **y** `develop` | CI |
 | `hotfix/<api\|web\|all>-X.Y.Z` | `main` | `main` **y** `develop` | CI |
 
@@ -48,6 +49,10 @@ git switch main && git pull
 git tag api-v0.2.0 && git push origin api-v0.2.0   # ← dispara el deploy a producción
 gh pr create --base develop --head main --title "chore: sync main → develop"   # devolver la release a develop
 ```
+
+> **Sube los tags de uno en uno** (o como mucho 3 por `git push`). GitHub no crea eventos cuando se empujan más de
+> 3 tags a la vez, y entonces no se construye la imagen ni se despliega. Si pasó, re-empuja el tag:
+> `git push origin :refs/tags/api-v0.2.0 && git push origin api-v0.2.0` (apunta al mismo commit).
 
 `scripts/bump-version.sh web 0.1.1 hotfix` hace lo mismo desde `main` para un hotfix.
 
@@ -70,7 +75,7 @@ gh pr create --base develop --head main --title "chore: sync main → develop"  
 | `api.yml` | cambios en `apps/api/**` | `test` (SemVer, `mvnw verify` con Testcontainers, artefactos con reportes y diagramas) → `image` (GHCR) → `deploy` (webhook Coolify) |
 | `web.yml` | cambios en `apps/web/**` | `test` (SemVer, lint, typecheck, vitest, build) → `image` → `deploy` |
 | `gitflow.yml` | PR | reglas de ramas y título |
-| Dependabot | semanal | PRs a `develop` agrupados (Spring, Next/React, Actions) |
+| Dependabot | semanal | PRs a `develop` agrupados (Spring, Next/React, Actions). Ignora las versiones mayores de TypeScript hasta que `typescript-eslint` las soporte |
 
 `image` y `deploy` solo corren en push a `develop` (staging) o en tags de versión (producción); en ramas `feature/*`
 y PRs solo hay CI. Si Coolify no está configurado en un environment, el deploy se omite con un aviso, no falla.

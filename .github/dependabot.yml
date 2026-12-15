@@ -10,6 +10,10 @@ updates:
     schedule: { interval: weekly }
     target-branch: develop
     groups: { next-react: { patterns: ["next", "react", "react-dom", "eslint-config-next"] } }
+    ignore:
+      # typescript-eslint aún no soporta TypeScript 7: se revisa a mano cuando lo soporte
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
