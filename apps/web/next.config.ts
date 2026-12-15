@@ -3,7 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-const mediaHost = process.env.NEXT_PUBLIC_MEDIA_HOST ?? "media.evervc.dev";
+const mediaHost = process.env.NEXT_PUBLIC_MEDIA_HOST || "media.evervc.dev";
 const isDev = process.env.NODE_ENV !== "production";
 
 const securityHeaders = [
