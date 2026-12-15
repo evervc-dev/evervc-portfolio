@@ -4,6 +4,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.2] · 2026-12-15
+
 ### Agregado
 - Categorías del stack editables desde el panel (nombre y orden): son las claves de `stack.json` en la portada. Una categoría con tecnologías no se puede borrar hasta mover sus tecnologías.
 - Imágenes del blog a pantalla completa: clic en una imagen del artículo o en la portada abre un visor sin recortes (Esc, botón o clic fuera para cerrar). Las imágenes del artículo tienen marco uniforme (centradas, alto máximo) y el texto alternativo como pie de foto.
