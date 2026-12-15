@@ -10,7 +10,7 @@ Los requisitos **funcionales** y los no funcionales propios de cada módulo est�
 | SYS-NFR-01 | Recursos | El stack completo cabe en ≤ 2 GB de RAM | Límites en `infra/docker-compose.prod.yml` (≈ 1.9 GB); API medida en ~580 MB |
 | SYS-NFR-02 | Recursos | Sin servicios extra (Redis, broker, LLM local) | ADR-0002, ADR-0007; eventos en Postgres |
 | SYS-NFR-03 | Rendimiento | TTFB de páginas públicas < 200 ms en producción | ISR por tags; local: 4–7 ms |
-| SYS-NFR-04 | Rendimiento | Primer token del chat < 2 s | Streaming SSE, `gemini-2.5-flash` |
+| SYS-NFR-04 | Rendimiento | Primer token del chat < 2 s | Streaming SSE, `gemini-3.5-flash-lite` |
 | SYS-NFR-05 | Seguridad | OWASP ASVS nivel 2 en autenticación y sesión | ADR-0005, `AUTH-NFR-*` |
 | SYS-NFR-06 | Seguridad | Ningún secreto en el repositorio ni en imágenes | Variables de entorno, `.dockerignore`, checklist del PR |
 | SYS-NFR-07 | Seguridad | Contenedores sin root, imágenes mínimas | `USER spring` / `USER nextjs`, JRE/Node alpine |

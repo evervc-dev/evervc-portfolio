@@ -36,6 +36,13 @@ UPDATE admin_users SET totp_enabled = false, totp_secret = NULL, failed_attempts
 ```
 El siguiente login vuelve a mostrar el QR. (Lo mismo si se cambia `APP_ENCRYPTION_KEY`.)
 
+### Quiero recrear el administrador (otro e-mail o contraseña)
+El arranque solo crea el admin si **no existe ninguno** (lo indica en el log). Para recrearlo:
+```sql
+DELETE FROM admin_users;
+```
+Reinicia la API con los nuevos `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD` y el primer login mostrará el QR.
+
 ### Cuenta bloqueada
 Espera 15 min o `UPDATE admin_users SET failed_attempts = 0, locked_until = NULL;`.
 
@@ -62,3 +69,22 @@ Los embeddings no necesitan backup estricto: se regeneran con *Reindexar IA*.
 | `APP_HASH_SALT` | Las vistas del día pueden contarse dos veces |
 | `WEB_REVALIDATE_SECRET` | Cambiar en API y web a la vez |
 | `GEMINI_API_KEY` | Ninguno |
+
+### `404 NOT_FOUND … model … is no longer available`
+Google retira modelos. Cambia `GEMINI_CHAT_MODEL` (o `GEMINI_EMBEDDING_MODEL`) al que indique el mensaje de error y
+reinicia la API. Si cambias el modelo de **embeddings**, pulsa después *Reindexar IA*: los vectores de modelos
+distintos no son comparables.
+
+### Las imágenes no cargan (`/_next/image` responde 400)
+Mira el log de Next. `hostname resolved to private IP` significa que el host de la imagen resuelve a una IP privada
+y Next 16 lo bloquea (protección SSRF). En local se permite (`dangerouslyAllowLocalIP` solo en desarrollo). En
+producción, `media.evervc.dev` debe resolver a Cloudflare (registro con proxy activado), nunca a una IP interna.
+`"url" parameter is not allowed` sin ese mensaje: el host no está en `images.remotePatterns` (revisa `NEXT_PUBLIC_MEDIA_HOST`).
+
+## Entrar al panel en local sin el código 2FA
+
+Arranca la API con `APP_MFA_REQUIRED=false` (y `APP_COOKIE_SECURE=false`): el login pide solo correo y contraseña,
+y el log muestra `2FA DESACTIVADO`. En producción no es posible: si `APP_COOKIE_SECURE=true`, la API no arranca.
+
+Si con el 2FA activo tu app de autenticación da "código inválido", revisa que `APP_ENCRYPTION_KEY` sea la misma con la
+que se enroló: el secreto TOTP se guarda cifrado con esa clave.

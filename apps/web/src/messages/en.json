@@ -18,7 +18,10 @@
     "apps": "Quick access",
     "assistant": "AI assistant",
     "rss": "RSS",
-    "source": "Source"
+    "source": "Source",
+    "contact": "Contact",
+    "top": "Back to top",
+    "about": "About"
   },
   "hero": {
     "available": "Available for new projects",
@@ -31,7 +34,7 @@
     "terminalHint": "or open terminal mode"
   },
   "stack": {
-    "eyebrow": "02 · Stack",
+    "eyebrow": "Stack",
     "title": "Tools I build and ship with",
     "all": "All",
     "BACKEND": "Backend",
@@ -47,10 +50,12 @@
       "3": "Solid",
       "4": "Advanced",
       "5": "Expert"
-    }
+    },
+    "copy": "Copy JSON",
+    "icons": "Technologies"
   },
   "projects": {
-    "eyebrow": "01 · Projects",
+    "eyebrow": "Projects",
     "title": "Things I've built that are still running in production",
     "all": "See all projects",
     "code": "Code",
@@ -69,10 +74,11 @@
     "emptyTitle": "No published projects yet",
     "emptyBody": "Projects will show up here as soon as they are published from the admin panel.",
     "back": "Back to projects",
-    "updated": "Updated {date}"
+    "updated": "Updated {date}",
+    "pageEyebrow": "Portfolio"
   },
   "experience": {
-    "eyebrow": "03 · Experience",
+    "eyebrow": "Experience",
     "title": "Career",
     "present": "Present",
     "certifications": "Certifications",
@@ -81,7 +87,7 @@
     "emptyBody": "This section is being filled in."
   },
   "blog": {
-    "eyebrow": "04 · Blog",
+    "eyebrow": "Blog",
     "title": "Tech notes",
     "subtitle": "What I learn while building, explained without the fluff.",
     "all": "See all posts",
@@ -106,13 +112,16 @@
       "MIND_BLOWN": "Mind-blowing"
     },
     "views": "{count, plural, one {# read} other {# reads}}",
-    "back": "Back to blog"
+    "back": "Back to blog",
+    "react": "What did you think?",
+    "undoReaction": "Remove “{label}”",
+    "shareHint": "Share or copy the link"
   },
   "contact": {
-    "eyebrow": "05 · Contact",
+    "eyebrow": "Contact",
     "title": "Shall we build something together?",
     "body": "Email me, or ask my AI assistant first: it knows my projects and posts.",
-    "email": "Send an email",
+    "email": "Email me",
     "copy": "Copy email",
     "copied": "Email copied"
   },
@@ -156,11 +165,24 @@
   "footer": {
     "built": "Built with Spring Boot, Next.js and a lot of coffee. Self-hosted on Coolify.",
     "source": "Source code",
-    "version": "version {version}"
+    "version": "version {version}",
+    "navigation": "Navigation",
+    "contact": "Contact",
+    "rights": "© {year} {name}. All rights reserved.",
+    "rss": "Blog RSS"
   },
   "notFound": {
-    "title": "404 · This route doesn't exist",
-    "body": "Maybe the post was renamed. Try searching with ⌘K.",
-    "home": "Back home"
+    "title": "This page doesn't exist",
+    "body": "The link may be broken or the page may have been renamed. Try searching with ⌘K.",
+    "home": "Back home",
+    "projects": "See projects",
+    "ask": "Ask my AI"
+  },
+  "about": {
+    "eyebrow": "About me",
+    "title": "Hi, I'm {name}",
+    "cv": "Download CV",
+    "photoAlt": "Photo of {name}",
+    "location": "Location"
   }
 }

@@ -3,23 +3,31 @@ package com.evervc.devfolio.auth.application;
 import com.evervc.devfolio.auth.LoginAttempted;
 import com.evervc.devfolio.auth.domain.AdminUser;
 import com.evervc.devfolio.auth.domain.AdminUserRepository;
+import com.evervc.devfolio.shared.AppProperties;
 import com.evervc.devfolio.shared.security.SecretCipher;
 import io.jsonwebtoken.Claims;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Caso de uso de login en dos pasos: contraseña → código TOTP. El 2FA es obligatorio. */
+/**
+ * Caso de uso de login en dos pasos: contraseña → código TOTP.
+ * El 2FA es obligatorio salvo en local con {@code APP_MFA_REQUIRED=false}; esa opción se rechaza al arrancar
+ * si las cookies son {@code Secure} (producción, HTTPS), así que no puede quedar desactivado en producción por error.
+ */
 @Service
 public class AuthService {
 
     static final int MAX_ATTEMPTS = 5;
     static final long LOCK_MINUTES = 15;
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     /** Hash de un valor aleatorio: iguala el tiempo de respuesta cuando el email no existe. */
     private final String dummyHash;
 
@@ -30,9 +38,18 @@ public class AuthService {
     private final SecretCipher cipher;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final boolean mfaRequired;
 
     public AuthService(AdminUserRepository users, PasswordEncoder encoder, TotpService totp, JwtService jwt,
-                       SecretCipher cipher, ApplicationEventPublisher events, Clock clock) {
+                       SecretCipher cipher, ApplicationEventPublisher events, Clock clock, AppProperties props) {
+        this.mfaRequired = props.security().mfaRequired();
+        if (!mfaRequired && props.security().cookieSecure()) {
+            throw new IllegalStateException("APP_MFA_REQUIRED=false solo se permite en local (APP_COOKIE_SECURE=false). "
+                    + "En producción el 2FA es obligatorio.");
+        }
+        if (!mfaRequired) {
+            log.warn("2FA DESACTIVADO (APP_MFA_REQUIRED=false): el panel entra solo con contraseña. Úsalo únicamente en local.");
+        }
         this.users = users;
         this.encoder = encoder;
         this.totp = totp;
@@ -47,6 +64,8 @@ public class AuthService {
         record Rejected(String reason) implements PasswordStep {}
         record TotpRequired(String challenge) implements PasswordStep {}
         record TotpSetup(String challenge, String otpauthUri, String secret) implements PasswordStep {}
+        /** Solo en local con el 2FA desactivado: la contraseña basta y se emite la sesión. */
+        record Authenticated(String sessionToken) implements PasswordStep {}
     }
 
     @Transactional
@@ -64,6 +83,11 @@ public class AuthService {
         if (!encoder.matches(password, user.getPasswordHash())) {
             user.registerFailure(now, MAX_ATTEMPTS, LOCK_MINUTES);
             return reject(email, "password", "bad-password", visitorHash);
+        }
+        if (!mfaRequired) {
+            user.registerSuccess(now);
+            publish(user.getEmail(), true, "password", "mfa-disabled-local", visitorHash);
+            return new PasswordStep.Authenticated(jwt.issue(user.getId(), user.getEmail(), JwtService.PURPOSE_SESSION));
         }
         String challenge = jwt.issue(user.getId(), user.getEmail(), JwtService.PURPOSE_MFA);
         if (user.isTotpEnabled()) {

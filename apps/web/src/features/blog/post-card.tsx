@@ -9,7 +9,7 @@ export async function PostCard({ post }: { post: Post }) {
   const t = await getTranslations("blog");
   const locale = await getLocale();
   return (
-    <article className="group card relative flex h-full flex-col overflow-hidden transition-[border,transform] duration-300 hover:-translate-y-1 hover:border-primary/40">
+    <article className="group card lift relative flex h-full flex-col overflow-hidden">
       {post.coverImageUrl && (
         <div className="relative aspect-[16/9] overflow-hidden bg-surface-2">
           <Image src={post.coverImageUrl} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />

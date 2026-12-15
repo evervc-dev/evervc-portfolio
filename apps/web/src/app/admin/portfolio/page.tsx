@@ -45,7 +45,7 @@ export default function PortfolioAdmin() {
             { key: "name", label: "Nombre", type: "text", required: true },
             { key: "category", label: "Categoría", type: "select", options: ["BACKEND", "CLOUD_DEVOPS", "SECURITY", "FRONTEND", "DATA", "AI"] },
             { key: "level", label: "Nivel (1-5)", type: "number" },
-            { key: "icon", label: "Icono", type: "text" },
+            { key: "icon", label: "Icono (slug de simpleicons.org; vacío = se deduce del nombre)", type: "text" },
             { key: "displayOrder", label: "Orden", type: "number" },
           ]} />
       )}
@@ -78,17 +78,21 @@ export default function PortfolioAdmin() {
       )}
       {tab === "profile" && (
         <ResourceManager key="pr" path="profile" single title="Perfil" icon={<UserRound />}
-          describe={(r) => ({ primary: String(r.fullName), secondary: es(r.headline) })}
+          describe={(r) => ({ primary: String(r.fullName), secondary: es(r.role) || es(r.headline) })}
           defaults={{}}
           fields={[
-            { key: "fullName", label: "Nombre", type: "text" },
-            { key: "headline", label: "Titular (hero)", type: "localized" },
-            { key: "bio", label: "Bio", type: "localized", multiline: true },
+            { key: "fullName", label: "Nombre completo", type: "text" },
+            { key: "role", label: "Puesto", type: "localized", placeholder: "Desarrollador Full Stack & DevOps Jr", hint: "Corto: aparece junto a tu nombre, en la vista previa al compartir y en buscadores." },
+            { key: "avatarUrl", label: "Foto", type: "upload", accept: "image", folder: "profile", hint: "Retrato vertical (4:5) con fondo sobrio. JPG/PNG/WebP, máx. 8 MB." },
+            { key: "headline", label: "Titular (hero)", type: "localized", hint: "La frase grande de la portada." },
+            { key: "bio", label: "Bio corta (hero)", type: "localized", multiline: true, rows: 3, hint: "1–2 líneas bajo el titular." },
+            { key: "about", label: "Sobre mí", type: "localized", multiline: true, rows: 8, hint: "Tu historia en primera persona. Separa párrafos con una línea en blanco." },
+            { key: "highlights", label: "Datos destacados", type: "localized", multiline: true, rows: 5, placeholder: "20 | personas coordinadas en un equipo\n8 | certificaciones", hint: "Una línea por dato: «valor | etiqueta». Máximo 6." },
             { key: "location", label: "Ubicación", type: "text" },
             { key: "contactEmail", label: "Correo de contacto", type: "text" },
-            { key: "avatarUrl", label: "Avatar (URL)", type: "url" },
-            { key: "cvUrls", label: "CV (URL PDF por idioma)", type: "localized" },
-            { key: "availableForWork", label: "Disponible para proyectos", type: "toggle" },
+            { key: "cvUrls", label: "CV (PDF)", type: "upload", accept: "pdf", folder: "cv", localized: true, hint: "Se descarga desde «Sobre mí» y Contacto. Revisa que no tenga datos de terceros (p. ej. referencias)." },
+            { key: "socials", label: "Redes", type: "socials", hint: "Deja vacías las que no uses." },
+            { key: "availableForWork", label: "Disponible para proyectos", type: "toggle", hint: "Muestra la insignia verde en la portada." },
           ]} />
       )}
     </>

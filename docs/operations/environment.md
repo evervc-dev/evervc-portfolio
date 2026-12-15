@@ -16,9 +16,10 @@ Genera cada secreto con `openssl rand -base64 48`.
 | `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD` | 1.er arranque | — | Crea el admin si no existe (contraseña ≥ 12) |
 | `APP_SESSION_MINUTES` | | `480` | Duración de la sesión |
 | `APP_COOKIE_SECURE` | | `true` | Solo `false` en local por HTTP |
+| `APP_MFA_REQUIRED` | | `true` | `false` salta el código 2FA **solo en local**: la API se niega a arrancar si además `APP_COOKIE_SECURE=true`. Nunca lo definas en producción |
 | `APP_CORS_ORIGINS` | prod | `http://localhost:3000` | Orígenes permitidos, separados por coma |
 | `GEMINI_API_KEY` | **sí** | — | Clave de Google AI Studio |
-| `GEMINI_CHAT_MODEL` | | `gemini-2.5-flash` | Modelo de chat |
+| `GEMINI_CHAT_MODEL` | | `gemini-3.5-flash-lite` | Modelo de chat |
 | `GEMINI_EMBEDDING_MODEL` | | `gemini-embedding-001` | Modelo de embeddings (768 dims) |
 | `AI_CHAT_PROVIDER` / `AI_EMBEDDING_PROVIDER` | | `google-genai` | `none` desactiva la IA (tests) |
 | `AI_CHAT_PER_MINUTE` / `AI_CHAT_PER_DAY` | | `5` / `40` | Límites por visitante |
@@ -39,6 +40,7 @@ Genera cada secreto con `openssl rand -base64 48`.
 | `NEXT_PUBLIC_SITE_URL` | **build** | `https://evervc.dev` (canonical, sitemap, OG) |
 | `NEXT_PUBLIC_MEDIA_HOST` | **build** | `media.evervc.dev` (dominio permitido para `next/image`) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | **build** | Clave pública de Turnstile (vacía = sin widget) |
+| `NEXT_PUBLIC_I18N_ENABLED` | **build** | `true` reactiva el inglés (selector, `/en`, `hreflang`, traducción con IA en el panel). Por defecto, **en pausa**: solo español y `/en/*` redirige (307) a `/es` |
 | `API_INTERNAL_URL` | runtime | API desde el servidor Next: `http://api:8080` |
 | `REVALIDATE_SECRET` | runtime | Secreto del webhook `/api/revalidate` |
 
@@ -53,7 +55,7 @@ docker compose -f infra/docker-compose.dev.yml up -d
 # API
 cd apps/api
 APP_JWT_SECRET=local-dev-secret-please-change-0123456789 APP_ENCRYPTION_KEY=local-enc-key \
-APP_COOKIE_SECURE=false APP_ADMIN_EMAIL=admin@evervc.dev APP_ADMIN_PASSWORD=local-admin-password \
+APP_COOKIE_SECURE=false APP_MFA_REQUIRED=false APP_ADMIN_EMAIL=admin@evervc.dev APP_ADMIN_PASSWORD=local-admin-password \
 GEMINI_API_KEY=<tu-clave> WEB_REVALIDATE_URL=http://localhost:3000/api/revalidate WEB_REVALIDATE_SECRET=local-revalidate \
 ./mvnw spring-boot:run
 

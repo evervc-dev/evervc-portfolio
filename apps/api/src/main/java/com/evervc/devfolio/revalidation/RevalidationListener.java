@@ -38,6 +38,11 @@ class RevalidationListener {
 
     RevalidationListener(AppProperties props) {
         this.cfg = props.web();
+        if (cfg.revalidateUrl() == null || cfg.revalidateUrl().isBlank()) {
+            log.warn("WEB_REVALIDATE_URL no está definida: la web no se enterará al publicar y tardará hasta 5 min en mostrar los cambios");
+        } else if (cfg.revalidateSecret() == null || cfg.revalidateSecret().isBlank()) {
+            log.warn("WEB_REVALIDATE_SECRET está vacía: la web rechazará los avisos de revalidación (401)");
+        }
     }
 
     @ApplicationModuleListener void on(PostPublished e) { send(List.of("posts", "post:" + e.locale() + ":" + e.slug())); }

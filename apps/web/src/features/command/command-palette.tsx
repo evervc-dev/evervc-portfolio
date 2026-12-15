@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { useUi } from "@/components/layout/ui-store";
+import { i18nEnabled } from "@/i18n/routing";
 import { useSearchIndex } from "./use-search-index";
 
 /** ⌘K: navegación + acciones + "pregúntale a la IA" con lo que escribiste si nada coincide. */
@@ -77,7 +78,7 @@ export function CommandPalette() {
 
         <Command.Group heading={t("actions")}>
           <Item onSelect={() => run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))} icon={<Moon />}>{t("theme")}</Item>
-          <Item onSelect={() => run(() => router.replace(pathname, { locale: locale === "es" ? "en" : "es" }))} icon={<Languages />}>{t("language")}</Item>
+          {i18nEnabled && <Item onSelect={() => run(() => router.replace(pathname, { locale: locale === "es" ? "en" : "es" }))} icon={<Languages />}>{t("language")}</Item>}
           <Item onSelect={() => run(openTerminal)} icon={<SquareTerminal />}>{t("terminal")}</Item>
         </Command.Group>
       </Command.List>

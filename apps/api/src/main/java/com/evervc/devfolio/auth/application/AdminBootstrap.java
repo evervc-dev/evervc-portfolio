@@ -31,7 +31,14 @@ class AdminBootstrap implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         String email = props.security().adminEmail();
         String password = props.security().adminPassword();
-        if (users.count() > 0 || email == null || email.isBlank() || password == null || password.isBlank()) return;
+        if (users.count() > 0) {
+            log.info("Ya existe un administrador: APP_ADMIN_EMAIL/APP_ADMIN_PASSWORD se ignoran (ver runbook para restablecerlo)");
+            return;
+        }
+        if (email == null || email.isBlank() || password == null || password.isBlank()) {
+            log.warn("No hay administrador: define APP_ADMIN_EMAIL y APP_ADMIN_PASSWORD y reinicia para crearlo");
+            return;
+        }
         if (password.length() < 12) {
             log.warn("APP_ADMIN_PASSWORD debe tener al menos 12 caracteres; no se creó el administrador");
             return;

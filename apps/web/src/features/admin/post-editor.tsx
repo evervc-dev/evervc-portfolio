@@ -19,6 +19,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { adminFetch, json, type AdminPost } from "./admin-api";
+import { i18nEnabled } from "@/i18n/routing";
 import "@uiw/react-md-editor/markdown-editor.css";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false, loading: () => <Skeleton className="h-[620px] w-full" /> });
@@ -181,7 +182,7 @@ export function PostEditor({ id }: { id: string | null }) {
               <CopilotButton icon={<SearchCheck />} label="SEO" hint="Resumen + meta-descripción" busy={copilot.isPending && copilot.variables === "seo"} onClick={() => copilot.mutate("seo")} />
               <CopilotButton icon={<Tags />} label="Etiquetas" hint="Etiquetas y títulos alternativos" busy={copilot.isPending && copilot.variables === "tags"} onClick={() => copilot.mutate("tags")} />
               <CopilotButton icon={<ListChecks />} label="Revisar" hint="Redacción técnica y claridad" busy={copilot.isPending && copilot.variables === "review"} onClick={() => copilot.mutate("review")} />
-              <CopilotButton icon={<Languages />} label={`→ ${draft.locale.toUpperCase()}`} hint={`Traducir el texto a ${draft.locale === "es" ? "español" : "inglés"} sin tocar el código`} busy={copilot.isPending && copilot.variables === "translate"} onClick={() => copilot.mutate("translate")} />
+              {i18nEnabled && <CopilotButton icon={<Languages />} label={`→ ${draft.locale.toUpperCase()}`} hint={`Traducir el texto a ${draft.locale === "es" ? "español" : "inglés"} sin tocar el código`} busy={copilot.isPending && copilot.variables === "translate"} onClick={() => copilot.mutate("translate")} />}
             </div>
             {suggestions && (
               <div className="space-y-3 rounded-[var(--radius-sm)] bg-surface-2 p-3 text-sm">
@@ -193,10 +194,12 @@ export function PostEditor({ id }: { id: string | null }) {
 
           <section className="card space-y-4 p-5">
             <h2 className="font-semibold">Publicación</h2>
-            <div className="space-y-1.5">
-              <span className="text-sm font-medium">Idioma</span>
-              <Segmented label="Idioma" size="sm" value={draft.locale} onChange={(v) => !id && set("locale", v)} options={[{ value: "es", label: "Español" }, { value: "en", label: "English" }]} />
-            </div>
+            {i18nEnabled && (
+              <div className="space-y-1.5">
+                <span className="text-sm font-medium">Idioma</span>
+                <Segmented label="Idioma" size="sm" value={draft.locale} onChange={(v) => !id && set("locale", v)} options={[{ value: "es", label: "Español" }, { value: "en", label: "English" }]} />
+              </div>
+            )}
             <Labeled label="Slug" hint="Vacío = se genera del título"><input value={draft.slug} onChange={(e) => set("slug", e.target.value)} className="input font-mono text-sm" placeholder="mi-articulo" /></Labeled>
             <Labeled label="Resumen"><textarea rows={3} value={draft.excerpt} onChange={(e) => set("excerpt", e.target.value)} className="input text-sm" /></Labeled>
             <Labeled label="Meta-descripción SEO" hint={`${draft.seoDescription.length}/155`}>

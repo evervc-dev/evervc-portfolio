@@ -21,7 +21,11 @@ final class PortfolioViews {
     record ExperienceView(String company, String role, String description, LocalDate startDate, LocalDate endDate, String location, List<String> tech) {}
     record CertificationView(String name, String issuer, LocalDate issuedOn, String credentialUrl) {}
     record ProfileView(String fullName, String headline, String bio, String location, String contactEmail, String avatarUrl,
-                       String cvUrl, Map<String, String> socials, boolean availableForWork) {}
+                       String cvUrl, Map<String, String> socials, boolean availableForWork,
+                       String role, String about, List<Highlight> highlights) {}
+
+    /** Dato destacado de "Sobre mí" (p. ej. value="20", label="personas coordinadas"). */
+    record Highlight(String value, String label) {}
 
     record PortfolioView(ProfileView profile, List<SkillView> skills, List<ExperienceView> experience,
                          List<CertificationView> certifications, List<ProjectCard> featuredProjects) {}
@@ -55,7 +59,20 @@ final class PortfolioViews {
     static ProfileView profile(Profile p, String loc) {
         return new ProfileView(p.getFullName(), Localized.pick(p.getHeadline(), loc), Localized.pick(p.getBio(), loc),
                 p.getLocation(), p.getContactEmail(), p.getAvatarUrl(), Localized.pick(p.getCvUrls(), loc), p.getSocials(),
-                p.isAvailableForWork());
+                p.isAvailableForWork(), Localized.pick(p.getRole(), loc), Localized.pick(p.getAbout(), loc),
+                highlights(Localized.pick(p.getHighlights(), loc)));
+    }
+
+    /** "valor | etiqueta" por línea; se ignoran líneas vacías o sin separador. Máximo 6 (cabe en la rejilla). */
+    static List<Highlight> highlights(String raw) {
+        if (raw == null || raw.isBlank()) return List.of();
+        return raw.lines()
+                .map(String::strip)
+                .filter(l -> l.contains("|"))
+                .map(l -> new Highlight(l.substring(0, l.indexOf('|')).strip(), l.substring(l.indexOf('|') + 1).strip()))
+                .filter(h -> !h.value().isEmpty() && !h.label().isEmpty())
+                .limit(6)
+                .toList();
     }
 
     static String locale(String raw) {

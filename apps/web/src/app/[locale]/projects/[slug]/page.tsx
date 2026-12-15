@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { GithubIcon } from "@/components/brand/social-icons";
 import { Markdown } from "@/features/blog/markdown";
+import { i18nEnabled } from "@/i18n/routing";
 import { StatusBadge } from "@/features/portfolio/status-badge";
 
 export const revalidate = 300;
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const p = await api.project(slug, locale);
   if (!p) return {};
-  return { title: p.title, description: p.summary, alternates: { canonical: `/${locale}/projects/${slug}`, languages: { es: `/es/projects/${slug}`, en: `/en/projects/${slug}` } } };
+  return { title: p.title, description: p.summary, alternates: { canonical: `/${locale}/projects/${slug}`, ...(i18nEnabled && { languages: { es: `/es/projects/${slug}`, en: `/en/projects/${slug}` } }) } };
 }
 
 export default async function ProjectPage({ params }: Props) {

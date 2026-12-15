@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/design/logo/mark-dark.svg" width="72" alt="evervc.dev" />
+  <img src="docs/design/logo/mark-dark.svg" width="72" alt="evervc.dev — logo Prompt" />
 </p>
 
 <h1 align="center">evervc.dev</h1>
@@ -34,7 +34,7 @@
 ```
 apps/
   api/        Spring Boot · módulos auth, portfolio, blog, ai, media, analytics, revalidation
-  web/        Next.js · sitio público bilingüe + panel /admin
+  web/        Next.js · sitio público (en español; inglés listo pero en pausa) + panel /admin
 docs/         especificación viva: requisitos, arquitectura, ADRs, pruebas, operación
 infra/        docker compose de desarrollo y de producción
 scripts/      utilidades (bump de versión Gitflow)
@@ -51,7 +51,7 @@ docker compose -f infra/docker-compose.dev.yml up -d     # Postgres 18 + pgvecto
 # API → http://localhost:8080
 cd apps/api
 APP_JWT_SECRET=local-dev-secret-please-change-0123456789 APP_ENCRYPTION_KEY=local \
-APP_COOKIE_SECURE=false APP_ADMIN_EMAIL=admin@evervc.dev APP_ADMIN_PASSWORD=local-admin-password \
+APP_COOKIE_SECURE=false APP_MFA_REQUIRED=false APP_ADMIN_EMAIL=admin@evervc.dev APP_ADMIN_PASSWORD=local-admin-password \
 GEMINI_API_KEY=<tu-clave> ./mvnw spring-boot:run
 
 # Web → http://localhost:3000   (panel en /admin)

@@ -8,7 +8,7 @@ i5 de 3.ª gen sin GPU genera ~2–4 tokens/s: inaceptable para un chat en vivo,
 proyectos del servidor.
 
 ## Decisión
-- **Chat**: `gemini-2.5-flash` (configurable con `GEMINI_CHAT_MODEL`).
+- **Chat**: `gemini-3.5-flash-lite` (configurable con `GEMINI_CHAT_MODEL`). *Nota 2026-12: `gemini-2.5-flash` dejó de estar disponible para cuentas nuevas; por eso el modelo nunca va fijo en el código.*
 - **Embeddings**: `gemini-embedding-001` con salida truncada a **768 dimensiones** (Matryoshka).
 - Integración con **Spring AI** (`spring-ai-starter-model-google-genai`): cambiar de proveedor es cambiar un starter
   y propiedades, no código (`ChatClient`, `EmbeddingModel`, `VectorStore` son abstracciones).

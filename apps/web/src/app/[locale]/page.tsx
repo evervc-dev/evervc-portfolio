@@ -1,21 +1,21 @@
-import { ArrowRight, Award, FolderGit2, Mail, Newspaper, Sparkles } from "lucide-react";
+import { ArrowRight, Award, Mail, MapPin } from "lucide-react";
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { env } from "@/lib/env";
 import { formatDate } from "@/lib/format";
+import { nameParts } from "@/lib/names";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Stepper } from "@/components/ui/stepper";
-import { GithubIcon, LinkedinIcon } from "@/components/brand/social-icons";
+import { SocialLinks, safeUrl } from "@/components/brand/social-links";
 import { HeroActions } from "@/features/portfolio/hero-actions";
-import { HeroConsole } from "@/features/portfolio/hero-console";
 import { ProjectCard } from "@/features/portfolio/project-card";
 import { SectionHeader } from "@/features/portfolio/section-header";
 import { StackSection } from "@/features/portfolio/stack-section";
 import { PostCard } from "@/features/blog/post-card";
-import { AskAiButton, CopyEmailButton } from "@/features/portfolio/contact-actions";
-import pkg from "../../../package.json";
+import { CopyEmailButton, CvButton } from "@/features/portfolio/contact-actions";
 
 export const revalidate = 300;
 
@@ -25,129 +25,199 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const [data, posts] = await Promise.all([api.portfolio(locale), api.posts(locale, { size: 3 })]);
   const t = await getTranslations();
   const profile = data?.profile;
+  const { first } = nameParts(profile?.fullName);
+  const cvUrl = safeUrl(profile?.cvUrl);
+  const avatar = safeUrl(profile?.avatarUrl);
+
+  // Solo se muestran las secciones con contenido: un aviso de "sección vacía" se lee como sitio sin terminar.
+  const has = {
+    about: !!(profile?.about || profile?.highlights?.length || avatar),
+    projects: !!data?.featuredProjects.length,
+    stack: !!data?.skills.length,
+    experience: !!(data?.experience.length || data?.certifications.length),
+    blog: !!posts?.items.length,
+  };
+  const order = (["about", "projects", "stack", "experience", "blog"] as const).filter((k) => has[k]);
+  const num = (k: (typeof order)[number] | "contact") => String((k === "contact" ? order.length : order.indexOf(k)) + 1).padStart(2, "0");
+  const eyebrow = (k: (typeof order)[number] | "contact", label: string) => `${num(k)} · ${label}`;
+
+  // Datos estructurados (schema.org/Person): nombre, puesto, foto y perfiles para buscadores.
+  const personLd = profile && {
+    "@context": "https://schema.org", "@type": "Person", name: profile.fullName, jobTitle: profile.role || undefined,
+    url: env.siteUrl, image: avatar ?? undefined, email: profile.contactEmail ? `mailto:${profile.contactEmail}` : undefined,
+    address: profile.location ? { "@type": "PostalAddress", addressLocality: profile.location } : undefined,
+    sameAs: Object.values(profile.socials ?? {}).map(safeUrl).filter(Boolean),
+  };
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden" aria-labelledby="hero-title">
-        <div className="bg-dots pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
-        <div className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-primary/15 blur-[120px]" aria-hidden="true" />
-        <div className="container-grid items-center gap-y-16 pt-16 pb-24 md:pt-24 md:pb-32 lg:pt-32">
-          <div className="col-span-4 space-y-8 md:col-span-8 lg:col-span-7">
-            <Badge tone={profile?.availableForWork === false ? "neutral" : "success"} dot pulse={profile?.availableForWork !== false}>
-              {profile?.availableForWork === false ? t("hero.unavailable") : t("hero.available")}
-            </Badge>
-            <div className="space-y-5">
-              <p className="font-mono text-sm text-muted">{profile?.fullName ?? "Ever"} — {profile?.location}</p>
-              <h1 id="hero-title" className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance md:text-6xl lg:text-[68px]">
-                {profile?.headline ?? t("meta.title")}
-              </h1>
-              <p className="max-w-xl text-lg leading-relaxed text-muted">{profile?.bio}</p>
+      {personLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd).replace(/</g, "\\u003c") }} />}
+
+      {/* HERO: un foco (el titular) y un CTA primario. Arriba, quién eres. */}
+      <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
+        <div className="container-grid pt-16 pb-24 md:pt-28 md:pb-36">
+          <div className="aurora" aria-hidden="true" />
+          <div className="col-span-4 hero-in space-y-8 md:col-span-8 lg:col-span-9">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              {profile?.fullName && (
+                <p className="flex items-center gap-3">
+                  {avatar && <Image src={avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full border border-line object-cover object-top" priority />}
+                  <span className="leading-tight">
+                    <span className="block font-medium">{profile.fullName}</span>
+                    {profile.role && <span className="block font-mono text-xs text-muted">{profile.role}</span>}
+                  </span>
+                </p>
+              )}
+              <Badge tone={profile?.availableForWork === false ? "neutral" : "success"} dot pulse={profile?.availableForWork !== false}>
+                {profile?.availableForWork === false ? t("hero.unavailable") : t("hero.available")}
+              </Badge>
             </div>
-            <HeroActions cvUrl={profile?.cvUrl ?? ""} />
-          </div>
-          <div className="col-span-4 md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-8">
-            <HeroConsole version={pkg.version} />
+            <h1 id="hero-title" className="text-[42px] leading-[1.04] font-semibold tracking-tight text-balance md:text-6xl lg:text-[76px]">
+              {profile?.headline ?? t("meta.title")}<span className="cursor" aria-hidden="true" />
+            </h1>
+            {profile?.bio && <p className="max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{profile.bio}</p>}
+            <HeroActions href={has.projects ? "/#projects" : "/projects"} />
           </div>
         </div>
       </section>
+
+      {/* SOBRE MÍ: foto, historia, datos destacados y CV */}
+      {has.about && profile && (
+        <section id="about" className="section" aria-labelledby="about-title">
+          <div className="container-grid gap-y-10">
+            {avatar && (
+              <div className="reveal col-span-4 md:col-span-4 lg:col-span-5">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
+                  <Image src={avatar} alt={t("about.photoAlt", { name: profile.fullName })} fill sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
+                </div>
+              </div>
+            )}
+            <div className={avatar ? "reveal col-span-4 space-y-8 md:col-span-4 lg:col-span-6 lg:col-start-7 lg:self-center" : "reveal col-span-full max-w-3xl space-y-8"}>
+              <div className="space-y-3">
+                <p className="eyebrow">{eyebrow("about", t("about.eyebrow"))}</p>
+                <h2 id="about-title" className="text-3xl font-semibold tracking-tight text-balance md:text-[42px] md:leading-[1.1]">{t("about.title", { name: first })}</h2>
+                {(profile.role || profile.location) && (
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted">
+                    {profile.role && <span>{profile.role}</span>}
+                    {profile.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">{t("about.location")}: </span>{profile.location}</span>}
+                  </p>
+                )}
+              </div>
+              {profile.about && (
+                <div className="space-y-4 text-lg leading-relaxed text-muted">
+                  {profile.about.split(/\n\s*\n/).map((p, i) => <p key={i}>{p.trim()}</p>)}
+                </div>
+              )}
+              {profile.highlights.length > 0 && (
+                <dl className={profile.highlights.length % 3 === 0 ? "grid grid-cols-2 gap-4 sm:grid-cols-3" : "grid grid-cols-2 gap-4"}>
+                  {profile.highlights.map((h) => (
+                    <div key={h.label} className="rounded-[var(--radius-md)] border border-line bg-surface p-4">
+                      <dt className="sr-only">{h.label}</dt>
+                      <dd className="m-0 font-mono text-2xl font-semibold text-primary">{h.value}</dd>
+                      <dd className="m-0 mt-1 text-sm leading-snug text-muted">{h.label}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                {cvUrl && <CvButton cvUrl={cvUrl} />}
+                <SocialLinks socials={profile.socials} />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* PROYECTOS */}
-      <section id="projects" className="section border-t border-line" aria-labelledby="projects-title">
-        <div className="container-grid">
-          <SectionHeader id="projects-title" eyebrow={t("projects.eyebrow")} title={t("projects.title")}
-            action={<Link href="/projects" className={buttonStyles({ variant: "ghost" })}>{t("projects.all")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>} />
-          {data?.featuredProjects.length ? (
-            data.featuredProjects.length === 1 ? (
-              <div className="col-span-full"><ProjectCard project={data.featuredProjects[0]!} wide /></div>
+      {has.projects && data && (
+        <section id="projects" className="section" aria-labelledby="projects-title">
+          <div className="container-grid gap-y-6">
+            <SectionHeader id="projects-title" eyebrow={eyebrow("projects", t("projects.eyebrow"))} title={t("projects.title")}
+              action={<Link href="/projects" className={buttonStyles({ variant: "ghost" })}>{t("projects.all")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>} />
+            {data.featuredProjects.length === 1 ? (
+              <div className="reveal col-span-full"><ProjectCard project={data.featuredProjects[0]!} wide /></div>
             ) : data.featuredProjects.map((p, i) => (
-              <div key={p.slug} className={i === 0 ? "col-span-4 md:col-span-8 lg:col-span-7" : "col-span-4 md:col-span-4 lg:col-span-5"}>
+              <div key={p.slug} className={i === 0 ? "reveal col-span-4 md:col-span-8 lg:col-span-7" : "reveal col-span-4 md:col-span-4 lg:col-span-5"}>
                 <ProjectCard project={p} large={i === 0} />
               </div>
-            ))
-          ) : (
-            <EmptyState className="col-span-full" icon={<FolderGit2 />} title={t("projects.emptyTitle")} body={t("projects.emptyBody")} />
-          )}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* STACK */}
-      <section id="stack" className="section border-t border-line bg-surface/40" aria-labelledby="stack-title">
-        <div className="container-grid">
-          <SectionHeader id="stack-title" eyebrow={t("stack.eyebrow")} title={t("stack.title")} />
-          <div className="col-span-full"><StackSection skills={data?.skills ?? []} /></div>
-        </div>
-      </section>
+      {has.stack && data && (
+        <section id="stack" className="section" aria-labelledby="stack-title">
+          <div className="container-grid">
+            <SectionHeader id="stack-title" eyebrow={eyebrow("stack", t("stack.eyebrow"))} title={t("stack.title")} />
+            <div className="col-span-full"><StackSection skills={data.skills} /></div>
+          </div>
+        </section>
+      )}
 
       {/* EXPERIENCIA + CERTIFICACIONES */}
-      <section id="experience" className="section border-t border-line" aria-labelledby="experience-title">
-        <div className="container-grid gap-y-16">
-          <SectionHeader id="experience-title" eyebrow={t("experience.eyebrow")} title={t("experience.title")} />
-          <div className="col-span-4 md:col-span-8 lg:col-span-7">
-            {data?.experience.length ? (
-              <Stepper orientation="vertical" current={0} steps={data.experience.map((e) => ({
-                title: `${e.role} · ${e.company}`,
-                meta: `${formatDate(e.startDate, locale, { month: "short", year: "numeric" })} — ${e.endDate ? formatDate(e.endDate, locale, { month: "short", year: "numeric" }) : t("experience.present")}`,
-                description: e.description,
-              }))} />
-            ) : (
-              <EmptyState icon={<Sparkles />} title={t("experience.emptyTitle")} body={t("experience.emptyBody")} />
+      {has.experience && data && (
+        <section id="experience" className="section" aria-labelledby="experience-title">
+          <div className="container-grid gap-y-12">
+            <SectionHeader id="experience-title" eyebrow={eyebrow("experience", t("experience.eyebrow"))} title={t("experience.title")} />
+            {data.experience.length > 0 && (
+              <div className="col-span-4 md:col-span-8 lg:col-span-7">
+                <Stepper orientation="vertical" current={0} steps={data.experience.map((e) => ({
+                  title: `${e.role} · ${e.company}`,
+                  meta: `${formatDate(e.startDate, locale, { month: "short", year: "numeric" })} — ${e.endDate ? formatDate(e.endDate, locale, { month: "short", year: "numeric" }) : t("experience.present")}`,
+                  description: e.description,
+                }))} />
+              </div>
+            )}
+            {data.certifications.length > 0 && (
+              <aside className={data.experience.length ? "col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9" : "col-span-full"} aria-labelledby="certs-title">
+                <h3 id="certs-title" className="eyebrow mb-5">{t("experience.certifications")}</h3>
+                <ul className={data.experience.length ? "space-y-6" : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"}>
+                  {data.certifications.map((c) => (
+                    <li key={c.name} className="flex items-start gap-3">
+                      <Award className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="font-medium">{c.name}</p>
+                        <p className="text-sm text-muted">{c.issuer}{c.issuedOn ? ` · ${formatDate(c.issuedOn, locale, { year: "numeric", month: "short" })}` : ""}</p>
+                        {safeUrl(c.credentialUrl) && <a href={safeUrl(c.credentialUrl)!} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-primary hover:underline">{t("experience.credential")}</a>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
             )}
           </div>
-          <aside className="col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9" aria-labelledby="certs-title">
-            <h3 id="certs-title" className="eyebrow mb-5">{t("experience.certifications")}</h3>
-            {data?.certifications.length ? (
-              <ul className="space-y-3">
-                {data.certifications.map((c) => (
-                  <li key={c.name} className="card flex items-start gap-3 p-4">
-                    <Award className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <p className="font-medium">{c.name}</p>
-                      <p className="text-sm text-muted">{c.issuer}{c.issuedOn ? ` · ${formatDate(c.issuedOn, locale, { year: "numeric", month: "short" })}` : ""}</p>
-                      {c.credentialUrl && <a href={c.credentialUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-primary hover:underline">{t("experience.credential")}</a>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState icon={<Award />} title={t("experience.emptyTitle")} />
-            )}
-          </aside>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* BLOG */}
-      <section id="blog" className="section border-t border-line bg-surface/40" aria-labelledby="blog-title">
-        <div className="container-grid">
-          <SectionHeader id="blog-title" eyebrow={t("blog.eyebrow")} title={t("blog.title")}
-            action={posts?.items.length ? <Link href="/blog" className={buttonStyles({ variant: "ghost" })}>{t("blog.all")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link> : undefined} />
-          {posts?.items.length ? (
-            posts.items.map((p) => <div key={p.slug} className="col-span-4 md:col-span-4 lg:col-span-4"><PostCard post={p} /></div>)
-          ) : (
-            <EmptyState className="col-span-full" icon={<Newspaper />} title={t("blog.emptyTitle")} body={t("blog.emptyBody")} action={<AskAiButton label={t("blog.emptyCta")} />} />
-          )}
-        </div>
-      </section>
+      {has.blog && posts && (
+        <section id="blog" className="section" aria-labelledby="blog-title">
+          <div className="container-grid gap-y-6">
+            <SectionHeader id="blog-title" eyebrow={eyebrow("blog", t("blog.eyebrow"))} title={t("blog.title")}
+              action={<Link href="/blog" className={buttonStyles({ variant: "ghost" })}>{t("blog.all")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>} />
+            {posts.items.map((p) => <div key={p.slug} className="reveal col-span-4 md:col-span-4 lg:col-span-4"><PostCard post={p} /></div>)}
+          </div>
+        </section>
+      )}
 
       {/* CONTACTO */}
-      <section id="contact" className="section border-t border-line" aria-labelledby="contact-title">
+      <section id="contact" className="section" aria-labelledby="contact-title">
         <div className="container-grid">
-          <div className="col-span-full flex flex-col items-start gap-8 rounded-[var(--radius-lg)] border border-line bg-gradient-to-br from-primary/12 via-surface to-surface p-8 md:p-14 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl space-y-4">
-              <p className="eyebrow">{t("contact.eyebrow")}</p>
-              <h2 id="contact-title" className="text-3xl font-semibold tracking-tight md:text-5xl">{t("contact.title")}</h2>
-              <p className="text-lg text-muted">{t("contact.body")}</p>
+          <div className="reveal col-span-full space-y-8 lg:col-span-8">
+            <div className="space-y-4">
+              <p className="eyebrow">{eyebrow("contact", t("contact.eyebrow"))}</p>
+              <h2 id="contact-title" className="text-4xl font-semibold tracking-tight text-balance md:text-6xl">{t("contact.title")}</h2>
+              <p className="max-w-xl text-lg leading-relaxed text-muted">{t("contact.body")}</p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
               {profile?.contactEmail && (
-                <>
-                  <a href={`mailto:${profile.contactEmail}`} className={buttonStyles({ variant: "secondary", size: "lg" })}><Mail className="h-4 w-4" aria-hidden="true" />{t("contact.email")}</a>
+                <div className="flex items-center gap-1">
+                  <a href={`mailto:${profile.contactEmail}`} className={buttonStyles({ variant: "secondary", size: "lg", className: "mr-2 whitespace-nowrap" })}><Mail className="h-4 w-4" aria-hidden="true" />{t("contact.email")}</a>
                   <CopyEmailButton email={profile.contactEmail} label={t("contact.copy")} done={t("contact.copied")} />
-                </>
+                </div>
               )}
-              {profile?.socials?.github && <a href={profile.socials.github} target="_blank" rel="noreferrer" aria-label="GitHub" className={buttonStyles({ variant: "ghost", size: "icon" })}><GithubIcon className="h-5 w-5" /></a>}
-              {profile?.socials?.linkedin && <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className={buttonStyles({ variant: "ghost", size: "icon" })}><LinkedinIcon className="h-5 w-5" /></a>}
-              <AskAiButton label={t("hero.ask")} />
+              <SocialLinks socials={profile?.socials} className="-ml-3" />
             </div>
           </div>
         </div>
