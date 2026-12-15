@@ -4,6 +4,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.1] · 2026-12-15
+
 ### Cambiado
 - Traducción **en pausa**: el sitio se publica solo en español. Se ocultan el selector de idioma (header, menú móvil, ⌘K, `lang` en la terminal), `hreflang` y la traducción con IA del panel; `/en/*` redirige (307) a `/es`. Todo el código bilingüe se conserva y `NEXT_PUBLIC_I18N_ENABLED=true` lo reactiva.
 
