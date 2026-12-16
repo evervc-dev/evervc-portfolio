@@ -4,6 +4,17 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.5] · 2026-12-16 (web)
+
+### Corregido
+- **El blog daba error 500 (`DYNAMIC_SERVER_USAGE`).** Regresión de 0.1.4: al no prerenderizar en el build, Next intentaba cachear `/blog` como estática, pero la página lee `?tag=` y `?page=`. Ahora se renderiza en cada petición (`dynamic = "force-dynamic"`); las lecturas a la API siguen cacheadas.
+- **El chat con IA no respondía en producción.** El widget de Turnstile se creaba con `size: "invisible"` (valor no válido) dentro de un contenedor con `display: none`, así que nunca entregaba el token y la API respondía «Falta la verificación anti-bots». Ahora usa `appearance: "interaction-only"` en un contenedor visible: no se ve nada salvo que Cloudflare pida marcar la casilla.
+- **Chat en móvil:** con el teclado abierto el panel quedaba debajo del teclado y al desplazar se movía la página de fondo. El viewport usa `interactive-widget=resizes-content` (el teclado reduce el área disponible) y el chat bloquea el scroll del fondo en pantallas pequeñas.
+- **Terminal en móvil:** la salida de `help` y `ls projects` se alineaba con espacios y se desordenaba al partirse; ahora son filas de dos columnas que, en pantallas estrechas, ponen la descripción debajo del comando.
+
+### CI
+- El deploy a Coolify usa `POST` (Coolify 4.7 responde 405 a `GET` en `/api/v1/deploy`). Ya estaba en `develop` (#18); se incluye aquí para que el tag despliegue solo.
+
 ## [0.1.4] · 2026-12-16 (web)
 
 ### Corregido

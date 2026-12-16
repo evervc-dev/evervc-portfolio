@@ -20,6 +20,8 @@ const sans = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono", display: "swap" });
 
 export const viewport: Viewport = {
+  // Android: el teclado reduce el viewport (100dvh), así el chat y la terminal quedan por encima del teclado
+  interactiveWidget: "resizes-content",
   themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#070c0c" }, { media: "(prefers-color-scheme: light)", color: "#eef4f3" }],
 };
 

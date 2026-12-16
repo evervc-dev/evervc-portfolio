@@ -36,6 +36,17 @@ export function ChatWidget() {
 
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); }, [messages]);
 
+  // En móvil el chat ocupa casi toda la pantalla: la página de fondo no debe desplazarse mientras está abierto
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 767px)").matches) return;
+    const { body, documentElement: html } = document;
+    const prevBody = body.style.overflow;
+    const prevHtml = html.style.overflow;
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    return () => { body.style.overflow = prevBody; html.style.overflow = prevHtml; };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
@@ -61,7 +72,7 @@ export function ChatWidget() {
       )}
       {open && (
         <section role="dialog" aria-modal="false" aria-label={t("title")}
-          className="fixed inset-x-3 bottom-3 z-50 flex h-[min(640px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface shadow-2xl animate-fade-up md:inset-x-auto md:right-8 md:bottom-8 md:w-[420px]">
+          className="fixed inset-x-3 bottom-3 z-50 flex h-[min(640px,calc(100dvh-1.5rem))] touch-pan-y flex-col overscroll-contain overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface shadow-2xl animate-fade-up md:inset-x-auto md:right-8 md:bottom-8 md:w-[420px]">
           <header className="flex items-center gap-3 border-b border-line px-4 py-3">
             <span className="grid h-9 w-9 place-items-center rounded-[var(--radius-sm)] bg-primary/12 text-primary"><Bot className="h-5 w-5" aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
@@ -80,7 +91,7 @@ export function ChatWidget() {
             </button>
           </header>
 
-          <div ref={list} className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+          <div ref={list} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
             {messages.length === 0 && (
               <div className="space-y-3 pt-4">
                 <p className="text-sm text-muted">{t("placeholder")}</p>
