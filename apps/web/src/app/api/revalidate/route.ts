@@ -10,6 +10,7 @@ export async function POST(req: Request) {
 
   const body = (await req.json().catch(() => ({}))) as { tags?: unknown };
   const tags = Array.isArray(body.tags) ? body.tags.filter((t): t is string => typeof t === "string" && t.length <= 256).slice(0, 20) : [];
-  tags.forEach((t) => revalidateTag(t, "max"));
+  // expire: 0 → la caché se descarta al momento; con "max" la primera visita aún recibía la versión anterior.
+  tags.forEach((t) => revalidateTag(t, { expire: 0 }));
   return Response.json({ revalidated: tags });
 }
