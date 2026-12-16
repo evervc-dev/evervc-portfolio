@@ -4,6 +4,12 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.4] · 2026-12-16 (web)
+
+### Corregido
+- **Páginas vacías o desactualizadas en producción.** La imagen se construye en el CI sin API, y Next.js prerenderizaba ahí todas las páginas: `/projects` (y el resto) quedaban en caché sin contenido hasta que la caché vencía. Ahora nada se prerenderiza en el build: cada página se genera en su primera visita, ya con la API, y se cachea igual que antes (ISR). El `sitemap.xml` también se genera al pedirlo.
+- **Los cambios del panel tardaban una visita en verse.** El aviso de la API (`/api/revalidate`) marcaba la caché como antigua (`"max"`), y el primer visitante aún recibía la versión anterior. Ahora la descarta al momento (`expire: 0`).
+
 ## [0.1.3] · 2026-12-15 (web)
 
 ### Corregido
