@@ -4,6 +4,18 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.6] · 2026-12-16 (web 0.1.6 · api 0.1.3)
+
+### Corregido
+- **Portada en móvil:** el espacio entre secciones era demasiado alto y empujaba la siguiente sección muy abajo; ahora es más compacto en pantallas pequeñas (sin cambios en tablet y escritorio).
+- **Botones del hero en móvil:** «Pregúntale a mi IA» saltaba de fila y quedaba desplazado a la derecha respecto a «Ver proyectos»; en pantallas pequeñas ahora se apilan a lo ancho y quedan alineados.
+
+### Cambiado
+- Web: ESLint 10, lucide-react 1.91, @hookform/resolvers 7.0.16, jsdom 31.2 (tests).
+- API: Maven 3.10.3 en el wrapper; `mvnw.cmd` con finales de línea normalizados.
+- CI: acciones de GitHub actualizadas (checkout 7, setup-node 7, setup-java 6, docker/* nuevas versiones); Dependabot mensual y agrupado; las reglas de Gitflow admiten sus ramas.
+- Infra: `docker-compose.prod.yml` refleja el stack real de Coolify 4.7 (sin puertos publicados); guía de despliegue y runbook actualizados.
+
 ## [0.1.5] · 2026-12-16 (web)
 
 ### Corregido
