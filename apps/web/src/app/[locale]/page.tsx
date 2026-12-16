@@ -55,7 +55,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* HERO: un foco (el titular) y un CTA primario. Arriba, quién eres. */}
       <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-        <div className="container-grid pt-16 pb-24 md:pt-28 md:pb-36">
+        <div className="container-grid pt-12 pb-14 md:pt-28 md:pb-36">
           <div className="aurora" aria-hidden="true" />
           <div className="col-span-4 hero-in space-y-8 md:col-span-8 lg:col-span-9">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
