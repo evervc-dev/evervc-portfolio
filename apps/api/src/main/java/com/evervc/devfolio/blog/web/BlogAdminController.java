@@ -5,6 +5,7 @@ import com.evervc.devfolio.blog.application.BlogService;
 import com.evervc.devfolio.blog.application.BlogService.PostCommand;
 import com.evervc.devfolio.blog.domain.Post;
 import com.evervc.devfolio.blog.domain.Tag;
+import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -30,10 +31,10 @@ class BlogAdminController {
     @GetMapping("/{id}") AdminPost get(@PathVariable UUID id) { return view(blog.find(id)); }
 
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
-    AdminPost create(@RequestBody PostCommand c) { return view(blog.create(c)); }
+    AdminPost create(@Valid @RequestBody PostCommand c) { return view(blog.create(c)); }
 
     @PutMapping("/{id}")
-    AdminPost update(@PathVariable UUID id, @RequestBody PostCommand c) { return view(blog.update(id, c)); }
+    AdminPost update(@PathVariable UUID id, @Valid @RequestBody PostCommand c) { return view(blog.update(id, c)); }
 
     @PostMapping("/{id}/status")
     AdminPost status(@PathVariable UUID id, @RequestBody StatusRequest r) { return view(blog.changeStatus(id, r.status())); }

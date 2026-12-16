@@ -183,6 +183,30 @@ class ApiFlowIT {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }
 
+    /** Los formularios del panel reciben un error por campo (422) en vez de un 500 de la base de datos o un 400 mudo. */
+    @Test @Order(20)
+    void adminFormsGetFieldErrors() throws Exception {
+        mvc.perform(post("/api/v1/admin/portfolio/experiences").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"company\":\"\",\"role\":{},\"displayOrder\":0}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value("Revisa los 3 campos marcados"))
+                .andExpect(jsonPath("$.errors.company").value("Escribe la empresa"))
+                .andExpect(jsonPath("$.errors.role").value("Escribe el rol"))
+                .andExpect(jsonPath("$.errors.startDate").value("Elige la fecha de inicio"));
+
+        mvc.perform(post("/api/v1/admin/portfolio/experiences").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"company":"ACME","role":{"es":"Dev"},"startDate":"2024-05-01","endDate":"2024-01-01","displayOrder":0}"""))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.endDate").value("No puede ser anterior a la fecha de inicio"));
+
+        mvc.perform(post("/api/v1/admin/portfolio/certifications").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"AWS\",\"issuer\":\"Amazon\",\"issuedOn\":\"31/12/2024\",\"displayOrder\":0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("El campo «issuedOn» tiene un formato inválido"))
+                .andExpect(jsonPath("$.errors.issuedOn").value("Formato inválido"));
+    }
+
     private static String field(String json, String name) {
         Matcher m = Pattern.compile("\"" + name + "\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
         assertThat(m.find()).as("campo %s en %s", name, json).isTrue();

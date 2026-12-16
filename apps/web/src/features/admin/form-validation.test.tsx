@@ -1,0 +1,69 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { ApiError, messageFor } from "./admin-api";
+import { FormField } from "./form-field";
+import { validatePost } from "./post-editor";
+import { validate, type Field } from "./resource-manager";
+
+const experience: Field[] = [
+  { key: "company", label: "Empresa", type: "text", required: true, maxLength: 120 },
+  { key: "role", label: "Rol", type: "localized", required: true },
+  { key: "startDate", label: "Inicio", type: "date", required: true },
+  { key: "endDate", label: "Fin", type: "date", after: "startDate" },
+  { key: "credentialUrl", label: "URL", type: "url" },
+  { key: "level", label: "Nivel", type: "number", min: 1, max: 5 },
+];
+
+describe("validate (formularios del portafolio)", () => {
+  it("marca cada obligatorio vacío con su mensaje", () => {
+    expect(validate(experience, { company: " ", role: { en: "Dev" } })).toEqual({
+      company: "Este campo es obligatorio", role: "Escribe el texto en español", startDate: "Este campo es obligatorio",
+    });
+  });
+
+  it("detecta fin anterior al inicio, URL no http y número fuera de rango", () => {
+    const e = validate(experience, { company: "ACME", role: { es: "Dev" }, startDate: "2024-05-01", endDate: "2024-01-01", credentialUrl: "javascript:alert(1)", level: 7 });
+    expect(e.endDate).toBe("No puede ser anterior a «Inicio»");
+    expect(e.credentialUrl).toMatch(/https:\/\//);
+    expect(e.level).toBe("Debe estar entre 1 y 5");
+  });
+
+  it("acepta un registro válido", () => {
+    expect(validate(experience, { company: "ACME", role: { es: "Dev" }, startDate: "2024-01-01", endDate: null, credentialUrl: "https://x.dev/c/1", level: 3 })).toEqual({});
+  });
+});
+
+describe("validatePost", () => {
+  const base = { title: "Hola", slug: "", excerpt: "", seoDescription: "", contentMd: "", coverImageUrl: "", tags: "", locale: "es" as const, translationKey: null };
+  it("exige título y limita longitudes", () => {
+    expect(validatePost({ ...base, title: "  " })).toEqual({ title: "Escribe el título" });
+    expect(validatePost({ ...base, seoDescription: "x".repeat(171), coverImageUrl: "foto.png" })).toEqual({
+      seoDescription: "Máximo 170 caracteres (llevas 171)", coverImageUrl: expect.stringMatching(/https:\/\//),
+    });
+  });
+});
+
+describe("errores de la API", () => {
+  it("no muestra 'Internal Server Error' ni 'Bad Request' a secas", () => {
+    expect(messageFor(500, "Internal Server Error")).toMatch(/Error interno de la API \(500\)/);
+    expect(messageFor(400, "Bad Request")).toBe("Los datos enviados no tienen el formato esperado");
+    expect(messageFor(422, "Revisa el campo marcado")).toBe("Revisa el campo marcado");
+  });
+
+  it("normaliza las claves de errores por campo", () => {
+    const e = new ApiError(422, "x", { errors: { "tags[0].<list element>": "Máximo 60", slug: "Ya existe" } });
+    expect(e.fieldErrors).toEqual({ tags: "Máximo 60", slug: "Ya existe" });
+  });
+});
+
+describe("FormField", () => {
+  it("enlaza etiqueta, obligatorio, ayuda y error con el control", () => {
+    render(<FormField label="Empresa" required hint="Nombre legal" error="Este campo es obligatorio">{(a) => <input {...a} />}</FormField>);
+    const input = screen.getByLabelText(/Empresa/);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-required")).toBe("true");
+    const described = input.getAttribute("aria-describedby")!.split(" ").map((id) => document.getElementById(id)?.textContent);
+    expect(described).toEqual(["Este campo es obligatorio", "Nombre legal"]);
+    fireEvent.change(input, { target: { value: "x" } });
+  });
+});

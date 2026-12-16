@@ -16,6 +16,7 @@ import { SectionHeader } from "@/features/portfolio/section-header";
 import { StackSection } from "@/features/portfolio/stack-section";
 import { PostCard } from "@/features/blog/post-card";
 import { CopyEmailButton, CvButton } from "@/features/portfolio/contact-actions";
+import { HashScroll } from "@/components/layout/hash-scroll";
 
 export const revalidate = 300;
 
@@ -51,6 +52,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
+      <HashScroll />
       {personLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd).replace(/</g, "\\u003c") }} />}
 
       {/* HERO: un foco (el titular) y un CTA primario. Arriba, quién eres. */}
@@ -86,13 +88,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <section id="about" className="section" aria-labelledby="about-title">
           <div className="container-grid gap-y-10">
             {avatar && (
-              <div className="reveal col-span-4 md:col-span-4 lg:col-span-5">
+              <div className="reveal col-span-4 md:col-span-4 lg:col-span-4 lg:self-center">
+                {/* En escritorio la foto mantiene su tamaño (no se agranda ni se recorta) y se centra en vertical respecto
+                    al texto: si el texto crece, solo aumenta el espacio arriba y abajo de la foto */}
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
-                  <SmartImage src={avatar} alt={t("about.photoAlt", { name: profile.fullName })} fill sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
+                  <SmartImage src={avatar} alt={t("about.photoAlt", { name: profile.fullName })} fill sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-top" />
                 </div>
               </div>
             )}
-            <div className={avatar ? "reveal col-span-4 space-y-8 md:col-span-4 lg:col-span-6 lg:col-start-7 lg:self-center" : "reveal col-span-full max-w-3xl space-y-8"}>
+            <div className={avatar ? "reveal col-span-4 space-y-8 md:col-span-4 lg:col-span-7 lg:col-start-6" : "reveal col-span-full max-w-3xl space-y-8"}>
               <div className="space-y-3">
                 <p className="eyebrow">{eyebrow("about", t("about.eyebrow"))}</p>
                 <h2 id="about-title" className="text-3xl font-semibold tracking-tight text-balance md:text-[42px] md:leading-[1.1]">{t("about.title", { name: first })}</h2>
