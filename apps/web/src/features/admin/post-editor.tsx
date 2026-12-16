@@ -19,6 +19,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { adminFetch, json, type AdminPost } from "./admin-api";
+import { apiFieldErrors, focusFirstError, FormField, isHttpUrl, RequiredNote, type FieldErrors } from "./form-field";
 import { i18nEnabled } from "@/i18n/routing";
 import "@uiw/react-md-editor/markdown-editor.css";
 
@@ -26,6 +27,20 @@ const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false, loa
 
 interface Draft { title: string; slug: string; excerpt: string; seoDescription: string; contentMd: string; coverImageUrl: string; tags: string; locale: "es" | "en"; translationKey: string | null }
 const empty: Draft = { title: "", slug: "", excerpt: "", seoDescription: "", contentMd: "", coverImageUrl: "", tags: "", locale: "es", translationKey: null };
+
+/** Mismas reglas que la API (BlogService.PostCommand): se marcan antes de enviar. */
+export function validatePost(d: Draft): FieldErrors {
+  const e: FieldErrors = {};
+  const max = (k: keyof Draft, n: number) => { const len = String(d[k] ?? "").trim().length; if (len > n) e[k] = `Máximo ${n} caracteres (llevas ${len})`; };
+  if (!d.title.trim()) e.title = "Escribe el título"; else max("title", 200);
+  max("slug", 140);
+  max("excerpt", 400);
+  max("seoDescription", 170);
+  if (d.coverImageUrl.trim() && !isHttpUrl(d.coverImageUrl)) e.coverImageUrl = "Sube una imagen o pega una URL que empiece por https://";
+  const longTag = d.tags.split(",").map((t) => t.trim()).find((t) => t.length > 60);
+  if (longTag) e.tags = `Cada etiqueta: máximo 60 caracteres («${longTag.slice(0, 20)}…»)`;
+  return e;
+}
 
 const toDraft = (p: AdminPost): Draft => ({ title: p.title, slug: p.slug, excerpt: p.excerpt, seoDescription: p.seoDescription ?? "", contentMd: p.contentMd, coverImageUrl: p.coverImageUrl ?? "", tags: p.tags.join(", "), locale: p.locale, translationKey: p.translationKey });
 
@@ -41,7 +56,9 @@ export function PostEditor({ id }: { id: string | null }) {
   const [review, setReview] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<{ tags: string[]; alternativeTitles: string[] } | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const loaded = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const existing = useQuery({ queryKey: ["post", id], queryFn: () => adminFetch<AdminPost>(`/admin/posts/${id}`), enabled: !!id });
   const source = useQuery({ queryKey: ["post", fromId], queryFn: () => adminFetch<AdminPost>(`/admin/posts/${fromId}`), enabled: !id && !!fromId });
@@ -64,7 +81,19 @@ export function PostEditor({ id }: { id: string | null }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setDraft((d) => ({ ...d, [k]: v })); setDirty(true); };
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
+    setDraft((d) => ({ ...d, [k]: v })); setDirty(true);
+    setErrors((e) => { if (!(k in e)) return e; const next = { ...e }; delete next[k]; return next; });
+  };
+
+  /** Valida en el navegador y, si todo está bien, guarda (y publica si se pidió). */
+  const trySave = (publish: boolean) => {
+    const found = validatePost(draft);
+    setErrors(found);
+    const n = Object.keys(found).length;
+    if (n) { toast.error(n === 1 ? "Revisa el campo marcado" : `Revisa los ${n} campos marcados`); focusFirstError(rootRef.current); return; }
+    save.mutate(publish);
+  };
 
   const payload = () => ({ ...draft, tags: draft.tags.split(",").map((t) => t.trim()).filter(Boolean), coverImageUrl: draft.coverImageUrl || null, seoDescription: draft.seoDescription || null });
 
@@ -83,7 +112,7 @@ export function PostEditor({ id }: { id: string | null }) {
       toast.success(publish ? "Publicado. Indexando para la IA…" : "Guardado");
       if (!id) router.replace(`/admin/posts/${post.id}`);
     },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => { const fe = apiFieldErrors(e); setErrors(fe); toast.error(e.message); if (Object.keys(fe).length) focusFirstError(rootRef.current); },
   });
 
   const copilot = useMutation({
@@ -140,7 +169,7 @@ export function PostEditor({ id }: { id: string | null }) {
 
   const status = existing.data?.status;
   return (
-    <div className="space-y-6">
+    <div ref={rootRef} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link href="/admin/posts" aria-label="Volver" className={buttonStyles({ variant: "ghost", size: "icon" })}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></Link>
@@ -150,15 +179,17 @@ export function PostEditor({ id }: { id: string | null }) {
         </div>
         {/* Split button: Guardar es la acción principal; publicar vive en el desplegable */}
         <div className="inline-flex">
-          <Button variant="primary" className="rounded-r-none" disabled={save.isPending} onClick={() => save.mutate(false)}><Save className="h-4 w-4" aria-hidden="true" />Guardar</Button>
-          <Menu label="Más opciones de guardado" items={[{ label: "Guardar y publicar", icon: <Rocket className="h-4 w-4" />, onSelect: () => save.mutate(true) }]}
+          <Button variant="primary" className="rounded-r-none" disabled={save.isPending} onClick={() => trySave(false)}><Save className="h-4 w-4" aria-hidden="true" />Guardar</Button>
+          <Menu label="Más opciones de guardado" items={[{ label: "Guardar y publicar", icon: <Rocket className="h-4 w-4" />, onSelect: () => trySave(true) }]}
             trigger={(p) => <button type="button" {...p} aria-label="Más opciones" className={cn(buttonStyles({ variant: "primary", size: "icon" }), "w-10 rounded-l-none border-l border-black/20")}><ChevronDown className="h-4 w-4" aria-hidden="true" /></button>} />
         </div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <div className="space-y-4">
-          <input aria-label="Título" placeholder="Título del artículo" value={draft.title} onChange={(e) => set("title", e.target.value)} className="input h-14 text-2xl font-semibold" />
+          <FormField label="Título" required error={errors.title} aside={`${draft.title.length}/200`}>
+            {(a) => <input {...a} placeholder="Título del artículo" value={draft.title} onChange={(e) => set("title", e.target.value)} className="input h-14 text-2xl font-semibold" />}
+          </FormField>
           <div
             data-color-mode={resolvedTheme === "light" ? "light" : "dark"}
             onDragOver={(e) => e.preventDefault()}
@@ -200,22 +231,33 @@ export function PostEditor({ id }: { id: string | null }) {
                 <Segmented label="Idioma" size="sm" value={draft.locale} onChange={(v) => !id && set("locale", v)} options={[{ value: "es", label: "Español" }, { value: "en", label: "English" }]} />
               </div>
             )}
-            <Labeled label="Slug" hint="Vacío = se genera del título"><input value={draft.slug} onChange={(e) => set("slug", e.target.value)} className="input font-mono text-sm" placeholder="mi-articulo" /></Labeled>
-            <Labeled label="Resumen"><textarea rows={3} value={draft.excerpt} onChange={(e) => set("excerpt", e.target.value)} className="input text-sm" /></Labeled>
-            <Labeled label="Meta-descripción SEO" hint={`${draft.seoDescription.length}/155`}>
-              <textarea rows={3} maxLength={170} value={draft.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} className={cn("input text-sm", draft.seoDescription.length > 155 && "border-warning")} />
-            </Labeled>
-            <Labeled label="Etiquetas" hint="Separadas por comas"><input value={draft.tags} onChange={(e) => set("tags", e.target.value)} className="input text-sm" placeholder="Spring Security, Docker" /></Labeled>
-            <Labeled label="Portada">
-              <div className="flex gap-2">
-                <input value={draft.coverImageUrl} onChange={(e) => set("coverImageUrl", e.target.value)} className="input text-sm" placeholder="https://…" />
-                <label className={buttonStyles({ variant: "secondary", size: "icon", className: "shrink-0 cursor-pointer" })} aria-label="Subir portada">
-                  <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f, "cover"); }} />
-                </label>
-              </div>
-              {draft.coverImageUrl && <CoverPreview key={draft.coverImageUrl} url={draft.coverImageUrl} />}
-            </Labeled>
+            <RequiredNote />
+            <FormField label="Slug" error={errors.slug} hint="Parte final de la URL (/blog/mi-articulo). Vacío = se genera del título; se normaliza a minúsculas, números y guiones.">
+              {(a) => <input {...a} value={draft.slug} onChange={(e) => set("slug", e.target.value)} className="input font-mono text-sm" placeholder="mi-articulo" />}
+            </FormField>
+            <FormField label="Resumen" error={errors.excerpt} aside={`${draft.excerpt.length}/400`} hint="Se ve en la tarjeta del blog. Vacío = se toma el inicio del texto.">
+              {(a) => <textarea {...a} rows={3} value={draft.excerpt} onChange={(e) => set("excerpt", e.target.value)} className="input text-sm" />}
+            </FormField>
+            <FormField label="Meta-descripción SEO" error={errors.seoDescription} aside={`${draft.seoDescription.length}/155`} hint="El texto bajo el título en Google. Ideal: 120–155 caracteres (máx. 170).">
+              {(a) => <textarea {...a} rows={3} maxLength={170} value={draft.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} className={cn("input text-sm", draft.seoDescription.length > 155 && "border-warning")} />}
+            </FormField>
+            <FormField label="Etiquetas" error={errors.tags} hint="Separadas por comas. Las nuevas se crean solas.">
+              {(a) => <input {...a} value={draft.tags} onChange={(e) => set("tags", e.target.value)} className="input text-sm" placeholder="Spring Security, Docker" />}
+            </FormField>
+            <FormField label="Portada" error={errors.coverImageUrl} hint="Imagen horizontal (21:9), máx. 8 MB. Sube el archivo o pega la URL directa de la imagen.">
+              {(a) => (
+                <>
+                  <div className="flex gap-2">
+                    <input {...a} type="url" inputMode="url" value={draft.coverImageUrl} onChange={(e) => set("coverImageUrl", e.target.value)} className="input text-sm" placeholder="https://…" />
+                    <label className={buttonStyles({ variant: "secondary", size: "icon", className: "shrink-0 cursor-pointer" })} aria-label="Subir portada">
+                      <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                      <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f, "cover"); }} />
+                    </label>
+                  </div>
+                  {draft.coverImageUrl && isHttpUrl(draft.coverImageUrl) && <CoverPreview key={draft.coverImageUrl} url={draft.coverImageUrl} />}
+                </>
+              )}
+            </FormField>
           </section>
         </aside>
       </div>
@@ -236,15 +278,6 @@ function CopilotButton({ icon, label, hint, busy, onClick }: { icon: React.React
         <span className="font-medium">{label}</span>
       </button>
     </Tooltip>
-  );
-}
-
-function Labeled({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="flex justify-between text-sm font-medium">{label}{hint && <span className="font-mono text-xs font-normal text-muted">{hint}</span>}</span>
-      {children}
-    </label>
   );
 }
 

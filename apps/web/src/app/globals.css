@@ -91,6 +91,8 @@
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  /* Con un <dialog> abierto los avisos se pintan dentro de él (ver Modal): el Toaster global quedaría duplicado detrás */
+  body:has(dialog[open]) [data-sonner-toaster]:not(dialog [data-sonner-toaster]) { visibility: hidden; }
   body {
     @apply bg-bg text-fg font-sans antialiased;
     font-feature-settings: "ss01", "cv11";
@@ -194,4 +196,5 @@
     @apply h-11 w-full rounded-[var(--radius-md)] border border-line bg-bg px-3.5 text-[15px] outline-none transition-colors placeholder:text-muted focus:border-primary;
   }
   textarea.input { @apply h-auto py-2.5; }
+  .input[aria-invalid="true"] { @apply border-danger focus:border-danger; }
 }
