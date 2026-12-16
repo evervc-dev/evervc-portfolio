@@ -12,7 +12,11 @@ const ctx = (over: Partial<TerminalContext> = {}): TerminalContext => ({
 
 describe("terminal", () => {
   it("lista proyectos con su estado", () => {
-    expect(run("ls projects", ctx())).toEqual([{ kind: "out", text: expect.stringContaining("evervc-dev") }]);
+    expect(run("ls projects", ctx())).toEqual([{ kind: "row", text: "evervc-dev", aside: expect.any(String) }]);
+    // help: filas de dos columnas (sin relleno con espacios, que se desalineaba en móvil)
+    const help = run("help", ctx()) as { kind: string; text: string; aside?: string }[];
+    expect(help.every((l) => l.kind === "row" && l.aside)).toBe(true);
+    expect(help.map((l) => l.text)).toContain("help");
   });
 
   it("open navega y cierra la terminal", () => {
