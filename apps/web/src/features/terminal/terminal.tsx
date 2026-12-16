@@ -102,6 +102,12 @@ export function Terminal() {
                 {l.aside && <pre className="m-0 font-[inherit] whitespace-pre">{l.aside}</pre>}
               </div>
             ) :
+            l.kind === "row" ? (
+              <div key={i} className="grid grid-cols-1 pl-2 sm:grid-cols-[26ch_minmax(0,1fr)] sm:gap-x-3">
+                <span className="break-words text-[#a6f6e6]">{l.text}</span>
+                <span className="break-words pl-4 text-[#93aaa5] sm:pl-0">{l.aside}</span>
+              </div>
+            ) :
             <div key={i} className={cn("whitespace-pre-wrap break-words", l.kind === "err" && "text-[#f87171]")}>
               {l.kind === "in" ? <><span className="text-[#34d399]">➜</span> <span className="text-[#a6f6e6]">~</span> {l.text}</> :
                l.kind === "link" ? <a className="underline" href={l.href} target="_blank" rel="noreferrer">{l.text}</a> : l.text}

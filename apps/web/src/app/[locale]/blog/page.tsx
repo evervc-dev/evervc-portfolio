@@ -10,6 +10,9 @@ import { TagFilter } from "@/features/blog/tag-filter";
 import { i18nEnabled } from "@/i18n/routing";
 import { AskAiButton } from "@/features/portfolio/contact-actions";
 
+/** Lee ?tag= y ?page=: se renderiza en cada petición (las lecturas a la API siguen cacheadas por etiqueta). */
+export const dynamic = "force-dynamic";
+
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ tag?: string; page?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

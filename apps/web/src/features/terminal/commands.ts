@@ -1,7 +1,8 @@
 import type { SearchIndex } from "@/features/command/use-search-index";
 import { i18nEnabled } from "@/i18n/routing";
 
-export type Line = { kind: "in" | "out" | "err" | "ascii" | "link"; text: string; href?: string; aside?: string };
+/** `row`: dos columnas (comando · descripción); en pantallas estrechas la descripción baja a la línea siguiente. */
+export type Line = { kind: "in" | "out" | "err" | "ascii" | "link" | "row"; text: string; href?: string; aside?: string };
 
 export interface TerminalContext {
   locale: string;
@@ -56,13 +57,13 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
     case "":
       return [];
     case "help":
-      return HELP.map(([c, d]) => out(`  ${c.padEnd(24)} ${d}`));
+      return HELP.map(([c, d]) => ({ kind: "row", text: c, aside: d }));
     case "whoami":
       return [out("ever — backend & cloud developer. construyo APIs seguras y las despliego yo mismo.")];
     case "neofetch":
       return [{ kind: "ascii", text: LOGO, aside: INFO }];
     case "ls":
-      if (arg === "projects" || arg === "proyectos") return projects.length ? projects.map((p) => out(`  ${p.slug.padEnd(28)} ${p.health.state.toLowerCase()}`)) : [out("  (vacío)")];
+      if (arg === "projects" || arg === "proyectos") return projects.length ? projects.map((p): Line => ({ kind: "row", text: p.slug, aside: p.health.state.toLowerCase() })) : [out("  (vacío)")];
       if (arg === "posts" || arg === "blog") return posts.length ? posts.map((p) => out(`  ${p.slug}`)) : [out("  (vacío)")];
       return [out("projects/  posts/  cv.pdf")];
     case "cat": {
