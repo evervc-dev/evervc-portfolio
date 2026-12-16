@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EllipsisVertical, FileText, Pencil, Plus, Trash2, Upload } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
@@ -13,16 +13,20 @@ import { Toggle } from "@/components/ui/toggle";
 import { SOCIAL_NETWORKS } from "@/components/brand/social-links";
 import { i18nEnabled } from "@/i18n/routing";
 import { adminFetch, json } from "./admin-api";
+import { apiFieldErrors, focusFirstError, FormField, isEmail, isHttpUrl, RequiredNote, type ControlProps, type FieldErrors } from "./form-field";
 
 /**
  * CRUD declarativo: cada recurso del portafolio se describe con una lista de campos
  * y este componente pinta la lista, el formulario (modal) y las mutaciones.
  */
-type Base = { key: string; label: string; hint?: string };
+type Base = { key: string; label: string; hint?: React.ReactNode; required?: boolean; placeholder?: string };
 export type Field =
-  | Base & { type: "text" | "url" | "date" | "number"; required?: boolean }
-  | Base & { type: "textarea" }
-  | Base & { type: "localized"; multiline?: boolean; rows?: number; required?: boolean; placeholder?: string }
+  | Base & { type: "text" | "url" | "textarea"; maxLength?: number; format?: "email" }
+  /** after: clave de otra fecha que esta no puede preceder (p. ej. fin ≥ inicio). */
+  | Base & { type: "date"; after?: string }
+  /** Entero entre min (por defecto 0) y max; vacío al editar, se guarda como min. */
+  | Base & { type: "number"; min?: number; max?: number }
+  | Base & { type: "localized"; multiline?: boolean; rows?: number; maxLength?: number }
   | Base & { type: "list" }
   | Base & { type: "toggle" }
   | Base & { type: "select"; options: (string | { value: string; label: string })[] }
@@ -42,6 +46,7 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
 }) {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Row | null>(null);
+  const [serverErrors, setServerErrors] = useState<FieldErrors>({});
   const q = useQuery({ queryKey: ["admin", path], queryFn: () => adminFetch<Row[] | Row>(`/admin/portfolio/${path}`) });
   const rows: Row[] = Array.isArray(q.data) ? q.data : q.data ? [q.data] : [];
 
@@ -50,7 +55,7 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
       ? adminFetch(`/admin/portfolio/${path}`, { method: "PUT", body: json(r) })
       : r.id ? adminFetch(`/admin/portfolio/${path}/${r.id}`, { method: "PUT", body: json(r) }) : adminFetch(`/admin/portfolio/${path}`, { method: "POST", body: json(r) }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin", path] }); toast.success("Guardado · la web se revalida sola"); setEditing(null); },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => { setServerErrors(apiFieldErrors(e)); toast.error(e.message); },
   });
   const remove = useMutation({
     mutationFn: (id: string) => adminFetch(`/admin/portfolio/${path}/${id}`, { method: "DELETE" }),
@@ -82,91 +87,228 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
             })}
           </ul>
         )}
-      {editing && <FormModal fields={fields} initial={editing} title={title} single={single} busy={save.isPending} onClose={() => setEditing(null)} onSave={(r) => save.mutate(r)} />}
+      {editing && <FormModal fields={fields} initial={editing} title={title} single={single} busy={save.isPending} serverErrors={serverErrors}
+        onClose={() => { setEditing(null); setServerErrors({}); }} onSave={(r) => { setServerErrors({}); save.mutate(r); }} />}
     </div>
   );
 }
 
-function FormModal({ fields, initial, title, single, busy, onClose, onSave }: { fields: Field[]; initial: Row; title: string; single?: boolean; busy: boolean; onClose: () => void; onSave: (r: Row) => void }) {
+const REQUIRED = "Este campo es obligatorio";
+const URL_MSG = "Debe ser una URL completa que empiece por https://";
+
+/**
+ * Validación en el navegador con las mismas reglas que la API (la API vuelve a validar: esto solo evita el viaje y
+ * marca los campos antes de enviar). Devuelve un mensaje por campo.
+ */
+export function validate(fields: Field[], row: Row): FieldErrors {
+  const errors: FieldErrors = {};
+  const str = (x: unknown) => (typeof x === "string" ? x.trim() : "");
+  for (const f of fields) {
+    const v = row[f.key];
+    let msg: string | undefined;
+    switch (f.type) {
+      case "text": case "url": case "textarea": case "date": {
+        const s = str(v);
+        if (!s) { if (f.required) msg = REQUIRED; break; }
+        if ((f.type === "text" || f.type === "url" || f.type === "textarea") && f.maxLength && s.length > f.maxLength) msg = `Máximo ${f.maxLength} caracteres (llevas ${s.length})`;
+        else if (f.type === "url" && !isHttpUrl(s)) msg = URL_MSG;
+        else if (f.type === "text" && f.format === "email" && !isEmail(s)) msg = "Escribe un correo válido, p. ej. nombre@dominio.com";
+        else if (f.type === "date" && f.after && str(row[f.after]) && s < str(row[f.after])) {
+          const other = fields.find((x) => x.key === f.after)?.label ?? f.after;
+          msg = `No puede ser anterior a «${other}»`;
+        }
+        break;
+      }
+      case "number": {
+        const min = f.min ?? 0;
+        if (typeof v === "number" && (v < min || (f.max !== undefined && v > f.max))) msg = f.max !== undefined ? `Debe estar entre ${min} y ${f.max}` : `Debe ser ${min} o más`;
+        break;
+      }
+      case "localized": {
+        const map = (v as Record<string, string> | null) ?? {};
+        if (f.required && !str(map.es)) msg = "Escribe el texto en español";
+        else if (f.maxLength) {
+          const long = Object.values(map).find((x) => str(x).length > f.maxLength!);
+          if (long) msg = `Máximo ${f.maxLength} caracteres (llevas ${str(long).length})`;
+        }
+        break;
+      }
+      case "select":
+        if (f.required && !str(v)) msg = "Elige una opción";
+        break;
+      case "upload": {
+        const urls = f.localized ? Object.values((v as Record<string, string> | null) ?? {}) : [v];
+        if (f.required && !urls.some((u) => str(u))) msg = REQUIRED;
+        else if (urls.some((u) => str(u) && !isHttpUrl(str(u)))) msg = "Sube un archivo o pega una URL que empiece por https://";
+        break;
+      }
+      case "socials": {
+        const bad = SOCIAL_NETWORKS.find((n) => { const u = str(((v as Record<string, string> | null) ?? {})[n.key]); return u && !isHttpUrl(u); });
+        if (bad) msg = `La URL de ${bad.label} debe ser completa (https://…)`;
+        break;
+      }
+    }
+    if (msg) errors[f.key] = msg;
+  }
+  return errors;
+}
+
+function FormModal({ fields, initial, title, single, busy, serverErrors, onClose, onSave }: {
+  fields: Field[]; initial: Row; title: string; single?: boolean; busy: boolean; serverErrors: FieldErrors; onClose: () => void; onSave: (r: Row) => void;
+}) {
   const [row, setRow] = useState<Row>(initial);
-  const set = (k: string, v: unknown) => setRow((r) => ({ ...r, [k]: v }));
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Errores que devuelve la API (p. ej. slug duplicado): se marcan en su campo igual que los del navegador
+  useEffect(() => {
+    if (!Object.keys(serverErrors).length) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza la respuesta de la API con el formulario
+    setErrors(serverErrors);
+    focusFirstError(formRef.current);
+  }, [serverErrors]);
+
+  const set = (k: string, v: unknown) => {
+    setRow((r) => ({ ...r, [k]: v }));
+    // Al corregir un campo se quita su error (los demás se mantienen hasta el siguiente intento)
+    setErrors((e) => { if (!(k in e)) return e; const next = { ...e }; delete next[k]; return next; });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const found = validate(fields, row);
+    setErrors(found);
+    const n = Object.keys(found).length;
+    if (n) {
+      toast.error(n === 1 ? "Revisa el campo marcado" : `Revisa los ${n} campos marcados`);
+      focusFirstError(formRef.current);
+      return;
+    }
+    onSave(withNumbers(row, fields));
+  };
+
   return (
     <Modal open onClose={onClose} title={`${single || initial.id ? "Editar" : "Nuevo"} · ${title}`} className="w-[min(94vw,720px)]"
-      footer={<><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button variant="primary" disabled={busy} onClick={() => onSave(row)}>Guardar</Button></>}>
-      <div className="space-y-4">
+      footer={<><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" form={formId} variant="primary" disabled={busy}>{busy ? "Guardando…" : "Guardar"}</Button></>}>
+      <form id={formId} ref={formRef} noValidate onSubmit={submit} className="space-y-5">
+        {fields.some((f) => f.required) && <RequiredNote />}
         {fields.map((f) => {
           const v = row[f.key];
-          if (f.type === "toggle") return <Toggle key={f.key} label={f.label} description={f.hint} checked={!!v} onChange={(x) => set(f.key, x)} />;
+          const error = errors[f.key];
+          if (f.type === "toggle") return <Toggle key={f.key} label={f.label} description={typeof f.hint === "string" ? f.hint : undefined} checked={!!v} onChange={(x) => set(f.key, x)} />;
           return (
-            <div key={f.key} className="space-y-1.5">
-              <span className="text-sm font-medium">{f.label}</span>
-              {f.hint && <p className="text-xs text-muted">{f.hint}</p>}
-              {f.type === "localized" ? (
-                <div className={EDIT_LOCALES.length > 1 ? "grid gap-2 md:grid-cols-2" : "grid gap-2"}>
-                  {EDIT_LOCALES.map((l) => {
-                    const val = ((v as Record<string, string>) ?? {})[l] ?? "";
-                    const onChange = (x: string) => set(f.key, { ...((v as Record<string, string>) ?? {}), [l]: x });
-                    const ph = f.placeholder ?? (EDIT_LOCALES.length > 1 ? l.toUpperCase() : "");
-                    return (
-                      <label key={l} className="block">
-                        <span className="sr-only">{f.label} {l}</span>
-                        {f.multiline ? <textarea rows={f.rows ?? 5} className="input text-sm" placeholder={ph} value={val} onChange={(e) => onChange(e.target.value)} />
-                          : <input className="input text-sm" placeholder={ph} value={val} onChange={(e) => onChange(e.target.value)} />}
-                      </label>
-                    );
-                  })}
-                </div>
-              ) : f.type === "upload" ? (
-                f.localized ? (
-                  <div className="space-y-2">
-                    {EDIT_LOCALES.map((l) => {
-                      const map = (v as Record<string, string>) ?? {};
-                      return <UploadInput key={l} label={EDIT_LOCALES.length > 1 ? `${f.label} (${l.toUpperCase()})` : f.label} accept={f.accept} folder={f.folder}
-                        value={map[l] ?? ""} onChange={(url) => set(f.key, { ...map, [l]: url })} />;
-                    })}
-                  </div>
-                ) : <UploadInput label={f.label} accept={f.accept} folder={f.folder} value={(v as string) ?? ""} onChange={(url) => set(f.key, url || null)} />
-              ) : f.type === "socials" ? (
-                <div className="grid gap-2 md:grid-cols-2">
-                  {SOCIAL_NETWORKS.map(({ key, label, Icon, placeholder }) => {
-                    const map = (v as Record<string, string>) ?? {};
-                    return (
-                      <label key={key} className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 shrink-0 text-muted" />
-                        <span className="sr-only">{label}</span>
-                        <input type="url" className="input text-sm" placeholder={placeholder} value={map[key] ?? ""}
-                          onChange={(e) => {
-                            const next = { ...map };
-                            if (e.target.value.trim()) next[key] = e.target.value.trim(); else delete next[key];
-                            set(f.key, next);
-                          }} />
-                      </label>
-                    );
-                  })}
-                </div>
-              ) : f.type === "textarea" ? (
-                <textarea aria-label={f.label} rows={4} className="input text-sm" value={(v as string) ?? ""} onChange={(e) => set(f.key, e.target.value)} />
-              ) : f.type === "list" ? (
-                <ListInput label={f.label} value={(v as string[]) ?? []} onChange={(list) => set(f.key, list)} />
-              ) : f.type === "select" ? (
-                <select aria-label={f.label} className="input text-sm" value={(v as string) ?? ""} onChange={(e) => set(f.key, e.target.value)}>
-                  {!(v as string) && <option value="" disabled>Elige una opción…</option>}
-                  {f.options.map((o) => typeof o === "string" ? <option key={o} value={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-              ) : (
-                <input aria-label={f.label} type={f.type} className="input text-sm" value={(v as string | number) ?? ""}
-                  onChange={(e) => set(f.key, f.type === "number" ? Number(e.target.value) : e.target.value || null)} />
-              )}
-            </div>
+            <FormField key={f.key} label={f.label} required={f.required} hint={f.hint} error={error}
+              aside={(f.type === "text" || f.type === "textarea") && f.maxLength ? `${String(v ?? "").length}/${f.maxLength}` : undefined}>
+              {(a) => <Control field={f} value={v} a11y={a} set={(x) => set(f.key, x)} />}
+            </FormField>
           );
         })}
-      </div>
+      </form>
     </Modal>
   );
 }
 
+/** El control de cada tipo de campo. a11y (id, aria-*) va al primer input: el que enfoca la etiqueta. */
+function Control({ field: f, value: v, a11y, set }: { field: Field; value: unknown; a11y: ControlProps; set: (v: unknown) => void }) {
+  switch (f.type) {
+    case "localized":
+      return (
+        <div className={EDIT_LOCALES.length > 1 ? "grid gap-2 md:grid-cols-2" : "grid gap-2"}>
+          {EDIT_LOCALES.map((l, i) => {
+            const map = (v as Record<string, string>) ?? {};
+            const ph = f.placeholder ?? (EDIT_LOCALES.length > 1 ? l.toUpperCase() : "");
+            const props = { ...(i === 0 ? a11y : { "aria-label": `${f.label} (${l.toUpperCase()})` }), className: "input text-sm", placeholder: ph, value: map[l] ?? "" };
+            return f.multiline
+              ? <textarea key={l} rows={f.rows ?? 5} {...props} onChange={(e) => set({ ...map, [l]: e.target.value })} />
+              : <input key={l} {...props} onChange={(e) => set({ ...map, [l]: e.target.value })} />;
+          })}
+        </div>
+      );
+    case "upload":
+      if (f.localized) {
+        const map = (v as Record<string, string>) ?? {};
+        return (
+          <div className="space-y-2">
+            {EDIT_LOCALES.map((l, i) => <UploadInput key={l} a11y={i === 0 ? a11y : undefined} label={EDIT_LOCALES.length > 1 ? `${f.label} (${l.toUpperCase()})` : f.label}
+              accept={f.accept} folder={f.folder} value={map[l] ?? ""} onChange={(url) => set({ ...map, [l]: url })} />)}
+          </div>
+        );
+      }
+      return <UploadInput a11y={a11y} label={f.label} accept={f.accept} folder={f.folder} value={(v as string) ?? ""} onChange={(url) => set(url || null)} />;
+    case "socials":
+      return (
+        <div className="grid gap-2 md:grid-cols-2">
+          {SOCIAL_NETWORKS.map(({ key, label, Icon, placeholder }, i) => {
+            const map = (v as Record<string, string>) ?? {};
+            const bad = !!map[key] && !isHttpUrl(map[key]!);
+            return (
+              <div key={key} className="flex items-center gap-2">
+                <Icon className="h-4 w-4 shrink-0 text-muted" />
+                <input type="url" inputMode="url" {...(i === 0 ? { ...a11y, "aria-invalid": bad ? true : undefined } : { "aria-invalid": bad ? true : undefined })} aria-label={label}
+                  className="input text-sm" placeholder={placeholder} value={map[key] ?? ""}
+                  onChange={(e) => {
+                    const next = { ...map };
+                    if (e.target.value.trim()) next[key] = e.target.value.trim(); else delete next[key];
+                    set(next);
+                  }} />
+              </div>
+            );
+          })}
+        </div>
+      );
+    case "textarea":
+      return <textarea {...a11y} rows={4} className="input text-sm" placeholder={f.placeholder} value={(v as string) ?? ""} onChange={(e) => set(e.target.value)} />;
+    case "list":
+      return <ListInput a11y={a11y} label={f.label} placeholder={f.placeholder} value={(v as string[]) ?? []} onChange={set} />;
+    case "select":
+      return (
+        <select {...a11y} className="input text-sm" value={(v as string) ?? ""} onChange={(e) => set(e.target.value)}>
+          {!(v as string) && <option value="" disabled>Elige una opción…</option>}
+          {f.options.map((o) => typeof o === "string" ? <option key={o} value={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      );
+    case "number":
+      return <NumberInput a11y={a11y} min={f.min ?? 0} max={f.max} value={v as number | null | undefined} onChange={set} />;
+    case "toggle":
+      return null;
+    default:
+      return (
+        <input {...a11y} type={f.type === "text" && f.format === "email" ? "email" : f.type} inputMode={f.type === "url" ? "url" : undefined}
+          className="input text-sm" placeholder={f.placeholder ?? (f.type === "url" ? "https://…" : undefined)} value={(v as string) ?? ""}
+          onChange={(e) => set(e.target.value || null)} />
+      );
+  }
+}
+
+/** Campos numéricos vacíos → su mínimo: la API los recibe como int y un null no es un número válido. */
+function withNumbers(row: Row, fields: Field[]): Row {
+  const out = { ...row };
+  for (const f of fields) if (f.type === "number" && (out[f.key] === null || out[f.key] === undefined)) out[f.key] = f.min ?? 0;
+  return out;
+}
+
+/**
+ * Entero sin signo ni decimales. Se puede vaciar mientras se escribe (antes Number("") devolvía 0 y el cero no se
+ * borraba); al salir del campo se normaliza el texto ("01" → "1"), porque React no reescribe un input number cuyo
+ * texto ya vale lo mismo que el estado.
+ */
+function NumberInput({ a11y, min, max, value, onChange }: { a11y: ControlProps; min: number; max?: number; value: number | null | undefined; onChange: (n: number | null) => void }) {
+  const clamp = (n: number) => Math.min(max ?? Number.MAX_SAFE_INTEGER, Math.max(min, Math.trunc(n)));
+  return (
+    <input {...a11y} type="number" inputMode="numeric" step={1} min={min} max={max} className="input text-sm"
+      value={value ?? ""}
+      onKeyDown={(e) => { if (["-", "+", "e", "E", ".", ","].includes(e.key)) e.preventDefault(); }}
+      onChange={(e) => {
+        const raw = e.target.value;
+        onChange(raw === "" || Number.isNaN(Number(raw)) ? null : clamp(Number(raw)));
+      }}
+      onBlur={(e) => { e.currentTarget.value = value == null ? "" : String(value); }} />
+  );
+}
+
 /** Campo de archivo: sube a MinIO (la API valida el tipo real y el tamaño) y guarda la URL; también acepta pegar una URL. */
-function UploadInput({ label, accept, folder, value, onChange }: { label: string; accept: "image" | "pdf"; folder: string; value: string; onChange: (url: string) => void }) {
+function UploadInput({ a11y, label, accept, folder, value, onChange }: { a11y?: ControlProps; label: string; accept: "image" | "pdf"; folder: string; value: string; onChange: (url: string) => void }) {
   const [busy, setBusy] = useState(false);
   const pick = async (file: File) => {
     setBusy(true);
@@ -189,7 +331,7 @@ function UploadInput({ label, accept, folder, value, onChange }: { label: string
         {value && accept === "image" ? <img src={value} alt="" className="h-full w-full object-cover" /> : <FileText className="h-5 w-5" aria-hidden="true" />}
       </div>
       <div className="min-w-0 flex-1 space-y-1.5">
-        <input aria-label={`${label}: URL`} type="url" className="input h-9 text-xs" placeholder="https://… o sube un archivo" value={value} onChange={(e) => onChange(e.target.value)} />
+        <input {...a11y} aria-label={a11y ? undefined : `${label}: URL`} type="url" inputMode="url" className="input h-9 text-xs" placeholder="https://… o sube un archivo" value={value} onChange={(e) => onChange(e.target.value)} />
         <div className="flex items-center gap-3 text-xs">
           <label className={buttonStyles({ variant: "secondary", size: "sm", className: busy ? "pointer-events-none opacity-60" : "cursor-pointer" })}>
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />{busy ? "Subiendo…" : value ? "Reemplazar" : "Subir"}
@@ -209,10 +351,10 @@ export function parseList(text: string) {
   return text.split(",").map((x) => x.trim()).filter(Boolean);
 }
 
-export function ListInput({ label, value, onChange }: { label: string; value: string[]; onChange: (list: string[]) => void }) {
+export function ListInput({ a11y, label, placeholder, value, onChange }: { a11y?: ControlProps; label: string; placeholder?: string; value: string[]; onChange: (list: string[]) => void }) {
   const [text, setText] = useState(() => value.join(", "));
   return (
-    <input aria-label={label} className="input text-sm" placeholder="Separado por comas: Java, Spring Boot, Docker" value={text}
+    <input {...a11y} aria-label={a11y ? undefined : label} className="input text-sm" placeholder={placeholder ?? "Separado por comas: Java, Spring Boot, Docker"} value={text}
       onChange={(e) => { setText(e.target.value); onChange(parseList(e.target.value)); }}
       onBlur={() => setText(parseList(text).join(", "))} />
   );

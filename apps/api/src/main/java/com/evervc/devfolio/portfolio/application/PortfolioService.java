@@ -6,7 +6,16 @@ import com.evervc.devfolio.portfolio.ProjectPublished;
 import com.evervc.devfolio.portfolio.ProjectUnpublished;
 import com.evervc.devfolio.portfolio.domain.*;
 import com.evervc.devfolio.shared.text.Slugs;
-import com.evervc.devfolio.shared.web.BadRequestException;
+import com.evervc.devfolio.shared.web.Constraints;
+import com.evervc.devfolio.shared.web.FieldErrorsException;
+import com.evervc.devfolio.shared.web.LocalizedRequired;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import com.evervc.devfolio.shared.web.ConflictException;
 import com.evervc.devfolio.shared.web.NotFoundException;
 import java.time.Clock;
@@ -28,19 +37,57 @@ public class PortfolioService {
                                  List<String> techStack, String category, boolean featured, int displayOrder,
                                  ContentStatus status) {}
 
-    public record SkillCommand(String name, UUID categoryId, int level, String icon, int displayOrder) {}
+    public record SkillCommand(
+            @NotBlank(message = "Escribe el nombre") @Size(max = 80, message = "Máximo 80 caracteres") String name,
+            @NotNull(message = "Elige una categoría") UUID categoryId,
+            @Min(value = 1, message = "Entre 1 y 5") @Max(value = 5, message = "Entre 1 y 5") int level,
+            @Size(max = 80, message = "Máximo 80 caracteres") String icon,
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {}
 
-    public record SkillCategoryCommand(String name, int displayOrder) {}
+    public record SkillCategoryCommand(
+            @NotBlank(message = "Escribe el nombre") @Size(max = 40, message = "Máximo 40 caracteres") String name,
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {}
 
-    public record ExperienceCommand(String company, Map<String, String> role, Map<String, String> description,
-                                    LocalDate startDate, LocalDate endDate, String location, List<String> tech, int displayOrder) {}
+    public record ExperienceCommand(
+            @NotBlank(message = "Escribe la empresa") @Size(max = 120, message = "Máximo 120 caracteres") String company,
+            @LocalizedRequired(message = "Escribe el rol") Map<String, String> role,
+            Map<String, String> description,
+            @NotNull(message = "Elige la fecha de inicio") LocalDate startDate,
+            LocalDate endDate,
+            @Size(max = 120, message = "Máximo 120 caracteres") String location,
+            List<String> tech,
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {
+        public ExperienceCommand {
+            description = description == null ? Map.of() : description;
+            tech = tech == null ? List.of() : tech;
+        }
+    }
 
-    public record CertificationCommand(String name, String issuer, LocalDate issuedOn, String credentialUrl, int displayOrder) {}
+    public record CertificationCommand(
+            @NotBlank(message = "Escribe el nombre") @Size(max = 160, message = "Máximo 160 caracteres") String name,
+            @NotBlank(message = "Escribe el emisor") @Size(max = 120, message = "Máximo 120 caracteres") String issuer,
+            LocalDate issuedOn,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String credentialUrl,
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {}
 
-    public record ProfileCommand(String fullName, Map<String, String> headline, Map<String, String> bio, String location,
-                                 String contactEmail, String avatarUrl, Map<String, String> cvUrls,
-                                 Map<String, String> socials, boolean availableForWork,
-                                 Map<String, String> role, Map<String, String> about, Map<String, String> highlights) {}
+    public record ProfileCommand(
+            @NotBlank(message = "Escribe tu nombre") @Size(max = 120, message = "Máximo 120 caracteres") String fullName,
+            @LocalizedRequired(message = "Escribe el titular") Map<String, String> headline,
+            Map<String, String> bio,
+            @Size(max = 120, message = "Máximo 120 caracteres") String location,
+            @Email(message = "Correo no válido") @Size(max = 254, message = "Máximo 254 caracteres") String contactEmail,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String avatarUrl,
+            Map<String, String> cvUrls, Map<String, String> socials, boolean availableForWork,
+            Map<String, String> role, Map<String, String> about, Map<String, String> highlights) {
+        public ProfileCommand {
+            bio = bio == null ? Map.of() : bio;
+            cvUrls = cvUrls == null ? Map.of() : cvUrls;
+            socials = socials == null ? Map.of() : socials;
+            role = role == null ? Map.of() : role;
+            about = about == null ? Map.of() : about;
+            highlights = highlights == null ? Map.of() : highlights;
+        }
+    }
 
     private final ProjectRepository projects;
     private final SkillRepository skills;
@@ -68,7 +115,7 @@ public class PortfolioService {
 
     public Project createProject(ProjectCommand cmd) {
         String slug = slugFor(cmd);
-        if (projects.existsBySlug(slug)) throw new ConflictException("Ya existe un proyecto con slug " + slug);
+        if (projects.existsBySlug(slug)) throw FieldErrorsException.of("slug", "Ya existe un proyecto con el slug «" + slug + "»");
         Project p = new Project(slug, clock.instant());
         apply(p, cmd, slug, null);
         return projects.save(p);
@@ -77,7 +124,7 @@ public class PortfolioService {
     public Project updateProject(UUID id, ProjectCommand cmd) {
         Project p = projects.findById(id).orElseThrow(() -> new NotFoundException("Proyecto no encontrado"));
         String slug = slugFor(cmd);
-        if (projects.existsBySlugAndIdNot(slug, id)) throw new ConflictException("Ya existe un proyecto con slug " + slug);
+        if (projects.existsBySlugAndIdNot(slug, id)) throw FieldErrorsException.of("slug", "Ya existe un proyecto con el slug «" + slug + "»");
         ContentStatus before = p.getStatus();
         apply(p, cmd, slug, before);
         return p;
@@ -124,7 +171,7 @@ public class PortfolioService {
     // ---------- Skills / experiencia / certificaciones / perfil ----------
 
     public Skill saveSkill(UUID id, SkillCommand c) {
-        if (c.categoryId() == null || !skillCategories.existsById(c.categoryId())) throw new BadRequestException("Elige una categoría existente");
+        if (c.categoryId() == null || !skillCategories.existsById(c.categoryId())) throw FieldErrorsException.of("categoryId", "Elige una categoría existente");
         Skill s = id == null ? new Skill(c.name(), c.categoryId(), c.level(), c.icon(), c.displayOrder())
                 : skills.findById(id).orElseThrow(() -> new NotFoundException("Skill no encontrada"));
         if (id != null) s.update(c.name(), c.categoryId(), c.level(), c.icon(), c.displayOrder());
@@ -133,6 +180,8 @@ public class PortfolioService {
     }
 
     public Experience saveExperience(UUID id, ExperienceCommand c) {
+        if (c.endDate() != null && c.startDate() != null && c.endDate().isBefore(c.startDate()))
+            throw FieldErrorsException.of("endDate", "No puede ser anterior a la fecha de inicio");
         Experience e = id == null ? new Experience(UUID.randomUUID())
                 : experiences.findById(id).orElseThrow(() -> new NotFoundException("Experiencia no encontrada"));
         e.update(c.company(), c.role(), c.description(), c.startDate(), c.endDate(), c.location(), c.tech(), c.displayOrder());
@@ -150,9 +199,9 @@ public class PortfolioService {
 
     public SkillCategory saveSkillCategory(UUID id, SkillCategoryCommand c) {
         String name = c.name() == null ? "" : c.name().strip();
-        if (name.isEmpty() || name.length() > 40) throw new BadRequestException("El nombre debe tener entre 1 y 40 caracteres");
+        if (name.isEmpty() || name.length() > 40) throw FieldErrorsException.of("name", "Debe tener entre 1 y 40 caracteres");
         if (skillCategories.existsByNameIgnoreCaseAndIdNot(name, id == null ? new UUID(0, 0) : id))
-            throw new ConflictException("Ya existe una categoría «" + name + "»");
+            throw FieldErrorsException.of("name", "Ya existe una categoría «" + name + "»");
         SkillCategory cat = id == null ? new SkillCategory(UUID.randomUUID())
                 : skillCategories.findById(id).orElseThrow(() -> new NotFoundException("Categoría no encontrada"));
         cat.update(name, c.displayOrder());

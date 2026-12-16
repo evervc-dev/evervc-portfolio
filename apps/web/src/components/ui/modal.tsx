@@ -1,12 +1,16 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { Toaster } from "sonner";
 import { cn } from "@/lib/cn";
 
 /**
  * Modal sobre <dialog> nativo: foco atrapado, Esc y backdrop gratis y accesibles.
  * Un solo scroll: encabezado y botones fijos, y solo el cuerpo se desplaza. El cuerpo es `relative` para que los
  * elementos posicionados de dentro (inputs `sr-only`, menús) no se escapen y estiren el diálogo.
+ * showModal() pone el diálogo en la "top layer", por encima de cualquier z-index: los avisos (sonner) del layout
+ * quedarían detrás del fondo difuminado. Por eso, mientras está abierto, el diálogo pinta su propio Toaster y el
+ * global se oculta (globals.css).
  */
 export function Modal({ open, onClose, title, children, footer, className }: {
   open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; className?: string;
@@ -33,6 +37,7 @@ export function Modal({ open, onClose, title, children, footer, className }: {
       </div>
       <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">{children}</div>
       {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-line px-6 py-4">{footer}</div>}
+      {open && <Toaster position="bottom-right" richColors />}
     </dialog>
   );
 }

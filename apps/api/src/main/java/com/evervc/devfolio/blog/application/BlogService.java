@@ -7,7 +7,11 @@ import com.evervc.devfolio.blog.PostUnpublished;
 import com.evervc.devfolio.blog.domain.*;
 import com.evervc.devfolio.shared.text.Slugs;
 import com.evervc.devfolio.shared.web.BadRequestException;
-import com.evervc.devfolio.shared.web.ConflictException;
+import com.evervc.devfolio.shared.web.Constraints;
+import com.evervc.devfolio.shared.web.FieldErrorsException;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import com.evervc.devfolio.shared.web.NotFoundException;
 import java.time.Clock;
 import java.time.Instant;
@@ -29,8 +33,15 @@ public class BlogService implements BlogMetrics {
     public static final Set<String> REACTIONS = Set.of("LIKE", "INSIGHTFUL", "MIND_BLOWN");
     public static final Set<String> LOCALES = Set.of("es", "en");
 
-    public record PostCommand(String slug, String locale, UUID translationKey, String title, String excerpt,
-                              String seoDescription, String contentMd, String coverImageUrl, List<String> tags) {}
+    public record PostCommand(
+            @Size(max = 140, message = "Máximo 140 caracteres") String slug,
+            String locale, UUID translationKey,
+            @NotBlank(message = "Escribe el título") @Size(max = 200, message = "Máximo 200 caracteres") String title,
+            @Size(max = 400, message = "Máximo 400 caracteres") String excerpt,
+            @Size(max = 170, message = "Máximo 170 caracteres") String seoDescription,
+            String contentMd,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String coverImageUrl,
+            List<@Size(max = 60, message = "Cada etiqueta: máximo 60 caracteres") String> tags) {}
 
     private final PostRepository posts;
     private final TagRepository tags;
@@ -93,10 +104,10 @@ public class BlogService implements BlogMetrics {
     }
 
     private void edit(Post p, PostCommand c) {
-        if (c.title() == null || c.title().isBlank()) throw new BadRequestException("El título es obligatorio");
+        if (c.title() == null || c.title().isBlank()) throw FieldErrorsException.of("title", "Escribe el título");
         String slug = Slugs.of(c.slug() == null || c.slug().isBlank() ? c.title() : c.slug());
         if (posts.existsBySlugAndLocaleAndIdNot(slug, p.getLocale(), p.getId())) {
-            throw new ConflictException("Ya existe un artículo con slug " + slug);
+            throw FieldErrorsException.of("slug", "Ya existe un artículo con el slug «" + slug + "»");
         }
         Set<Tag> resolved = new LinkedHashSet<>();
         for (String name : Optional.ofNullable(c.tags()).orElse(List.of())) {
