@@ -3,7 +3,7 @@ import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { routing, activeLocales, i18nEnabled } from "@/i18n/routing";
+import { routing, i18nEnabled } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { env } from "@/lib/env";
 import { nameParts } from "@/lib/names";
@@ -23,8 +23,12 @@ export const viewport: Viewport = {
   themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#070c0c" }, { media: "(prefers-color-scheme: light)", color: "#eef4f3" }],
 };
 
+/**
+ * Nada se prerenderiza en el build: la imagen se construye en CI sin API, y las páginas quedarían vacías en caché.
+ * Cada página se genera en su primera visita (ya con la API disponible) y se cachea con ISR como antes.
+ */
 export function generateStaticParams() {
-  return activeLocales.map((locale) => ({ locale }));
+  return [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
