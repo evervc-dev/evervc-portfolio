@@ -107,7 +107,7 @@
   .container-grid {
     @apply mx-auto grid w-full max-w-[1200px] grid-cols-4 gap-x-4 px-5 md:grid-cols-8 md:gap-x-5 md:px-8 lg:grid-cols-12 lg:gap-x-6;
   }
-  .section { @apply py-20 md:py-28; }
+  .section { @apply py-14 md:py-28; }
   .eyebrow { @apply font-mono text-xs uppercase tracking-[0.14em] text-muted; }
   .card { @apply rounded-[var(--radius-lg)] border border-line bg-surface; }
   .skeleton {
