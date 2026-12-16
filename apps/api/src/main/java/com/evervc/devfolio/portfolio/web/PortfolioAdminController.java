@@ -6,6 +6,11 @@ import com.evervc.devfolio.portfolio.domain.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import com.evervc.devfolio.shared.web.Constraints;
+import com.evervc.devfolio.shared.web.LocalizedRequired;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -34,35 +39,45 @@ class PortfolioAdminController {
     void delete(@PathVariable UUID id) { service.deleteProject(id); }
 
     @GetMapping("/skills") List<Skill> skills() { return service.skills(); }
-    @PostMapping("/skills") Skill createSkill(@RequestBody SkillCommand c) { return service.saveSkill(null, c); }
-    @PutMapping("/skills/{id}") Skill updateSkill(@PathVariable UUID id, @RequestBody SkillCommand c) { return service.saveSkill(id, c); }
+    @PostMapping("/skills") Skill createSkill(@Valid @RequestBody SkillCommand c) { return service.saveSkill(null, c); }
+    @PutMapping("/skills/{id}") Skill updateSkill(@PathVariable UUID id, @Valid @RequestBody SkillCommand c) { return service.saveSkill(id, c); }
     @DeleteMapping("/skills/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteSkill(@PathVariable UUID id) { service.deleteSkill(id); }
 
     @GetMapping("/skill-categories") List<SkillCategory> skillCategories() { return service.skillCategories(); }
-    @PostMapping("/skill-categories") SkillCategory createSkillCategory(@RequestBody SkillCategoryCommand c) { return service.saveSkillCategory(null, c); }
-    @PutMapping("/skill-categories/{id}") SkillCategory updateSkillCategory(@PathVariable UUID id, @RequestBody SkillCategoryCommand c) { return service.saveSkillCategory(id, c); }
+    @PostMapping("/skill-categories") SkillCategory createSkillCategory(@Valid @RequestBody SkillCategoryCommand c) { return service.saveSkillCategory(null, c); }
+    @PutMapping("/skill-categories/{id}") SkillCategory updateSkillCategory(@PathVariable UUID id, @Valid @RequestBody SkillCategoryCommand c) { return service.saveSkillCategory(id, c); }
     @DeleteMapping("/skill-categories/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteSkillCategory(@PathVariable UUID id) { service.deleteSkillCategory(id); }
 
     @GetMapping("/experiences") List<Experience> experiences() { return service.experiences(); }
-    @PostMapping("/experiences") Experience createExp(@RequestBody ExperienceCommand c) { return service.saveExperience(null, c); }
-    @PutMapping("/experiences/{id}") Experience updateExp(@PathVariable UUID id, @RequestBody ExperienceCommand c) { return service.saveExperience(id, c); }
+    @PostMapping("/experiences") Experience createExp(@Valid @RequestBody ExperienceCommand c) { return service.saveExperience(null, c); }
+    @PutMapping("/experiences/{id}") Experience updateExp(@PathVariable UUID id, @Valid @RequestBody ExperienceCommand c) { return service.saveExperience(id, c); }
     @DeleteMapping("/experiences/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteExp(@PathVariable UUID id) { service.deleteExperience(id); }
 
     @GetMapping("/certifications") List<Certification> certifications() { return service.certifications(); }
-    @PostMapping("/certifications") Certification createCert(@RequestBody CertificationCommand c) { return service.saveCertification(null, c); }
-    @PutMapping("/certifications/{id}") Certification updateCert(@PathVariable UUID id, @RequestBody CertificationCommand c) { return service.saveCertification(id, c); }
+    @PostMapping("/certifications") Certification createCert(@Valid @RequestBody CertificationCommand c) { return service.saveCertification(null, c); }
+    @PutMapping("/certifications/{id}") Certification updateCert(@PathVariable UUID id, @Valid @RequestBody CertificationCommand c) { return service.saveCertification(id, c); }
     @DeleteMapping("/certifications/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteCert(@PathVariable UUID id) { service.deleteCertification(id); }
 
     @GetMapping("/profile") Profile profile() { return service.profile(); }
-    @PutMapping("/profile") Profile saveProfile(@RequestBody ProfileCommand c) { return service.saveProfile(c); }
+    @PutMapping("/profile") Profile saveProfile(@Valid @RequestBody ProfileCommand c) { return service.saveProfile(c); }
 
-    record ProjectRequest(String slug, @NotNull java.util.Map<String, String> title, @NotNull java.util.Map<String, String> summary,
-                          java.util.Map<String, String> architectureMd, java.util.Map<String, String> challengesMd,
-                          String repoUrl, String liveUrl, String healthUrl, String coverImageUrl, List<String> techStack,
-                          @NotBlank String category, boolean featured, int displayOrder, @NotNull com.evervc.devfolio.portfolio.ContentStatus status) {
+    record ProjectRequest(
+            @Size(max = 140, message = "Máximo 140 caracteres") String slug,
+            @LocalizedRequired(message = "Escribe el título") java.util.Map<String, String> title,
+            @LocalizedRequired(message = "Escribe un resumen") java.util.Map<String, String> summary,
+            java.util.Map<String, String> architectureMd, java.util.Map<String, String> challengesMd,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String repoUrl,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String liveUrl,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String healthUrl,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String coverImageUrl,
+            List<String> techStack,
+            @NotBlank(message = "Escribe la categoría") @Size(max = 40, message = "Máximo 40 caracteres") String category,
+            boolean featured,
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder,
+            @NotNull(message = "Elige el estado") com.evervc.devfolio.portfolio.ContentStatus status) {
         ProjectCommand toCommand() {
             return new ProjectCommand(slug, title, summary, architectureMd, challengesMd, repoUrl, liveUrl, healthUrl,
-                    coverImageUrl, techStack, category, featured, displayOrder, status);
+                    coverImageUrl, techStack == null ? List.of() : techStack, category, featured, displayOrder, status);
         }
     }
 }

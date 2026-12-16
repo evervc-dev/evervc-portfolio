@@ -4,6 +4,20 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+### Corregido
+- **Enlaces a secciones desde otras páginas:** «Sobre mí» y «Contacto» desde el blog dejaban la portada arriba (`/es#about`). Next intentaba el salto mientras se veía el `loading.tsx`; ahora se repite cuando la página ya cargó.
+- **«Sobre mí» en escritorio:** la foto era más baja que el texto. Ahora tiene tamaño fijo (4 de 12 columnas, 4:5) y se centra en vertical respecto al texto, sin estirarse aunque el texto crezca.
+- **Avisos ocultos tras los modales del panel:** el `<dialog>` nativo está en la *top layer* y tapaba los avisos; con un modal abierto los avisos se pintan dentro de él.
+- **Campos numéricos del panel:** se pueden vaciar (antes quedaba un 0 imborrable y salía «01»), no aceptan negativos, signos ni decimales y respetan su rango (nivel 1–5).
+- **Errores del panel sin explicación:** la API respondía «Internal Server Error» (falta de un dato obligatorio en la base de datos) o «Bad Request» (fecha o número con formato inválido) sin decir qué campo fallaba.
+
+### Añadido
+- API: validación con mensajes en español en todos los formularios del panel (portafolio y blog); errores 422 por campo, 400 que nombra el campo con formato inválido y 409 para datos duplicados.
+- Panel: campos obligatorios marcados con `*`, validación antes de enviar con las mismas reglas que la API, error bajo cada campo (y foco en el primero), contadores de caracteres e indicaciones en los campos complejos (slug, Markdown, stack, healthcheck, estado, icono, SEO, portada). La portada de un proyecto se puede subir como archivo.
+
+### Cambiado
+- Ahora son obligatorios: resumen del proyecto, rol de la experiencia, nombre y titular del perfil.
+
 ## [0.1.6] · 2026-12-16 (web 0.1.6 · api 0.1.3)
 
 ### Corregido
