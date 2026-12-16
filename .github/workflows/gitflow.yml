@@ -17,7 +17,8 @@ jobs:
           echo "$HEAD → $BASE"
           case "$BASE" in
             main)    [[ "$HEAD" =~ ^(release|hotfix)/ ]] || { echo "::error::A main solo entran release/* y hotfix/*"; exit 1; } ;;
-            develop) [[ "$HEAD" == main || "$HEAD" =~ ^(feature|bugfix|release|hotfix|docs|chore)/ ]] || { echo "::error::Nombre de rama no válido para develop"; exit 1; } ;;
+            # dependabot/* son las actualizaciones automáticas (ver .github/dependabot.yml, apuntan a develop)
+            develop) [[ "$HEAD" == main || "$HEAD" =~ ^(feature|bugfix|release|hotfix|docs|chore|dependabot)/ ]] || { echo "::error::Nombre de rama no válido para develop"; exit 1; } ;;
             release/*) [[ "$HEAD" =~ ^(bugfix|docs)/ ]] || { echo "::error::En una release solo bugfix/* o docs/*"; exit 1; } ;;
           esac
       - name: Nombre de release/hotfix con SemVer

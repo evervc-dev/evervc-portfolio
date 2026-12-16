@@ -53,7 +53,9 @@ Sube `mem_limit` a 1 GB; el heap se ajusta solo (`MaxRAMPercentage=75`). Revisa 
 
 Diario a las 03:00, retención 14 días (cron del host):
 ```bash
-docker exec evervc-postgres-1 pg_dump -U devfolio -Fc devfolio > /backups/devfolio-$(date +%F).dump
+# En Coolify el contenedor se llama postgres-<uuid-del-stack>
+PG=$(docker ps --format '{{.Names}}' | grep '^postgres-' | head -1)
+docker exec "$PG" pg_dump -U devfolio -Fc devfolio > /backups/devfolio-$(date +%F).dump
 find /backups -name 'devfolio-*.dump' -mtime +14 -delete
 # MinIO: sincroniza el volumen o usa `mc mirror` hacia un destino externo
 ```
