@@ -10,7 +10,6 @@ import com.evervc.devfolio.shared.web.Constraints;
 import com.evervc.devfolio.shared.web.FieldErrorsException;
 import com.evervc.devfolio.shared.web.LocalizedRequired;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -36,12 +35,12 @@ public class PortfolioService {
                                  List<ProjectLink> repositories, List<ProjectImage> gallery,
                                  String liveUrl, String healthUrl, String coverImageUrl,
                                  List<String> techStack, String category, boolean featured, int displayOrder,
-                                 ContentStatus status) {}
+                                 ContentStatus status, Map<String, String> myRole, Map<String, String> contributionMd,
+                                 Integer teamSize, LocalDate startedOn, LocalDate endedOn, ProjectStage stage) {}
 
     public record SkillCommand(
             @NotBlank(message = "Escribe el nombre") @Size(max = 80, message = "Máximo 80 caracteres") String name,
             @NotNull(message = "Elige una categoría") UUID categoryId,
-            @Min(value = 1, message = "Entre 1 y 5") @Max(value = 5, message = "Entre 1 y 5") int level,
             @Size(max = 80, message = "Máximo 80 caracteres") String icon,
             @Min(value = 0, message = "No puede ser negativo") int displayOrder) {}
 
@@ -57,11 +56,49 @@ public class PortfolioService {
             LocalDate endDate,
             @Size(max = 120, message = "Máximo 120 caracteres") String location,
             List<String> tech,
-            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder,
+            Experience.Kind kind) {
         public ExperienceCommand {
             description = description == null ? Map.of() : description;
             tech = tech == null ? List.of() : tech;
+            kind = kind == null ? Experience.Kind.JOB : kind;
         }
+    }
+
+    public record EducationCommand(
+            @NotBlank(message = "Escribe la institución") @Size(max = 160, message = "Máximo 160 caracteres") String institution,
+            @LocalizedRequired(message = "Escribe el título o la carrera") Map<String, String> degree,
+            Map<String, String> description,
+            @NotNull(message = "Elige la fecha de inicio") LocalDate startDate,
+            LocalDate endDate,
+            @Size(max = 120, message = "Máximo 120 caracteres") String location,
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {
+        public EducationCommand {
+            description = description == null ? Map.of() : description;
+        }
+    }
+
+    public record RecommendationCommand(
+            @NotBlank(message = "Escribe el nombre") @Size(max = 120, message = "Máximo 120 caracteres") String authorName,
+            @Size(max = 160, message = "Máximo 160 caracteres") String authorTitle,
+            @Size(max = 160, message = "Máximo 160 caracteres") String authorOrg,
+            Recommendation.Relationship relationship,
+            @LocalizedRequired(message = "Escribe la recomendación") Map<String, String> quote,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String avatarUrl,
+            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String sourceUrl,
+            LocalDate givenOn,
+            boolean visible,
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {
+        public RecommendationCommand {
+            authorTitle = blankToNull(authorTitle);
+            authorOrg = blankToNull(authorOrg);
+            avatarUrl = blankToNull(avatarUrl);
+            sourceUrl = blankToNull(sourceUrl);
+        }
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
     }
 
     public record CertificationCommand(
@@ -84,8 +121,10 @@ public class PortfolioService {
             @Email(message = "Correo no válido") @Size(max = 254, message = "Máximo 254 caracteres") String contactEmail,
             @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String avatarUrl,
             Map<String, String> cvUrls, Map<String, String> socials, boolean availableForWork,
-            Map<String, String> role, Map<String, String> about, Map<String, String> highlights) {
+            Map<String, String> role, Map<String, String> about, Map<String, String> highlights,
+            @Size(max = 8, message = "Máximo 8 idiomas") List<@jakarta.validation.Valid Language> languages) {
         public ProfileCommand {
+            languages = languages == null ? List.of() : languages;
             bio = bio == null ? Map.of() : bio;
             cvUrls = cvUrls == null ? Map.of() : cvUrls;
             socials = socials == null ? Map.of() : socials;
@@ -101,12 +140,17 @@ public class PortfolioService {
     private final ExperienceRepository experiences;
     private final CertificationRepository certifications;
     private final ProfileRepository profiles;
+    private final EducationRepository education;
+    private final RecommendationRepository recommendations;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public PortfolioService(ProjectRepository projects, SkillRepository skills, SkillCategoryRepository skillCategories, ExperienceRepository experiences,
                             CertificationRepository certifications, ProfileRepository profiles,
+                            EducationRepository education, RecommendationRepository recommendations,
                             ApplicationEventPublisher events, Clock clock) {
+        this.education = education;
+        this.recommendations = recommendations;
         this.projects = projects;
         this.skills = skills;
         this.skillCategories = skillCategories;
@@ -146,6 +190,9 @@ public class PortfolioService {
     private void apply(Project p, ProjectCommand c, String slug, ContentStatus before) {
         p.update(slug, c.title(), c.summary(), c.architectureMd(), c.challengesMd(), c.repositories(), c.gallery(), c.liveUrl(), c.healthUrl(),
                 c.coverImageUrl(), c.techStack(), c.category(), c.featured(), c.displayOrder(), c.status(), clock.instant());
+        if (c.startedOn() != null && c.endedOn() != null && c.endedOn().isBefore(c.startedOn()))
+            throw FieldErrorsException.of("endedOn", "No puede ser anterior a la fecha de inicio");
+        p.updateContext(c.myRole(), c.contributionMd(), c.teamSize(), c.startedOn(), c.endedOn(), c.stage());
         if (p.getStatus() == ContentStatus.PUBLISHED) {
             events.publishEvent(new ProjectPublished(p.getId(), slug, Localized.pick(p.getTitle(), "es"), p.searchableText()));
         } else if (before == ContentStatus.PUBLISHED) {
@@ -178,9 +225,9 @@ public class PortfolioService {
 
     public Skill saveSkill(UUID id, SkillCommand c) {
         if (c.categoryId() == null || !skillCategories.existsById(c.categoryId())) throw FieldErrorsException.of("categoryId", "Elige una categoría existente");
-        Skill s = id == null ? new Skill(c.name(), c.categoryId(), c.level(), c.icon(), c.displayOrder())
+        Skill s = id == null ? new Skill(c.name(), c.categoryId(), c.icon(), c.displayOrder())
                 : skills.findById(id).orElseThrow(() -> new NotFoundException("Skill no encontrada"));
-        if (id != null) s.update(c.name(), c.categoryId(), c.level(), c.icon(), c.displayOrder());
+        if (id != null) s.update(c.name(), c.categoryId(), c.icon(), c.displayOrder());
         changed();
         return skills.save(s);
     }
@@ -190,9 +237,28 @@ public class PortfolioService {
             throw FieldErrorsException.of("endDate", "No puede ser anterior a la fecha de inicio");
         Experience e = id == null ? new Experience(UUID.randomUUID())
                 : experiences.findById(id).orElseThrow(() -> new NotFoundException("Experiencia no encontrada"));
-        e.update(c.company(), c.role(), c.description(), c.startDate(), c.endDate(), c.location(), c.tech(), c.displayOrder());
+        e.update(c.company(), c.role(), c.description(), c.startDate(), c.endDate(), c.location(), c.tech(), c.displayOrder(), c.kind());
         changed();
         return experiences.save(e);
+    }
+
+    public Education saveEducation(UUID id, EducationCommand c) {
+        if (c.endDate() != null && c.startDate() != null && c.endDate().isBefore(c.startDate()))
+            throw FieldErrorsException.of("endDate", "No puede ser anterior a la fecha de inicio");
+        Education e = id == null ? new Education(UUID.randomUUID())
+                : education.findById(id).orElseThrow(() -> new NotFoundException("Formación no encontrada"));
+        e.update(c.institution(), c.degree(), c.description(), c.startDate(), c.endDate(), c.location(), c.displayOrder());
+        changed();
+        return education.save(e);
+    }
+
+    public Recommendation saveRecommendation(UUID id, RecommendationCommand c) {
+        Recommendation r = id == null ? new Recommendation(UUID.randomUUID())
+                : recommendations.findById(id).orElseThrow(() -> new NotFoundException("Recomendación no encontrada"));
+        r.update(c.authorName().strip(), c.authorTitle(), c.authorOrg(), c.relationship(), c.quote(), c.avatarUrl(), c.sourceUrl(),
+                c.givenOn(), c.visible(), c.displayOrder());
+        changed();
+        return recommendations.save(r);
     }
 
     public Certification saveCertification(UUID id, CertificationCommand c) {
@@ -225,11 +291,13 @@ public class PortfolioService {
     public void deleteSkill(UUID id) { skills.deleteById(id); changed(); }
     public void deleteExperience(UUID id) { experiences.deleteById(id); changed(); }
     public void deleteCertification(UUID id) { certifications.deleteById(id); changed(); }
+    public void deleteEducation(UUID id) { education.deleteById(id); changed(); }
+    public void deleteRecommendation(UUID id) { recommendations.deleteById(id); changed(); }
 
     public Profile saveProfile(ProfileCommand c) {
         Profile p = profiles.findById((short) 1).orElseThrow(() -> new NotFoundException("Perfil no inicializado"));
         p.update(c.fullName(), c.headline(), c.bio(), c.location(), c.contactEmail(), c.avatarUrl(), c.cvUrls(), c.socials(), c.availableForWork(),
-                c.role(), c.about(), c.highlights());
+                c.role(), c.about(), c.highlights(), c.languages());
         changed();
         return p;
     }
@@ -238,6 +306,9 @@ public class PortfolioService {
     @Transactional(readOnly = true) public List<SkillCategory> skillCategories() { return skillCategories.findAllByOrderByDisplayOrderAscNameAsc(); }
     @Transactional(readOnly = true) public List<Experience> experiences() { return experiences.findAllByOrderByDisplayOrderAsc(); }
     @Transactional(readOnly = true) public List<Certification> certifications() { return certifications.findAllByOrderByDisplayOrderAsc(); }
+    @Transactional(readOnly = true) public List<Education> education() { return education.findAllByOrderByDisplayOrderAsc(); }
+    @Transactional(readOnly = true) public List<Recommendation> recommendations() { return recommendations.findAllByOrderByDisplayOrderAsc(); }
+    @Transactional(readOnly = true) public List<Recommendation> visibleRecommendations() { return recommendations.findByVisibleTrueOrderByDisplayOrderAsc(); }
     @Transactional(readOnly = true) public Profile profile() {
         return profiles.findById((short) 1).orElseThrow(() -> new NotFoundException("Perfil no inicializado"));
     }

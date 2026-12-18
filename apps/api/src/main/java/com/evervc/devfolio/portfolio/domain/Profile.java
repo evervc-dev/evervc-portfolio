@@ -1,6 +1,8 @@
 package com.evervc.devfolio.portfolio.domain;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -26,11 +28,14 @@ public class Profile {
     /** Datos destacados, una línea por dato: "valor | etiqueta". */
     @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private Map<String, String> highlights = Map.of();
 
+    @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private List<Language> languages = new ArrayList<>();
+
     protected Profile() {}
 
     public void update(String fullName, Map<String, String> headline, Map<String, String> bio, String location, String contactEmail,
                        String avatarUrl, Map<String, String> cvUrls, Map<String, String> socials, boolean availableForWork,
-                       Map<String, String> role, Map<String, String> about, Map<String, String> highlights) {
+                       Map<String, String> role, Map<String, String> about, Map<String, String> highlights,
+                       List<Language> languages) {
         this.fullName = fullName;
         this.headline = headline;
         this.bio = bio;
@@ -43,6 +48,7 @@ public class Profile {
         this.role = role == null ? Map.of() : role;
         this.about = about == null ? Map.of() : about;
         this.highlights = highlights == null ? Map.of() : highlights;
+        this.languages = languages == null ? new ArrayList<>() : new ArrayList<>(languages);
     }
 
     public String getFullName() { return fullName; }
@@ -57,4 +63,5 @@ public class Profile {
     public Map<String, String> getRole() { return role; }
     public Map<String, String> getAbout() { return about; }
     public Map<String, String> getHighlights() { return highlights; }
+    public List<Language> getLanguages() { return languages; }
 }

@@ -20,9 +20,9 @@ class SkillGroupingTest {
     void ordenaPorCategoriaYLuegoPorSkillYUsaElNombreDeLaCategoria() {
         SkillCategory lenguajes = cat("lenguajes", 1), frameworks = cat("frameworks", 2);
         List<Skill> skills = List.of(
-                new Skill("Spring Boot", frameworks.getId(), 4, null, 1),
-                new Skill("Python", lenguajes.getId(), 4, null, 2),
-                new Skill("Java", lenguajes.getId(), 4, null, 1));
+                new Skill("Spring Boot", frameworks.getId(), null, 1),
+                new Skill("Python", lenguajes.getId(), null, 2),
+                new Skill("Java", lenguajes.getId(), null, 1));
 
         var views = PortfolioViews.skills(List.of(lenguajes, frameworks), skills);
 
@@ -32,7 +32,7 @@ class SkillGroupingTest {
 
     @Test
     void omiteSkillsDeCategoriasInexistentes() {
-        var views = PortfolioViews.skills(List.of(), List.of(new Skill("Go", UUID.randomUUID(), 3, null, 0)));
+        var views = PortfolioViews.skills(List.of(), List.of(new Skill("Go", UUID.randomUUID(), null, 0)));
         assertThat(views).isEmpty();
     }
 }

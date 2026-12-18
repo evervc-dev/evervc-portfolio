@@ -22,7 +22,7 @@ class ProfileIndexingIT {
     void experienceAndCertificationsAreIndexedAndUpdated() throws Exception {
         String company = "Empresa-" + UUID.randomUUID().toString().substring(0, 8);
         UUID expId = portfolio.saveExperience(null, new PortfolioService.ExperienceCommand(company, Map.of("es", "Backend Developer"),
-                Map.of("es", "APIs con Spring Boot"), LocalDate.of(2024, 3, 1), null, "San Salvador", List.of("Java"), 99)).getId();
+                Map.of("es", "APIs con Spring Boot"), LocalDate.of(2024, 3, 1), null, "San Salvador", List.of("Java"), 99, null)).getId();
         UUID certId = portfolio.saveCertification(null, new PortfolioService.CertificationCommand("Cert-" + company, "Oracle",
                 LocalDate.of(2025, 1, 10), null, "XYZ-9", 99)).getId();
         try {

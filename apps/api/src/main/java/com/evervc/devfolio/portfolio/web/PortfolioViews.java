@@ -16,20 +16,26 @@ final class PortfolioViews {
 
     record ProjectDetail(String slug, String title, String summary, String architectureMd, String challengesMd,
                          String coverImageUrl, List<ProjectImage> gallery, List<String> techStack, String category,
-                         List<ProjectLink> repositories, String liveUrl, ProjectHealthMonitor.Health health, String updatedAt) {}
+                         List<ProjectLink> repositories, String liveUrl, ProjectHealthMonitor.Health health, String updatedAt,
+                         String myRole, String contributionMd, Integer teamSize, LocalDate startedOn, LocalDate endedOn, ProjectStage stage) {}
 
-    record SkillView(String name, String category, int level, String icon) {}
-    record ExperienceView(String company, String role, String description, LocalDate startDate, LocalDate endDate, String location, List<String> tech) {}
+    record SkillView(String name, String category, String icon) {}
+    record ExperienceView(String company, String role, String description, LocalDate startDate, LocalDate endDate, String location,
+                          List<String> tech, Experience.Kind kind) {}
+    record EducationView(String institution, String degree, String description, LocalDate startDate, LocalDate endDate, String location) {}
+    record RecommendationView(String authorName, String authorTitle, String authorOrg, Recommendation.Relationship relationship,
+                              String quote, String avatarUrl, String sourceUrl, LocalDate givenOn) {}
     record CertificationView(String name, String issuer, LocalDate issuedOn, String credentialUrl, String credentialId) {}
     record ProfileView(String fullName, String headline, String bio, String location, String contactEmail, String avatarUrl,
                        String cvUrl, Map<String, String> socials, boolean availableForWork,
-                       String role, String about, List<Highlight> highlights) {}
+                       String role, String about, List<Highlight> highlights, List<Language> languages) {}
 
     /** Dato destacado de "Sobre mí" (p. ej. value="20", label="personas coordinadas"). */
     record Highlight(String value, String label) {}
 
     record PortfolioView(ProfileView profile, List<SkillView> skills, List<ExperienceView> experience,
-                         List<CertificationView> certifications, List<ProjectCard> featuredProjects) {}
+                         List<CertificationView> certifications, List<ProjectCard> featuredProjects,
+                         List<EducationView> education, List<RecommendationView> recommendations) {}
 
     static ProjectCard card(Project p, String loc, ProjectHealthMonitor monitor) {
         return new ProjectCard(p.getSlug(), Localized.pick(p.getTitle(), loc), Localized.pick(p.getSummary(), loc),
@@ -45,7 +51,8 @@ final class PortfolioViews {
         return new ProjectDetail(p.getSlug(), Localized.pick(p.getTitle(), loc), Localized.pick(p.getSummary(), loc),
                 Localized.pick(p.getArchitectureMd(), loc), Localized.pick(p.getChallengesMd(), loc), p.getCoverImageUrl(),
                 p.getGallery(), p.getTechStack(), p.getCategory(), p.getRepositories(), p.getLiveUrl(), monitor.healthOf(p.getSlug()),
-                p.getUpdatedAt().toString());
+                p.getUpdatedAt().toString(), Localized.pick(p.getMyRole(), loc), Localized.pick(p.getContributionMd(), loc),
+                p.getTeamSize(), p.getStartedOn(), p.getEndedOn(), p.getStage());
     }
 
     /**
@@ -62,13 +69,23 @@ final class PortfolioViews {
         return skills.stream()
                 .filter(s -> rank.containsKey(s.getCategoryId()))
                 .sorted(java.util.Comparator.<Skill>comparingInt(s -> rank.get(s.getCategoryId())).thenComparingInt(Skill::getDisplayOrder))
-                .map(s -> new SkillView(s.getName(), names.get(s.getCategoryId()), s.getLevel(), s.getIcon()))
+                .map(s -> new SkillView(s.getName(), names.get(s.getCategoryId()), s.getIcon()))
                 .toList();
     }
 
     static ExperienceView experience(Experience e, String loc) {
         return new ExperienceView(e.getCompany(), Localized.pick(e.getRole(), loc), Localized.pick(e.getDescription(), loc),
-                e.getStartDate(), e.getEndDate(), e.getLocation(), e.getTech());
+                e.getStartDate(), e.getEndDate(), e.getLocation(), e.getTech(), e.getKind());
+    }
+
+    static EducationView education(Education e, String loc) {
+        return new EducationView(e.getInstitution(), Localized.pick(e.getDegree(), loc), Localized.pick(e.getDescription(), loc),
+                e.getStartDate(), e.getEndDate(), e.getLocation());
+    }
+
+    static RecommendationView recommendation(Recommendation r, String loc) {
+        return new RecommendationView(r.getAuthorName(), r.getAuthorTitle(), r.getAuthorOrg(), r.getRelationship(),
+                Localized.pick(r.getQuote(), loc), r.getAvatarUrl(), r.getSourceUrl(), r.getGivenOn());
     }
 
     static CertificationView certification(Certification c) {
@@ -79,7 +96,7 @@ final class PortfolioViews {
         return new ProfileView(p.getFullName(), Localized.pick(p.getHeadline(), loc), Localized.pick(p.getBio(), loc),
                 p.getLocation(), p.getContactEmail(), p.getAvatarUrl(), Localized.pick(p.getCvUrls(), loc), p.getSocials(),
                 p.isAvailableForWork(), Localized.pick(p.getRole(), loc), Localized.pick(p.getAbout(), loc),
-                highlights(Localized.pick(p.getHighlights(), loc)));
+                highlights(Localized.pick(p.getHighlights(), loc)), p.getLanguages());
     }
 
     /** "valor | etiqueta" por línea; se ignoran líneas vacías o sin separador. Máximo 6 (cabe en la rejilla). */

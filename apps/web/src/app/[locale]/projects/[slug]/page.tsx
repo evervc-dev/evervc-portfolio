@@ -14,6 +14,7 @@ import { i18nEnabled } from "@/i18n/routing";
 import { StatusBadge } from "@/features/portfolio/status-badge";
 import { ProjectGallery } from "@/features/portfolio/project-gallery";
 import { ProjectRepos } from "@/features/portfolio/project-repos";
+import { ProjectFacts } from "@/features/portfolio/project-facts";
 
 export const revalidate = 300;
 
@@ -66,11 +67,13 @@ export default async function ProjectPage({ params }: Props) {
       </header>
       <div className="container-grid gap-y-12 py-20">
         <div className="col-span-4 space-y-14 md:col-span-8 lg:col-span-8">
+          {p.contributionMd && <section><h2 className="eyebrow mb-4">{t("contribution")}</h2><div className="prose max-w-none dark:prose-invert"><Markdown source={p.contributionMd} /></div></section>}
           {p.architectureMd && <section><h2 className="eyebrow mb-4">{t("architecture")}</h2><div className="prose max-w-none dark:prose-invert prose-headings:tracking-tight"><Markdown source={p.architectureMd} /></div></section>}
           {p.challengesMd && <section><h2 className="eyebrow mb-4">{t("challenges")}</h2><div className="prose max-w-none dark:prose-invert"><Markdown source={p.challengesMd} /></div></section>}
         </div>
         <aside className="col-span-4 md:col-span-8 lg:col-span-3 lg:col-start-10">
           <div className="card sticky top-24 space-y-4 p-5">
+            <ProjectFacts project={p} locale={locale} />
             <h2 className="eyebrow">{t("stack")}</h2>
             <div className="flex flex-wrap gap-1.5">{p.techStack.map((s) => <Badge key={s} tone="brand">{s}</Badge>)}</div>
             {repos.length > 1 && (

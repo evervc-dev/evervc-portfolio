@@ -38,7 +38,8 @@ class ProfileIndexer implements PortfolioOwner {
 
     void publish(boolean force) {
         events.publishEvent(new ProfileContentChanged(ProfileDocuments.build(portfolio.profile(), portfolio.experiences(),
-                portfolio.certifications(), portfolio.skillCategories(), portfolio.skills()), force));
+                portfolio.education(), portfolio.certifications(), portfolio.skillCategories(), portfolio.skills(),
+                portfolio.recommendations()), force));
     }
 
     @Override

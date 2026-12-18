@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUp, Award, Bot, BriefcaseBusiness, FileText, FolderGit2, Layers, RotateCcw, Sparkles, UserRound, X, type LucideIcon } from "lucide-react";
+import { ArrowUp, Award, Bot, BriefcaseBusiness, FileText, FolderGit2, GraduationCap, Layers, MessageSquareQuote, RotateCcw, Sparkles, UserRound, X, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
@@ -177,6 +177,8 @@ const SOURCE_ICONS: Record<ChatSource["type"], LucideIcon> = {
   EXPERIENCE: BriefcaseBusiness,
   CERTIFICATION: Award,
   SKILLS: Layers,
+  EDUCATION: GraduationCap,
+  RECOMMENDATION: MessageSquareQuote,
 };
 
 function SourceIcon({ type }: { type: ChatSource["type"] }) {

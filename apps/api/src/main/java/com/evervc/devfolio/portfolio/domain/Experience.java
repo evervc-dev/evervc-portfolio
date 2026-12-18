@@ -12,6 +12,9 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Table(name = "experiences")
 public class Experience {
+
+    public enum Kind { JOB, INTERNSHIP, FREELANCE, ACADEMIC, VOLUNTEER }
+
     @Id private UUID id;
     @Column(nullable = false) private String company;
     @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private Map<String, String> role;
@@ -21,13 +24,14 @@ public class Experience {
     private String location;
     @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private List<String> tech = new ArrayList<>();
     @Column(name = "display_order", nullable = false) private int displayOrder;
+    @Enumerated(EnumType.STRING) @Column(nullable = false) private Kind kind = Kind.JOB;
 
     protected Experience() {}
 
     public Experience(UUID id) { this.id = id; }
 
     public void update(String company, Map<String, String> role, Map<String, String> description, LocalDate startDate,
-                       LocalDate endDate, String location, List<String> tech, int displayOrder) {
+                       LocalDate endDate, String location, List<String> tech, int displayOrder, Kind kind) {
         this.company = company;
         this.role = role;
         this.description = description;
@@ -36,6 +40,7 @@ public class Experience {
         this.location = location;
         this.tech = tech == null ? new ArrayList<>() : new ArrayList<>(tech);
         this.displayOrder = displayOrder;
+        this.kind = kind == null ? Kind.JOB : kind;
     }
 
     public UUID getId() { return id; }
@@ -47,4 +52,5 @@ public class Experience {
     public String getLocation() { return location; }
     public List<String> getTech() { return tech; }
     public int getDisplayOrder() { return displayOrder; }
+    public Kind getKind() { return kind; }
 }

@@ -14,6 +14,7 @@ Perfil, proyectos, skills, experiencia y certificaciones, en dos idiomas; con es
 | PORT-FR-04 | Proyecto con estado DRAFT/PUBLISHED/ARCHIVED; solo PUBLISHED es público | `PortfolioService` |
 | PORT-FR-05 | Publicar/despublicar un proyecto lo indexa/desindexa para el RAG | evento → `ai` |
 | PORT-FR-06 | Si un proyecto tiene `healthUrl`, se sondea cada 5 min y se muestra UP / DEGRADED / DOWN | `ProjectHealthMonitor` · badge en la web |
+| PORT-FR-08 | Datos para reclutadores (V12): tipo de experiencia, formación, idiomas del perfil, tu rol/equipo/periodo/estado/aporte en cada proyecto y recomendaciones (solo las visibles son públicas) | `ApiFlowIT#recruiterDataIsEditableAndPublic` |
 | PORT-FR-07 | Cualquier cambio revalida las páginas del portafolio en la web | `PortfolioChanged` → `revalidation` |
 
 ## Requisitos no funcionales
