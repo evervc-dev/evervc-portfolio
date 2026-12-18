@@ -75,7 +75,16 @@
     "emptyBody": "Projects will show up here as soon as they are published from the admin panel.",
     "back": "Back to projects",
     "updated": "Updated {date}",
-    "pageEyebrow": "Portfolio"
+    "pageEyebrow": "Portfolio",
+    "repositories": "Repositories",
+    "gallery": {
+      "open": "View full image",
+      "count": "{count} images",
+      "imageOf": "Image {n} of {total}",
+      "prev": "Previous image",
+      "next": "Next image",
+      "close": "Close"
+    }
   },
   "experience": {
     "eyebrow": "Experience",

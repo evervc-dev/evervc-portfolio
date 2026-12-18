@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { EllipsisVertical, FileText, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, EllipsisVertical, FileText, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Menu } from "@/components/ui/menu";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
 import { Toggle } from "@/components/ui/toggle";
 import { SOCIAL_NETWORKS } from "@/components/brand/social-links";
 import { i18nEnabled } from "@/i18n/routing";
@@ -33,7 +34,14 @@ export type Field =
   /** Sube a MinIO y guarda la URL. Con localized, guarda {es, en} (un archivo por idioma). */
   | Base & { type: "upload"; accept: "image" | "pdf"; folder: string; localized?: boolean }
   /** Mapa red → URL (LinkedIn, GitHub…). */
-  | Base & { type: "socials" };
+  | Base & { type: "socials" }
+  /** Lista ordenada de enlaces con nombre: [{label, url}] (p. ej. repositorios). */
+  | Base & { type: "links"; max: number; labelPlaceholder?: string; addLabel: string }
+  /** Lista ordenada de imágenes con pie: [{url, caption}]; cada una se sube a MinIO o se pega su URL. */
+  | Base & { type: "gallery"; max: number; folder: string };
+
+type Link = { label: string; url: string };
+type Picture = { url: string; caption: string };
 
 /** Idiomas que se editan: con la traducción en pausa solo español (los valores en inglés se conservan). */
 const EDIT_LOCALES = i18nEnabled ? (["es", "en"] as const) : (["es"] as const);
@@ -140,6 +148,26 @@ export function validate(fields: Field[], row: Row): FieldErrors {
         const urls = f.localized ? Object.values((v as Record<string, string> | null) ?? {}) : [v];
         if (f.required && !urls.some((u) => str(u))) msg = REQUIRED;
         else if (urls.some((u) => str(u) && !isHttpUrl(str(u)))) msg = "Sube un archivo o pega una URL que empiece por https://";
+        break;
+      }
+      case "links": {
+        const list = (v as Link[] | null) ?? [];
+        const i = list.findIndex((l) => !str(l.url) || !isHttpUrl(str(l.url)) || str(l.label).length > 40);
+        if (list.length > f.max) msg = `Máximo ${f.max}`;
+        else if (i >= 0) {
+          const l = list[i]!;
+          msg = !str(l.url) ? `Falta la URL del n.º ${i + 1}` : !isHttpUrl(str(l.url)) ? `N.º ${i + 1}: ${URL_MSG}` : `N.º ${i + 1}: el nombre admite máximo 40 caracteres`;
+        }
+        break;
+      }
+      case "gallery": {
+        const list = (v as Picture[] | null) ?? [];
+        const i = list.findIndex((p) => !str(p.url) || !isHttpUrl(str(p.url)) || str(p.caption).length > 120);
+        if (list.length > f.max) msg = `Máximo ${f.max} imágenes`;
+        else if (i >= 0) {
+          const p = list[i]!;
+          msg = !str(p.url) ? `Falta subir la imagen ${i + 1}` : !isHttpUrl(str(p.url)) ? `Imagen ${i + 1}: sube un archivo o pega una URL que empiece por https://` : `Imagen ${i + 1}: el pie admite máximo 120 caracteres`;
+        }
         break;
       }
       case "socials": {
@@ -257,6 +285,10 @@ function Control({ field: f, value: v, a11y, set }: { field: Field; value: unkno
           })}
         </div>
       );
+    case "links":
+      return <LinksInput a11y={a11y} field={f} value={(v as Link[] | null) ?? []} onChange={set} />;
+    case "gallery":
+      return <GalleryInput a11y={a11y} field={f} value={(v as Picture[] | null) ?? []} onChange={set} />;
     case "textarea":
       return <textarea {...a11y} rows={4} className="input text-sm" placeholder={f.placeholder} value={(v as string) ?? ""} onChange={(e) => set(e.target.value)} />;
     case "list":
@@ -349,6 +381,77 @@ function UploadInput({ a11y, label, accept, folder, value, onChange }: { a11y?: 
 /** "Java, Spring Boot" ↔ ["Java", "Spring Boot"]. Guarda el texto tal cual se escribe: re-armarlo en cada tecla borraba la coma recién escrita. */
 export function parseList(text: string) {
   return text.split(",").map((x) => x.trim()).filter(Boolean);
+}
+
+/** Mueve el elemento i una posición (d = -1 sube, 1 baja). */
+function move<T>(list: T[], i: number, d: number): T[] {
+  const j = i + d;
+  if (j < 0 || j >= list.length) return list;
+  const next = [...list];
+  [next[i], next[j]] = [next[j]!, next[i]!];
+  return next;
+}
+
+function RowActions({ i, n, what, onMove, onRemove }: { i: number; n: number; what: string; onMove: (d: number) => void; onRemove: () => void }) {
+  const icon = buttonStyles({ variant: "ghost", size: "icon", className: "h-9 w-9 shrink-0" });
+  return (
+    <div className="flex shrink-0 items-center">
+      <button type="button" className={icon} disabled={i === 0} onClick={() => onMove(-1)} aria-label={`Subir ${what} ${i + 1}`}><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
+      <button type="button" className={icon} disabled={i === n - 1} onClick={() => onMove(1)} aria-label={`Bajar ${what} ${i + 1}`}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
+      <button type="button" className={cn(icon, "hover:text-danger")} onClick={onRemove} aria-label={`Quitar ${what} ${i + 1}`}><X className="h-4 w-4" aria-hidden="true" /></button>
+    </div>
+  );
+}
+
+/** Enlaces con nombre (repositorios): nombre + URL por fila, reordenables. */
+function LinksInput({ a11y, field: f, value, onChange }: { a11y: ControlProps; field: Extract<Field, { type: "links" }>; value: Link[]; onChange: (v: Link[]) => void }) {
+  const set = (i: number, patch: Partial<Link>) => onChange(value.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  return (
+    <div className="space-y-2">
+      {value.map((l, i) => (
+        <div key={i} className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-line p-2 sm:flex-row sm:items-center">
+          <input {...(i === 0 ? a11y : {})} aria-label={`Nombre ${i + 1}`} className="input h-9 text-sm sm:w-56" maxLength={40}
+            placeholder={f.labelPlaceholder} value={l.label} onChange={(e) => set(i, { label: e.target.value })} />
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            <input type="url" inputMode="url" aria-label={`URL ${i + 1}`} className="input h-9 min-w-0 flex-1 text-sm" placeholder={f.placeholder ?? "https://github.com/usuario/repo"}
+              value={l.url} onChange={(e) => set(i, { url: e.target.value.trim() })} />
+            <RowActions i={i} n={value.length} what="el enlace" onMove={(d) => onChange(move(value, i, d))} onRemove={() => onChange(value.filter((_, j) => j !== i))} />
+          </div>
+        </div>
+      ))}
+      {value.length < f.max && (
+        <Button variant="secondary" size="sm" {...(value.length === 0 ? a11y : {})} onClick={() => onChange([...value, { label: "", url: "" }])}>
+          <Plus className="h-4 w-4" aria-hidden="true" />{f.addLabel}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Galería: cada fila sube (o pega) una imagen y lleva un pie opcional; el orden de la lista es el de la web. */
+function GalleryInput({ a11y, field: f, value, onChange }: { a11y: ControlProps; field: Extract<Field, { type: "gallery" }>; value: Picture[]; onChange: (v: Picture[]) => void }) {
+  const set = (i: number, patch: Partial<Picture>) => onChange(value.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+  return (
+    <div className="space-y-2">
+      {value.map((p, i) => (
+        <div key={i} className="space-y-2 rounded-[var(--radius-md)] border border-line p-2">
+          <div className="flex items-start gap-1">
+            <div className="min-w-0 flex-1">
+              <UploadInput a11y={i === 0 ? a11y : undefined} label={`Imagen ${i + 1}`} accept="image" folder={f.folder} value={p.url} onChange={(url) => set(i, { url })} />
+            </div>
+            <RowActions i={i} n={value.length} what="la imagen" onMove={(d) => onChange(move(value, i, d))} onRemove={() => onChange(value.filter((_, j) => j !== i))} />
+          </div>
+          <input aria-label={`Pie de la imagen ${i + 1}`} className="input h-9 text-sm" maxLength={120} placeholder="Pie opcional, p. ej. «Panel de administración»"
+            value={p.caption} onChange={(e) => set(i, { caption: e.target.value })} />
+        </div>
+      ))}
+      {value.length < f.max && (
+        <Button variant="secondary" size="sm" {...(value.length === 0 ? a11y : {})} onClick={() => onChange([...value, { url: "", caption: "" }])}>
+          <Plus className="h-4 w-4" aria-hidden="true" />Añadir imagen ({value.length}/{f.max})
+        </Button>
+      )}
+    </div>
+  );
 }
 
 export function ListInput({ a11y, label, placeholder, value, onChange }: { a11y?: ControlProps; label: string; placeholder?: string; value: string[]; onChange: (list: string[]) => void }) {

@@ -4,6 +4,25 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.9] · 2026-12-18 (web 0.1.9 · api 0.1.6)
+
+### Añadido
+- **Panel › Archivos:** biblioteca de todo lo subido a MinIO (vista previa, carpeta, tamaño, fecha) con el total ocupado. Cada archivo indica si se usa y dónde («Proyecto «x» · portada», «Perfil · CV»…), buscando su clave en todas las columnas de texto de las tablas de contenido. Se pueden borrar los no usados, de uno en uno o todos a la vez.
+- API: `GET /api/v1/admin/media` y `POST /api/v1/admin/media/delete`. El borrado se vuelve a comprobar en el servidor: salta lo que esté en uso, lo subido hace menos de 24 h (puede estar en un formulario sin guardar) y las claves inválidas, y devuelve el motivo.
+
+### Corregido
+- **Encabezado de los proyectos ilegible:** la portada se usaba como fondo del título, el resumen y «Volver a proyectos»; con capturas de una web (llenas de texto) parecía texto sobre texto. Ahora el encabezado va sobre el fondo normal y las imágenes debajo.
+
+- **Menús con enlaces:** pueden abrirse en otra pestaña y ya no chocan si dos opciones se llaman igual.
+
+### Añadido (proyectos)
+- **Galería de imágenes:** además de la portada, hasta 12 imágenes con pie opcional, ordenables en el panel. En la web: con una imagen, enmarcada como ventana del navegador; con varias, mosaico (una grande y hasta cuatro pequeñas, «+N» si hay más; en móvil la grande con el contador). Cualquier imagen abre un visor que pasa a la siguiente con flechas, ← → o deslizando.
+- **Varios repositorios con nombre** (p. ej. «Repositorio Backend», «Repositorio Frontend», «Documentación»), hasta 6, siempre con el icono de GitHub. Con uno, el botón lleva su nombre (o «Código»); con varios, un botón «Repositorios» despliega la lista, que también aparece en la tarjeta lateral. La tarjeta del proyecto enlaza al primero.
+- Migración `V11`: columnas `repositories` y `gallery`; el `repo_url` existente pasa a `repositories`. `repo_url` queda sin uso (se conserva para poder volver atrás) y se eliminará más adelante.
+
+### Eliminado
+- `DELETE /api/v1/admin/media?key=`: borraba sin comprobar si el archivo se usaba (el panel no lo llamaba).
+
 ## [0.1.8] · 2026-12-18 (web 0.1.8 · api 0.1.5)
 
 ### Añadido

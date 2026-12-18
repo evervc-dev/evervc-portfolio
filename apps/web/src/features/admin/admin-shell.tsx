@@ -1,6 +1,6 @@
 "use client";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { BarChart3, FileText, FolderGit2, LogOut, Menu as MenuIcon, X, ExternalLink } from "lucide-react";
+import { BarChart3, FileText, FolderGit2, Images, LogOut, Menu as MenuIcon, X, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -15,6 +15,7 @@ const nav = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
   { href: "/admin/posts", label: "Artículos", icon: FileText },
   { href: "/admin/portfolio", label: "Portafolio", icon: FolderGit2 },
+  { href: "/admin/media", label: "Archivos", icon: Images },
 ];
 
 export function AdminRoot({ children }: { children: ReactNode }) {
