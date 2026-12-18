@@ -9,6 +9,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/cn";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { adminFetch, ApiError } from "./admin-api";
 
 const nav = [
@@ -28,11 +29,20 @@ function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [ask, confirmDialog] = useConfirm();
   const me = useQuery({ queryKey: ["me"], queryFn: () => adminFetch<{ email: string }>("/auth/me") });
   // eslint-disable-next-line react-hooks/set-state-in-effect -- cerrar el menú móvil al navegar
   useEffect(() => setOpen(false), [pathname]);
 
   const logout = async () => {
+    const ok = await ask({
+      title: "¿Cerrar sesión?",
+      body: "Para volver a entrar necesitarás tu contraseña y el código de tu app de autenticación.",
+      confirmLabel: "Cerrar sesión",
+      cancelLabel: "Seguir en el panel",
+    });
+    if (!ok) return;
+    setOpen(false);
     await adminFetch("/auth/logout", { method: "POST" }).catch(() => {});
     router.push("/admin/login");
   };
@@ -81,6 +91,7 @@ function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
+      {confirmDialog}
       <aside className="sticky top-0 hidden h-dvh border-r border-line bg-chrome lg:block">{sidebar}</aside>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-chrome/90 px-4 backdrop-blur lg:hidden">
         <Logo />
