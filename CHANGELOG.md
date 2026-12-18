@@ -8,6 +8,9 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 - **Panel › Archivos:** biblioteca de todo lo subido a MinIO (vista previa, carpeta, tamaño, fecha) con el total ocupado. Cada archivo indica si se usa y dónde («Proyecto «x» · portada», «Perfil · CV»…), buscando su clave en todas las columnas de texto de las tablas de contenido. Se pueden borrar los no usados, de uno en uno o todos a la vez.
 - API: `GET /api/v1/admin/media` y `POST /api/v1/admin/media/delete`. El borrado se vuelve a comprobar en el servidor: salta lo que esté en uso, lo subido hace menos de 24 h (puede estar en un formulario sin guardar) y las claves inválidas, y devuelve el motivo.
 
+### Corregido
+- **Encabezado de los proyectos ilegible:** la portada se usaba como fondo del título, el resumen y «Volver a proyectos»; con capturas de una web (llenas de texto) parecía texto sobre texto. Ahora el encabezado va sobre el fondo normal y la portada se muestra debajo, enmarcada como una ventana del navegador (con el dominio de la demo) y ampliable al hacer clic.
+
 ### Eliminado
 - `DELETE /api/v1/admin/media?key=`: borraba sin comprobar si el archivo se usaba (el panel no lo llamaba).
 
