@@ -11,6 +11,8 @@ Tres capacidades sobre Gemini vía Spring AI ([ADR-0002](../architecture/adr/000
 |---|---|---|
 | AI-FR-01 | Al publicar un artículo o proyecto se trocea (≈450 tokens, título prefijado en cada trozo) y se guardan sus embeddings | `ApiFlowIT#publishingAPostMakesItPublicAndIndexesIt` |
 | AI-FR-02 | Al despublicar se borran sus embeddings (`sourceId`) | `ApiFlowIT#unpublishingRemovesEmbeddings` |
+| AI-FR-01b | El perfil, la trayectoria, las certificaciones y el stack se indexan como 4 documentos (`ProfileContentChanged`, emitido por `portfolio` en cada cambio de «/»). Solo se piden embeddings de la sección cuyo texto cambió | `ProfileIndexingIT` |
+| AI-FR-01c | El prompt toma nombre, puesto y correo del perfil (`PortfolioOwner`) y la fecha de hoy para calcular duraciones | `RagChatService#promptParams` |
 | AI-FR-03 | Reindexar todo desde el dashboard (`ReindexRequested`) | `/admin/ai/reindex` |
 | AI-FR-04 | El chat responde por **SSE**: primero `sources`, luego `token`s, y `done` o `error` | `ApiFlowIT#chatStreamsSourcesThenTokensAndIsRateLimited` |
 | AI-FR-05 | Cada respuesta cita sus fuentes con `[n]` enlazadas a la página real | `SYSTEM_PROMPT` + chips en `chat-widget` |

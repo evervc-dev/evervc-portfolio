@@ -2,12 +2,14 @@ package com.evervc.devfolio.ai.ingestion;
 
 import com.evervc.devfolio.blog.PostPublished;
 import com.evervc.devfolio.blog.PostUnpublished;
+import com.evervc.devfolio.portfolio.ProfileContentChanged;
 import com.evervc.devfolio.portfolio.ProjectPublished;
 import com.evervc.devfolio.portfolio.ProjectUnpublished;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
@@ -27,6 +29,9 @@ class ContentIngestionListener {
     private final VectorStore store;
     private final TokenTextSplitter splitter = TokenTextSplitter.builder()
             .withChunkSize(450).withMinChunkSizeChars(200).withMinChunkLengthToEmbed(20).withMaxNumChunks(400).withKeepSeparator(true).build();
+
+    /** Hash del último texto indexado por sección de perfil: evita volver a pedir embeddings si no cambió. */
+    private final Map<UUID, Integer> indexedProfile = new ConcurrentHashMap<>();
 
     ContentIngestionListener(VectorStore store) {
         this.store = store;
@@ -51,6 +56,18 @@ class ContentIngestionListener {
     @ApplicationModuleListener
     void on(ProjectUnpublished e) {
         remove(e.id());
+    }
+
+    @ApplicationModuleListener
+    void on(ProfileContentChanged e) {
+        for (ProfileContentChanged.Section s : e.sections()) {
+            String text = s.text() == null ? "" : s.text().strip();
+            Integer hash = text.hashCode();
+            if (!e.force() && hash.equals(indexedProfile.get(s.id()))) continue;
+            if (text.isEmpty()) remove(s.id());
+            else upsert(s.type(), s.id(), s.key(), "es", s.title(), s.url(), text);
+            indexedProfile.put(s.id(), hash);
+        }
     }
 
     void upsert(String type, UUID sourceId, String slug, String locale, String title, String url, String text) {

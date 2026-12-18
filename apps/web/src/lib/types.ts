@@ -30,4 +30,4 @@ export interface PostDetail extends PostCard { seoDescription: string | null; co
 export interface Page<T> { items: T[]; page: number; size: number; total: number; totalPages: number }
 export interface Reactions { counts: Record<string, number>; mine: string[]; views: number }
 
-export interface ChatSource { type: "POST" | "PROJECT"; slug: string; title: string; url: string }
+export interface ChatSource { type: "POST" | "PROJECT" | "PROFILE" | "EXPERIENCE" | "CERTIFICATION" | "SKILLS"; slug: string; title: string; url: string }
