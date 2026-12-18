@@ -4,6 +4,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.8] · 2026-12-18 (web 0.1.8 · api 0.1.5)
+
 ### Añadido
 - **ID de la credencial en las certificaciones:** campo opcional en el panel (migración `V10`). En el sitio se muestra junto a «Ver credencial» con un botón para copiarlo, para los emisores cuyo enlace lleva a una página donde hay que escribir el ID.
 
