@@ -4,13 +4,23 @@ import com.evervc.devfolio.media.MediaStorage;
 import com.evervc.devfolio.shared.AppProperties;
 import com.evervc.devfolio.shared.text.Slugs;
 import io.minio.BucketExistsArgs;
+import io.minio.ListObjectsArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
+import io.minio.Result;
 import io.minio.SetBucketPolicyArgs;
+import io.minio.StatObjectArgs;
+import io.minio.StatObjectResponse;
+import io.minio.errors.ErrorResponseException;
+import io.minio.messages.Item;
 import java.io.InputStream;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,7 +56,7 @@ class MinioMediaStorage implements MediaStorage {
         } catch (Exception e) {
             throw new IllegalStateException("No se pudo subir el archivo a MinIO", e);
         }
-        return new StoredObject(key, cfg.publicUrl().replaceAll("/+$", "") + "/" + cfg.bucket() + "/" + key, contentType, size);
+        return new StoredObject(key, url(key), contentType, size);
     }
 
     @Override
@@ -56,6 +66,42 @@ class MinioMediaStorage implements MediaStorage {
         } catch (Exception e) {
             log.warn("No se pudo borrar {}: {}", objectKey, e.getMessage());
         }
+    }
+
+    @Override
+    public List<StoredFile> list(String prefix) {
+        ensureBucket();
+        List<StoredFile> out = new ArrayList<>();
+        try {
+            for (Result<Item> r : client.listObjects(ListObjectsArgs.builder().bucket(cfg.bucket()).prefix(prefix).recursive(true).build())) {
+                Item it = r.get();
+                if (it.isDir()) continue;
+                out.add(new StoredFile(it.objectName(), url(it.objectName()), it.size(),
+                        it.lastModified() == null ? Instant.EPOCH : it.lastModified().toInstant()));
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("No se pudieron listar los archivos de MinIO", e);
+        }
+        return out;
+    }
+
+    @Override
+    public Optional<StoredFile> stat(String objectKey) {
+        ensureBucket();
+        try {
+            StatObjectResponse r = client.statObject(StatObjectArgs.builder().bucket(cfg.bucket()).object(objectKey).build());
+            return Optional.of(new StoredFile(objectKey, url(objectKey), r.size(),
+                    r.lastModified() == null ? Instant.EPOCH : r.lastModified().toInstant()));
+        } catch (ErrorResponseException e) {
+            if ("NoSuchKey".equals(e.errorResponse().code())) return Optional.empty();
+            throw new IllegalStateException("No se pudo consultar " + objectKey, e);
+        } catch (Exception e) {
+            throw new IllegalStateException("No se pudo consultar " + objectKey, e);
+        }
+    }
+
+    private String url(String key) {
+        return cfg.publicUrl().replaceAll("/+$", "") + "/" + cfg.bucket() + "/" + key;
     }
 
     private void ensureBucket() {
