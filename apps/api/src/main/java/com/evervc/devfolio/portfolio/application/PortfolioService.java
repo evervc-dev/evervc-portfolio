@@ -33,7 +33,8 @@ public class PortfolioService {
 
     public record ProjectCommand(String slug, Map<String, String> title, Map<String, String> summary,
                                  Map<String, String> architectureMd, Map<String, String> challengesMd,
-                                 String repoUrl, String liveUrl, String healthUrl, String coverImageUrl,
+                                 List<ProjectLink> repositories, List<ProjectImage> gallery,
+                                 String liveUrl, String healthUrl, String coverImageUrl,
                                  List<String> techStack, String category, boolean featured, int displayOrder,
                                  ContentStatus status) {}
 
@@ -143,7 +144,7 @@ public class PortfolioService {
     }
 
     private void apply(Project p, ProjectCommand c, String slug, ContentStatus before) {
-        p.update(slug, c.title(), c.summary(), c.architectureMd(), c.challengesMd(), c.repoUrl(), c.liveUrl(), c.healthUrl(),
+        p.update(slug, c.title(), c.summary(), c.architectureMd(), c.challengesMd(), c.repositories(), c.gallery(), c.liveUrl(), c.healthUrl(),
                 c.coverImageUrl(), c.techStack(), c.category(), c.featured(), c.displayOrder(), c.status(), clock.instant());
         if (p.getStatus() == ContentStatus.PUBLISHED) {
             events.publishEvent(new ProjectPublished(p.getId(), slug, Localized.pick(p.getTitle(), "es"), p.searchableText()));

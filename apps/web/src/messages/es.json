@@ -75,7 +75,16 @@
     "emptyBody": "Los proyectos aparecerán aquí en cuanto se publiquen desde el panel.",
     "back": "Volver a proyectos",
     "updated": "Actualizado {date}",
-    "pageEyebrow": "Portafolio"
+    "pageEyebrow": "Portafolio",
+    "repositories": "Repositorios",
+    "gallery": {
+      "open": "Ver imagen completa",
+      "count": "{count} imágenes",
+      "imageOf": "Imagen {n} de {total}",
+      "prev": "Imagen anterior",
+      "next": "Imagen siguiente",
+      "close": "Cerrar"
+    }
   },
   "experience": {
     "eyebrow": "Experiencia",

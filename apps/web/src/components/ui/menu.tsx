@@ -2,7 +2,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export interface MenuItem { label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean; href?: string }
+/** external: el enlace se abre en otra pestaña. */
+export interface MenuItem { label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean; href?: string; external?: boolean }
 
 /**
  * Menú desplegable genérico: lo usan el split button, el kebab (⋮) y el meatballs (⋯).
@@ -42,12 +43,12 @@ export function Menu({ trigger, items, align = "end", label }: {
       {open && (
         <div ref={panel} id={id} role="menu" aria-label={label} data-placement={up ? "top" : "bottom"}
              className={cn("absolute z-50", up ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]", "min-w-48 rounded-[var(--radius-md)] border border-line bg-surface p-1 shadow-xl animate-fade-up", align === "end" ? "right-0" : "left-0")}>
-          {items.map((it) => {
+          {items.map((it, i) => {
             const cls = cn("flex w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-left text-sm hover:bg-surface-2 focus:bg-surface-2 focus:outline-none", it.danger && "text-danger");
             return it.href ? (
-              <a key={it.label} role="menuitem" href={it.href} className={cls} onClick={() => setOpen(false)}>{it.icon}{it.label}</a>
+              <a key={i} role="menuitem" href={it.href} className={cls} onClick={() => setOpen(false)} {...(it.external && { target: "_blank", rel: "noreferrer" })}>{it.icon}{it.label}</a>
             ) : (
-              <button key={it.label} role="menuitem" type="button" className={cls} onClick={() => { setOpen(false); it.onSelect(); }}>{it.icon}{it.label}</button>
+              <button key={i} role="menuitem" type="button" className={cls} onClick={() => { setOpen(false); it.onSelect(); }}>{it.icon}{it.label}</button>
             );
           })}
         </div>

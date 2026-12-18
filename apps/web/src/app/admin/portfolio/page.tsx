@@ -61,7 +61,7 @@ export default function PortfolioAdmin() {
       {tab === "projects" && (
         <ResourceManager key="p" path="projects" title="Proyectos" icon={<FolderGit2 />}
           describe={(r) => ({ primary: es(r.title), secondary: (r.techStack as string[] | undefined)?.join(" · "), badge: String(r.status ?? "") })}
-          defaults={{ title: {}, summary: {}, techStack: [], category: "Backend", featured: false, displayOrder: 0, status: "DRAFT" }}
+          defaults={{ title: {}, summary: {}, techStack: [], repositories: [], gallery: [], category: "Backend", featured: false, displayOrder: 0, status: "DRAFT" }}
           fields={[
             { key: "title", label: "Título", type: "localized", required: true, maxLength: 120 },
             { key: "slug", label: "Slug", type: "text", maxLength: 140, placeholder: "mi-proyecto", hint: "Parte final de la URL (/projects/mi-proyecto). Vacío = se genera del título. Se normaliza a minúsculas, números y guiones, y no puede repetirse." },
@@ -70,10 +70,13 @@ export default function PortfolioAdmin() {
             { key: "challengesMd", label: "Retos resueltos", type: "localized", multiline: true, hint: "Markdown. Problemas concretos y cómo los resolviste." },
             { key: "techStack", label: "Stack", type: "list", placeholder: "Java, Spring Boot, PostgreSQL", hint: "Separado por comas. Se muestran como etiquetas en este orden." },
             { key: "category", label: "Categoría", type: "text", required: true, maxLength: 40, placeholder: "Backend", hint: "Agrupa los proyectos en la página /projects (p. ej. Backend, Full Stack, DevOps)." },
-            { key: "repoUrl", label: "Repositorio", type: "url", maxLength: 500, placeholder: "https://github.com/usuario/repo" },
+            { key: "repositories", label: "Repositorios", type: "links", max: 6, labelPlaceholder: "Repositorio Backend", addLabel: "Añadir repositorio",
+              hint: "Uno o varios (p. ej. «Repositorio Backend», «Repositorio Frontend», «Documentación»). Nombre vacío = «Código». Con varios, la web muestra un botón «Repositorios» con la lista. Usa las flechas para ordenarlos." },
             { key: "liveUrl", label: "Demo", type: "url", maxLength: 500 },
             { key: "healthUrl", label: "Healthcheck (estado en vivo)", type: "url", maxLength: 500, placeholder: "https://api.ejemplo.com/actuator/health", hint: "URL pública que responda 200 si el sistema funciona. La API la consulta y muestra «en línea» en la tarjeta. Vacío = sin indicador." },
-            { key: "coverImageUrl", label: "Portada", type: "upload", accept: "image", folder: "covers", hint: "Imagen horizontal (16:9), JPG/PNG/WebP, máx. 8 MB. Sube el archivo o pega la URL directa de una imagen." },
+            { key: "coverImageUrl", label: "Portada", type: "upload", accept: "image", folder: "covers", hint: "Imagen principal: la de las tarjetas y la grande de la galería. Horizontal (16:9), JPG/PNG/WebP, máx. 8 MB. Una captura de la página principal funciona bien." },
+            { key: "gallery", label: "Galería", type: "gallery", max: 12, folder: "gallery",
+              hint: "Opcional: más pantallas relevantes (panel, móvil, flujo clave…), en el orden en que quieres mostrarlas tras la portada. En la web se ven en mosaico y se recorren en el visor con ← →." },
             { key: "displayOrder", label: "Orden", type: "number", hint: "0 o más. Menor = más arriba." },
             { key: "featured", label: "Destacado en la portada", type: "toggle", hint: "Aparece en la sección Proyectos del inicio (el primero, en grande)." },
             { key: "status", label: "Estado", type: "select", required: true, options: [{ value: "DRAFT", label: "Borrador (DRAFT)" }, { value: "PUBLISHED", label: "Publicado (PUBLISHED)" }, { value: "ARCHIVED", label: "Archivado (ARCHIVED)" }], hint: "Solo los publicados se ven en la web y los conoce el asistente IA." },

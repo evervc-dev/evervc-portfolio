@@ -20,7 +20,8 @@ public class Project {
     @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private Map<String, String> summary;
     @JdbcTypeCode(SqlTypes.JSON) @Column(name = "architecture_md") private Map<String, String> architectureMd;
     @JdbcTypeCode(SqlTypes.JSON) @Column(name = "challenges_md") private Map<String, String> challengesMd;
-    @Column(name = "repo_url") private String repoUrl;
+    @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private List<ProjectLink> repositories = new ArrayList<>();
+    @JdbcTypeCode(SqlTypes.JSON) @Column(nullable = false) private List<ProjectImage> gallery = new ArrayList<>();
     @Column(name = "live_url") private String liveUrl;
     @Column(name = "health_url") private String healthUrl;
     @Column(name = "cover_image_url") private String coverImageUrl;
@@ -42,14 +43,15 @@ public class Project {
     }
 
     public void update(String slug, Map<String, String> title, Map<String, String> summary, Map<String, String> architectureMd,
-                       Map<String, String> challengesMd, String repoUrl, String liveUrl, String healthUrl, String coverImageUrl,
+                       Map<String, String> challengesMd, List<ProjectLink> repositories, List<ProjectImage> gallery, String liveUrl, String healthUrl, String coverImageUrl,
                        List<String> techStack, String category, boolean featured, int displayOrder, ContentStatus status, Instant now) {
         this.slug = slug;
         this.title = title;
         this.summary = summary;
         this.architectureMd = architectureMd;
         this.challengesMd = challengesMd;
-        this.repoUrl = repoUrl;
+        this.repositories = repositories == null ? new ArrayList<>() : new ArrayList<>(repositories);
+        this.gallery = gallery == null ? new ArrayList<>() : new ArrayList<>(gallery);
         this.liveUrl = liveUrl;
         this.healthUrl = healthUrl;
         this.coverImageUrl = coverImageUrl;
@@ -80,7 +82,8 @@ public class Project {
     public Map<String, String> getSummary() { return summary; }
     public Map<String, String> getArchitectureMd() { return architectureMd; }
     public Map<String, String> getChallengesMd() { return challengesMd; }
-    public String getRepoUrl() { return repoUrl; }
+    public List<ProjectLink> getRepositories() { return repositories; }
+    public List<ProjectImage> getGallery() { return gallery; }
     public String getLiveUrl() { return liveUrl; }
     public String getHealthUrl() { return healthUrl; }
     public String getCoverImageUrl() { return coverImageUrl; }

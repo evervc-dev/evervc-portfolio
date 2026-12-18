@@ -5,8 +5,12 @@ export interface ProjectCard {
   slug: string; title: string; summary: string; coverImageUrl: string | null; techStack: string[];
   category: string; featured: boolean; repoUrl: string | null; liveUrl: string | null; health: Health;
 }
-export interface ProjectDetail extends Omit<ProjectCard, "featured"> {
+export interface ProjectDetail extends Omit<ProjectCard, "featured" | "repoUrl"> {
   architectureMd: string; challengesMd: string; updatedAt: string;
+  /** Imágenes además de la portada; caption vacío = sin pie. */
+  gallery: { url: string; caption: string }[];
+  /** label vacío = «Código». */
+  repositories: { label: string; url: string }[];
 }
 /** `category` es el nombre del grupo editable en el panel ("lenguajes", "frameworks"…); la API ya las entrega en orden. */
 export interface Skill { name: string; category: string; level: number; icon: string | null }

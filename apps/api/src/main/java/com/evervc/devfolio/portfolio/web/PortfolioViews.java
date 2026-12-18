@@ -10,12 +10,13 @@ import java.util.Map;
 final class PortfolioViews {
     private PortfolioViews() {}
 
+    /** repoUrl: el primer repositorio (la tarjeta solo tiene un icono de GitHub; el detalle los muestra todos). */
     record ProjectCard(String slug, String title, String summary, String coverImageUrl, List<String> techStack,
                        String category, boolean featured, String repoUrl, String liveUrl, ProjectHealthMonitor.Health health) {}
 
     record ProjectDetail(String slug, String title, String summary, String architectureMd, String challengesMd,
-                         String coverImageUrl, List<String> techStack, String category, String repoUrl, String liveUrl,
-                         ProjectHealthMonitor.Health health, String updatedAt) {}
+                         String coverImageUrl, List<ProjectImage> gallery, List<String> techStack, String category,
+                         List<ProjectLink> repositories, String liveUrl, ProjectHealthMonitor.Health health, String updatedAt) {}
 
     record SkillView(String name, String category, int level, String icon) {}
     record ExperienceView(String company, String role, String description, LocalDate startDate, LocalDate endDate, String location, List<String> tech) {}
@@ -32,14 +33,18 @@ final class PortfolioViews {
 
     static ProjectCard card(Project p, String loc, ProjectHealthMonitor monitor) {
         return new ProjectCard(p.getSlug(), Localized.pick(p.getTitle(), loc), Localized.pick(p.getSummary(), loc),
-                p.getCoverImageUrl(), p.getTechStack(), p.getCategory(), p.isFeatured(), p.getRepoUrl(), p.getLiveUrl(),
+                p.getCoverImageUrl(), p.getTechStack(), p.getCategory(), p.isFeatured(), firstRepo(p), p.getLiveUrl(),
                 monitor.healthOf(p.getSlug()));
+    }
+
+    static String firstRepo(Project p) {
+        return p.getRepositories().isEmpty() ? null : p.getRepositories().getFirst().url();
     }
 
     static ProjectDetail detail(Project p, String loc, ProjectHealthMonitor monitor) {
         return new ProjectDetail(p.getSlug(), Localized.pick(p.getTitle(), loc), Localized.pick(p.getSummary(), loc),
                 Localized.pick(p.getArchitectureMd(), loc), Localized.pick(p.getChallengesMd(), loc), p.getCoverImageUrl(),
-                p.getTechStack(), p.getCategory(), p.getRepoUrl(), p.getLiveUrl(), monitor.healthOf(p.getSlug()),
+                p.getGallery(), p.getTechStack(), p.getCategory(), p.getRepositories(), p.getLiveUrl(), monitor.healthOf(p.getSlug()),
                 p.getUpdatedAt().toString());
     }
 
