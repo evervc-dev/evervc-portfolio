@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, i18nEnabled } from "@/i18n/routing";
 import { api } from "@/lib/api";
+import { DEFAULT_SOURCE_URL } from "@/lib/site";
 import { env } from "@/lib/env";
 import { nameParts } from "@/lib/names";
 import { Providers } from "@/components/layout/providers";
@@ -35,18 +36,19 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const [t, data] = await Promise.all([getTranslations({ locale, namespace: "meta" }), api.portfolio(locale)]);
+  const [t, data, site] = await Promise.all([getTranslations({ locale, namespace: "meta" }), api.portfolio(locale), api.site(locale)]);
   const p = data?.profile;
-  // Título y descripción salen del perfil del panel (nombre + puesto); los mensajes son el respaldo.
-  const title = p?.fullName ? `${nameParts(p.fullName).short}${p.role ? ` · ${p.role}` : ""}` : t("title");
-  const description = p?.bio || t("description");
+  // Título y descripción: los de Ajustes del sitio; si no, del perfil (nombre + puesto); los mensajes son el respaldo.
+  const title = site?.seoTitle || (p?.fullName ? `${nameParts(p.fullName).short}${p.role ? ` · ${p.role}` : ""}` : t("title"));
+  const description = site?.seoDescription || p?.bio || t("description");
+  const siteName = site?.siteName || "evervc.dev";
   return {
     metadataBase: new URL(env.siteUrl),
-    title: { default: title, template: `%s · ${p?.fullName ? nameParts(p.fullName).short : "evervc.dev"}` },
+    title: { default: title, template: `%s · ${p?.fullName ? nameParts(p.fullName).short : siteName}` },
     description,
     authors: p?.fullName ? [{ name: p.fullName, url: env.siteUrl }] : undefined,
     alternates: { canonical: `/${locale}`, ...(i18nEnabled && { languages: { es: "/es", en: "/en", "x-default": "/es" } }) },
-    openGraph: { type: "website", siteName: "evervc.dev", locale: locale === "en" ? "en_US" : "es_ES", title, description, url: `/${locale}` },
+    openGraph: { type: "website", siteName, locale: locale === "en" ? "en_US" : "es_ES", title, description, url: `/${locale}` },
     twitter: { card: "summary_large_image" },
   };
 }
@@ -55,12 +57,13 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const site = await api.site(locale);
   return (
     <html lang={locale} suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <body>
         <NextIntlClientProvider>
           <Providers>
-            <Header />
+            <Header sourceUrl={site?.sourceUrl || DEFAULT_SOURCE_URL} />
             <main id="main" tabIndex={-1} className="outline-none">{children}</main>
             <Footer />
             <BackToTop />

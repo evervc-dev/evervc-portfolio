@@ -291,6 +291,42 @@ class ApiFlowIT {
                 .andExpect(jsonPath("$.skills[0].level").doesNotExist());
     }
 
+    @Test @Order(23)
+    void siteSettingsAreEditableAndPublicFallsBackToNull() throws Exception {
+        mvc.perform(get("/api/v1/public/site?locale=es"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sections.length()").value(6))
+                .andExpect(jsonPath("$.texts.projects.title").doesNotExist())
+                .andExpect(jsonPath("$.availableLabel").doesNotExist());
+
+        mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"sourceUrl":"github.com/sin-esquema","projectsTitle":{"es":"%s"}}""".formatted("x".repeat(121))))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.sourceUrl").exists())
+                .andExpect(jsonPath("$.errors.projectsTitle").value("Máximo 120 caracteres"));
+
+        mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"availableLabel":{"es":"Abierto a oportunidades laborales"},"projectsTitle":{"es":"Lo que he construido"},
+                         "sections":[{"key":"blog","visible":false},{"key":"projects","visible":true},{"key":"inventada","visible":true},{"key":"blog","visible":true}],
+                         "assistantTone":"FORMAL","assistantInstructions":"Menciona que busca empleo en San Salvador.","siteName":"  evervc.dev  "}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.siteName").value("evervc.dev"))
+                .andExpect(jsonPath("$.sections.length()").value(6))
+                .andExpect(jsonPath("$.sections[0].key").value("blog"))
+                .andExpect(jsonPath("$.sections[0].visible").value(false))
+                .andExpect(jsonPath("$.sections[1].key").value("projects"))
+                .andExpect(jsonPath("$.sections[2].key").value("about"));
+
+        mvc.perform(get("/api/v1/public/site?locale=en"))
+                .andExpect(jsonPath("$.availableLabel").value("Abierto a oportunidades laborales"))
+                .andExpect(jsonPath("$.texts.projects.title").value("Lo que he construido"))
+                .andExpect(jsonPath("$.assistantInstructions").doesNotExist());
+
+        // Volver a los valores por defecto para no afectar a otras pruebas
+        mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk());
+    }
+
     private static String field(String json, String name) {
         Matcher m = Pattern.compile("\"" + name + "\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
         assertThat(m.find()).as("campo %s en %s", name, json).isTrue();

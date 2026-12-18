@@ -16,7 +16,7 @@ import { useUi } from "./ui-store";
  * Header mínimo: logo, 3 enlaces, buscar (⌘K), idioma y tema. Las herramientas secundarias
  * (terminal, IA, RSS…) viven en ⌘K y en el bento del menú móvil.
  */
-export function Header() {
+export function Header({ sourceUrl }: { sourceUrl: string }) {
   const t = useTranslations("nav");
   const { openCommand } = useUi();
   const [open, setOpen] = useState(false);
@@ -97,7 +97,7 @@ export function Header() {
             ))}
           </ul>
           <div className="mt-8 space-y-4 border-t border-line pt-6">
-            <BentoGrid onPick={() => setOpen(false)} />
+            <BentoGrid sourceUrl={sourceUrl} onPick={() => setOpen(false)} />
             {i18nEnabled && <LocaleSwitch label={t("language")} className="w-full border border-line" />}
           </div>
         </nav>
