@@ -175,7 +175,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </div>
             )}
             {data.certifications.length > 0 && (
-              <aside className={data.experience.length ? "col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9" : "col-span-full"} aria-labelledby="certs-title">
+              <aside id="certifications" className={data.experience.length ? "col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9" : "col-span-full"} aria-labelledby="certs-title">
                 <h3 id="certs-title" className="eyebrow mb-5">{t("experience.certifications")}</h3>
                 <ul className={data.experience.length ? "space-y-6" : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"}>
                   {data.certifications.map((c) => (
