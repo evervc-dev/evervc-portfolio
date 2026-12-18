@@ -83,6 +83,8 @@
     "present": "Actualidad",
     "certifications": "Certificaciones",
     "credential": "Ver credencial",
+    "credentialId": "ID",
+    "copyCredentialId": "Copiar el ID de la credencial",
     "emptyTitle": "Experiencia en camino",
     "emptyBody": "Esta sección se está completando."
   },
