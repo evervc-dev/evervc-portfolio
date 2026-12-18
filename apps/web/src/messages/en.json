@@ -232,5 +232,76 @@
       "CLIENT": "Client",
       "OTHER": ""
     }
+  },
+  "contactForm": {
+    "title": "Send me a message",
+    "name": "Name",
+    "email": "Email",
+    "reason": "Reason",
+    "reasons": {
+      "JOB": "Job offer",
+      "FREELANCE": "Freelance project",
+      "COLLAB": "Collaboration",
+      "OTHER": "Other"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Tell me how I can help…",
+    "send": "Send message",
+    "sending": "Sending…",
+    "privacy": "I only use your details to reply; the message is deleted after one year.",
+    "sentTitle": "Message sent!",
+    "sentBody": "Thanks, {name}. I'll reply to {email} as soon as possible.",
+    "another": "Send another",
+    "errors": {
+      "generic": "Couldn't send it. Try again or email me.",
+      "rateLimited": "You've sent several messages. Please try again later.",
+      "required": "This field is required",
+      "email": "Enter a valid email",
+      "short": "Write at least 10 characters"
+    }
+  },
+  "invite": {
+    "metaTitle": "Write a recommendation",
+    "eyebrow": "Recommendation",
+    "title": "Hi, {recipient}",
+    "intro": "{owner} asked you for a recommendation for their portfolio. It only takes a few minutes.",
+    "from": "Message from {owner}",
+    "authorName": "Your name",
+    "authorTitle": "Your title",
+    "authorTitlePlaceholder": "Programming teacher",
+    "authorOrg": "Organization",
+    "authorOrgPlaceholder": "University, company…",
+    "relationship": "How do you know each other?",
+    "relationships": {
+      "TEACHER": "I was their teacher",
+      "MANAGER": "I was their manager",
+      "COLLEAGUE": "We worked together",
+      "CLASSMATE": "We studied together",
+      "CLIENT": "I was their client",
+      "OTHER": "Other"
+    },
+    "quote": "Your recommendation",
+    "quotePlaceholder": "What would you highlight about their work, how they learn or work in a team…",
+    "quoteHint": "40 to 1500 characters. It will be published exactly as written.",
+    "authorEmail": "Your email",
+    "authorEmailHint": "Not published: only used to confirm with you if needed.",
+    "sourceUrl": "Your LinkedIn profile (optional)",
+    "consent": "I agree that this recommendation, my name, title and organization will be published on {owner}'s portfolio. I can ask for it to be removed at any time.",
+    "send": "Send recommendation",
+    "sending": "Sending…",
+    "expires": "This link is personal and single-use; it expires on {date}.",
+    "sentTitle": "Thank you!",
+    "sentBody": "Your recommendation arrived. {owner} will review it before publishing.",
+    "invalidTitle": "Link not available",
+    "loading": "Loading…",
+    "errors": {
+      "generic": "Couldn't send it. Please try again in a moment.",
+      "required": "This field is required",
+      "email": "Enter a valid email",
+      "quote": "Write between 40 and 1500 characters",
+      "url": "Must be a full URL starting with https://",
+      "consent": "We need your permission to publish it",
+      "relationship": "Choose an option"
+    }
   }
 }

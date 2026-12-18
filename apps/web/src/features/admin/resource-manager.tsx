@@ -223,7 +223,7 @@ function FormModal({ fields, initial, title, busy, serverErrors, ask, onClose, o
         <div className="grid gap-5 md:grid-cols-2">
           {fields.map((f) => (
             <div key={f.key} className={f.half ? "min-w-0" : "min-w-0 md:col-span-2"}>
-              <FieldView field={f} value={row[f.key]} error={errors[f.key]} set={(v) => set(f.key, v)} />
+              <FieldView field={f} value={row[f.key]} error={errors[f.key]} set={(v) => set(f.key, v)} row={row} />
             </div>
           ))}
         </div>

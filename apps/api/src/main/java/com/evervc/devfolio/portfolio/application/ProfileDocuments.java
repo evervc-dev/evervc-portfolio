@@ -115,7 +115,7 @@ final class ProfileDocuments {
         if (list == null) return "";
         StringBuilder sb = new StringBuilder();
         for (Recommendation r : list) {
-            if (!r.isVisible()) continue;
+            if (!r.isPublic()) continue;
             sb.append("## ").append(r.getAuthorName());
             String who = java.util.stream.Stream.of(r.getAuthorTitle(), r.getAuthorOrg()).filter(x -> x != null && !x.isBlank())
                     .collect(Collectors.joining(", "));

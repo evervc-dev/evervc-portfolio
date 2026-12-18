@@ -5,7 +5,11 @@ import { i18nEnabled } from "@/i18n/routing";
  * - section: id de la sección en la que va (formularios largos, ver FormSection).
  * - half: comparte fila con el campo half siguiente en pantallas medianas (solo para pares: inicio/fin, equipo/estado).
  */
-export type Base = { key: string; label: string; hint?: React.ReactNode; required?: boolean; placeholder?: string; section?: string; half?: boolean };
+export type Base = {
+  key: string; label: string; hint?: React.ReactNode; required?: boolean; placeholder?: string; section?: string; half?: boolean;
+  /** Solo lectura para algunas filas: devuelve el motivo que se muestra (p. ej. «La escribió su autor»). */
+  locked?: (row: Row) => string | false | undefined;
+};
 
 /** Sección de un formulario largo: en escritorio es un bloque con índice lateral; en móvil, un paso. */
 export type FormSection = { id: string; title: string; description?: string };

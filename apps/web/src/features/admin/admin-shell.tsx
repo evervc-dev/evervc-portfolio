@@ -1,6 +1,6 @@
 "use client";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { BarChart3, FileText, FolderGit2, Images, LogOut, Menu as MenuIcon, Settings2, X, ExternalLink } from "lucide-react";
+import { BarChart3, FileText, FolderGit2, Images, Inbox, LogOut, Menu as MenuIcon, Settings2, X, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -10,10 +10,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/cn";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useInboxCount } from "./inbox-api";
 import { adminFetch, ApiError } from "./admin-api";
 
 const nav = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
+  { href: "/admin/inbox", label: "Bandeja", icon: Inbox },
   { href: "/admin/posts", label: "Artículos", icon: FileText },
   { href: "/admin/portfolio", label: "Portafolio", icon: FolderGit2 },
   { href: "/admin/media", label: "Archivos", icon: Images },
@@ -31,6 +33,7 @@ function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [ask, confirmDialog] = useConfirm();
+  const inbox = useInboxCount();
   const me = useQuery({ queryKey: ["me"], queryFn: () => adminFetch<{ email: string }>("/auth/me") });
   // eslint-disable-next-line react-hooks/set-state-in-effect -- cerrar el menú móvil al navegar
   useEffect(() => setOpen(false), [pathname]);
@@ -74,6 +77,11 @@ function Shell({ children }: { children: ReactNode }) {
           <Link key={href} href={href} aria-current={active ? "page" : undefined}
             className={cn("flex items-center gap-3 rounded-[var(--radius-sm)] px-3 py-2.5 text-sm", active ? "bg-primary/10 font-medium text-primary" : "text-muted hover:bg-surface-2 hover:text-fg")}>
             <Icon className="h-4 w-4" aria-hidden="true" />{label}
+            {href === "/admin/inbox" && inbox > 0 && (
+              <span className="ml-auto rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-fg">
+                {inbox}<span className="sr-only"> pendientes</span>
+              </span>
+            )}
           </Link>
         );
       })}

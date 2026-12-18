@@ -6,5 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface RecommendationRepository extends JpaRepository<Recommendation, UUID> {
     List<Recommendation> findAllByOrderByDisplayOrderAsc();
-    List<Recommendation> findByVisibleTrueOrderByDisplayOrderAsc();
+    List<Recommendation> findByVisibleTrueAndStatusOrderByDisplayOrderAsc(Recommendation.Status status);
 }

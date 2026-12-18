@@ -9,12 +9,22 @@ import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useUi } from "@/components/layout/ui-store";
+import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
-import { getTurnstileToken } from "./turnstile";
+import { getTurnstileToken } from "@/lib/turnstile";
 import type { ChatSource } from "@/lib/types";
 import { useChat, type ChatMessage } from "./use-chat";
 
+/** En páginas de una sola tarea (escribir una recomendación) el asistente no se muestra: no compite con el formulario. */
+const HIDDEN_ON = ["/recommend/"];
+
 export function ChatWidget() {
+  const pathname = usePathname();
+  if (HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
+  return <ChatWidgetInner />;
+}
+
+function ChatWidgetInner() {
   const t = useTranslations("chat");
   const locale = useLocale();
   const { panel, chatSeed, openChat, close } = useUi();

@@ -15,6 +15,7 @@ Perfil, proyectos, skills, experiencia y certificaciones, en dos idiomas; con es
 | PORT-FR-05 | Publicar/despublicar un proyecto lo indexa/desindexa para el RAG | evento → `ai` |
 | PORT-FR-06 | Si un proyecto tiene `healthUrl`, se sondea cada 5 min y se muestra UP / DEGRADED / DOWN | `ProjectHealthMonitor` · badge en la web |
 | PORT-FR-08 | Datos para reclutadores (V12): tipo de experiencia, formación, idiomas del perfil, tu rol/equipo/periodo/estado/aporte en cada proyecto y recomendaciones (solo las visibles son públicas) | `ApiFlowIT#recruiterDataIsEditableAndPublic` |
+| PORT-FR-09 | Invitaciones para recomendaciones (V14): enlace privado de un solo uso (30 días, solo se guarda el SHA-256 del token); quien lo recibe escribe su recomendación con su consentimiento; entra **pendiente** y el dueño la aprueba o descarta en Bandeja. El dueño no puede cambiar su nombre ni su texto | `ApiFlowIT#recommendationInviteIsSingleUseAndNeedsApproval` |
 | PORT-FR-07 | Cualquier cambio revalida las páginas del portafolio en la web | `PortfolioChanged` → `revalidation` |
 
 ## Requisitos no funcionales
@@ -28,6 +29,9 @@ Perfil, proyectos, skills, experiencia y certificaciones, en dos idiomas; con es
 | GET | `/api/v1/public/portfolio?locale=` | Vista completa de la landing |
 | GET | `/api/v1/public/projects?locale=` | Proyectos publicados |
 | GET | `/api/v1/public/projects/{slug}?locale=` | Detalle (Markdown) |
+| GET / POST | `/api/v1/public/recommendation-invites/{token}` | Ver la invitación / enviar la recomendación (Turnstile, 5 intentos por hora). 404 si no existe, 410 si caducó o ya se usó |
+| GET / POST / DELETE | `/api/v1/admin/portfolio/recommendation-invites` | El token solo aparece en la respuesta de creación; borrar anula el enlace |
+| POST | `/api/v1/admin/portfolio/recommendations/{id}/approve` | Pendiente → publicada y visible |
 | GET | `/api/v1/public/projects/status` | `{slug: UP\|DEGRADED\|DOWN\|UNKNOWN}` |
 | GET/POST/PUT/DELETE | `/api/v1/admin/portfolio/{projects\|skills\|experiences\|certifications}[/{id}]` | CRUD |
 | GET/PUT | `/api/v1/admin/portfolio/profile` | Perfil (incluye `role`, `about`, `highlights`, `avatarUrl`, `cvUrls`, `socials`) |

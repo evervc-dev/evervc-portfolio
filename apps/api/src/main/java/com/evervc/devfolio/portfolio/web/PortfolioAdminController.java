@@ -67,6 +67,7 @@ class PortfolioAdminController {
     @GetMapping("/recommendations") List<Recommendation> recommendations() { return service.recommendations(); }
     @PostMapping("/recommendations") Recommendation createRec(@Valid @RequestBody RecommendationCommand c) { return service.saveRecommendation(null, c); }
     @PutMapping("/recommendations/{id}") Recommendation updateRec(@PathVariable UUID id, @Valid @RequestBody RecommendationCommand c) { return service.saveRecommendation(id, c); }
+    @PostMapping("/recommendations/{id}/approve") Recommendation approveRec(@PathVariable UUID id) { return service.approveRecommendation(id); }
     @DeleteMapping("/recommendations/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteRec(@PathVariable UUID id) { service.deleteRecommendation(id); }
 
     @GetMapping("/profile") Profile profile() { return service.profile(); }
