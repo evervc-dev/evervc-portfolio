@@ -67,21 +67,55 @@ export function FormPage({ fields, sections, initial, baseline, heading, backLab
 
   // Esc cierra (con la misma confirmación que el botón)
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("[data-menu-open]")) onClose(dirty); };
+    // Con un diálogo abierto (p. ej. la confirmación) Esc es suyo
+    // preventDefault: si no, la misma pulsación cerraría al instante la confirmación que se acaba de abrir
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector("[data-menu-open], dialog[open]")) return;
+      e.preventDefault();
+      onClose(dirty);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [dirty, onClose]);
 
-  // Índice de escritorio: marca la sección que se está leyendo
+  // Índice de escritorio: marca la sección que se está leyendo. Es la última cuyo inicio pasó el 30 % superior de
+  // la vista; al llegar al final, la última (las secciones cortas del final nunca llegan arriba). Tras pulsar el
+  // índice manda el clic hasta que la persona vuelva a desplazarse, y al enfocar un campo se marca su sección.
+  const manual = useRef(true);
   useEffect(() => {
     const root = scrollRef.current;
-    if (!root || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (visible) setActive(visible.target.getAttribute("data-section") ?? undefined);
-    }, { root, rootMargin: "-15% 0px -70% 0px" });
-    root.querySelectorAll("[data-section]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    if (!root) return;
+    const sectionsEls = () => [...root.querySelectorAll<HTMLElement>("[data-section]")];
+    const onScroll = () => {
+      if (!manual.current) return;
+      const els = sectionsEls();
+      if (!els.length) return;
+      if (root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 4) {
+        setActive(els.at(-1)!.dataset.section);
+        return;
+      }
+      const line = root.getBoundingClientRect().top + root.clientHeight * 0.3;
+      let current = els[0]!;
+      for (const el of els) if (el.getBoundingClientRect().top <= line) current = el;
+      setActive(current.dataset.section);
+    };
+    const takeOver = () => { manual.current = true; };
+    const onFocus = (e: FocusEvent) => {
+      const sec = (e.target as HTMLElement).closest<HTMLElement>("[data-section]")?.dataset.section;
+      if (sec) setActive(sec);
+    };
+    root.addEventListener("scroll", onScroll, { passive: true });
+    root.addEventListener("wheel", takeOver, { passive: true });
+    root.addEventListener("touchmove", takeOver, { passive: true });
+    root.addEventListener("keydown", takeOver);
+    root.addEventListener("focusin", onFocus);
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      root.removeEventListener("wheel", takeOver);
+      root.removeEventListener("touchmove", takeOver);
+      root.removeEventListener("keydown", takeOver);
+      root.removeEventListener("focusin", onFocus);
+    };
   }, []);
 
   // Errores de la API (p. ej. slug repetido): se muestran igual que los del navegador
@@ -112,7 +146,11 @@ export function FormPage({ fields, sections, initial, baseline, heading, backLab
     scrollRef.current?.scrollTo({ top: 0 });
   };
 
-  const jump = (id: string) => document.getElementById(`${formId}-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const jump = (id: string) => {
+    manual.current = false;
+    setActive(id);
+    document.getElementById(`${formId}-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,7 +225,7 @@ export function FormPage({ fields, sections, initial, baseline, heading, backLab
             {groups.map((g, i) => (
               <section key={g.id} id={`${formId}-${g.id}`} data-section={g.id} aria-labelledby={`${formId}-${g.id}-t`}
                 className={cn("scroll-mt-6 space-y-5", i !== step && "hidden lg:block")}>
-                <div className="space-y-1 border-b border-line pb-3">
+                <div className={cn("space-y-1 border-b border-line pb-3", !g.description && "max-lg:hidden")}>
                   {/* En móvil el título ya está en la barra de pasos: se deja solo para lectores de pantalla */}
                   <h2 id={`${formId}-${g.id}-t`} className="text-lg font-semibold tracking-tight max-lg:sr-only">{g.title}</h2>
                   {g.description && <p className="text-sm text-muted">{g.description}</p>}
@@ -205,22 +243,28 @@ export function FormPage({ fields, sections, initial, baseline, heading, backLab
         </div>
       </div>
 
-      {/* Barra inferior fija: cancelar / guardar (escritorio); anterior / siguiente / guardar (móvil) */}
-      <footer className="flex shrink-0 items-center gap-2 border-t border-line bg-bg px-4 py-3 md:px-6">
-        <Button variant="ghost" onClick={() => onClose(dirty)} className="hidden lg:inline-flex">Cancelar</Button>
-        <div className="flex items-center gap-1 lg:hidden">
-          <button type="button" disabled={step === 0} onClick={() => goTo(step - 1)} aria-label="Paso anterior"
-            className={buttonStyles({ variant: "secondary", size: "icon", className: "h-11 w-11" })}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></button>
-          {!(isNew && !last) && (
-            <button type="button" disabled={last} onClick={() => goTo(step + 1)} aria-label="Paso siguiente"
-              className={buttonStyles({ variant: "secondary", size: "icon", className: "h-11 w-11" })}><ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
-          )}
+      {/* Barra inferior fija, alineada con la columna del formulario: Cancelar y Guardar juntos a la derecha
+          (escritorio); en móvil, anterior / siguiente a la izquierda y Guardar a la derecha */}
+      <footer className="shrink-0 border-t border-line bg-bg">
+        <div className="mx-auto max-w-5xl px-4 py-3 md:px-6 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
+          <div className="hidden lg:block" />
+          <div className="flex max-w-2xl items-center gap-2">
+            <div className="flex items-center gap-1 lg:hidden">
+              <button type="button" disabled={step === 0} onClick={() => goTo(step - 1)} aria-label="Paso anterior"
+                className={buttonStyles({ variant: "secondary", size: "icon", className: "h-11 w-11" })}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></button>
+              {!(isNew && !last) && (
+                <button type="button" disabled={last} onClick={() => goTo(step + 1)} aria-label="Paso siguiente"
+                  className={buttonStyles({ variant: "secondary", size: "icon", className: "h-11 w-11" })}><ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+              )}
+            </div>
+            <div className="flex-1" />
+            <Button variant="ghost" onClick={() => onClose(dirty)} className="hidden lg:inline-flex">Cancelar</Button>
+            {isNew && !last
+              ? <Button type="submit" form={formId} variant="primary" className="lg:hidden">Siguiente<ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+              : <Button type="submit" form={formId} variant="primary" disabled={busy} className="lg:hidden">{busy ? "Guardando…" : "Guardar"}</Button>}
+            <Button type="submit" form={formId} variant="primary" disabled={busy} className="hidden lg:inline-flex">{busy ? "Guardando…" : "Guardar"}</Button>
+          </div>
         </div>
-        <div className="flex-1" />
-        {isNew && !last
-          ? <Button type="submit" form={formId} variant="primary" className="lg:hidden">Siguiente<ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
-          : <Button type="submit" form={formId} variant="primary" disabled={busy} className="lg:hidden">{busy ? "Guardando…" : "Guardar"}</Button>}
-        <Button type="submit" form={formId} variant="primary" disabled={busy} className="hidden lg:inline-flex">{busy ? "Guardando…" : "Guardar"}</Button>
       </footer>
     </div>
   );

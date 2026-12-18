@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Menu } from "@/components/ui/menu";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LEAVE_UNSAVED, useConfirm } from "@/components/ui/confirm-dialog";
 import { adminFetch, json } from "./admin-api";
 import { FieldView, withNumbers } from "./field-controls";
 import { apiFieldErrors, focusFirstError, RequiredNote, type FieldErrors } from "./form-field";
@@ -20,8 +21,6 @@ import { validate } from "./validation";
 export type { Field, FormSection } from "./fields";
 export { validate } from "./validation";
 export { ListInput, parseList } from "./field-controls";
-
-const UNSAVED = "Tienes cambios sin guardar. ¿Salir sin guardarlos?";
 
 /**
  * CRUD declarativo: cada recurso del portafolio se describe con una lista de campos y este componente pinta la lista,
@@ -37,6 +36,7 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
   singular?: string;
 }) {
   const qc = useQueryClient();
+  const [ask, confirmDialog] = useConfirm();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -71,33 +71,30 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
     router.push(urlWith(`${path}:${t}`), { scroll: false });
   };
 
-  const closeFull = useCallback((dirty: boolean) => {
-    if (dirty && !confirm(UNSAVED)) return;
+  const closeFull = useCallback(async (dirty: boolean) => {
+    if (dirty && !(await ask(LEAVE_UNSAVED))) return;
     closing.current = true;
     draft.current = null;
     setDraftView(null);
     setServerErrors({});
     if (pushed.current) { pushed.current = false; router.back(); } else router.replace(urlWith(null), { scroll: false });
-  }, [router, urlWith]);
+  }, [ask, router, urlWith]);
 
-  // «Atrás» con cambios sin guardar: se pregunta y, si se cancela, se vuelve a abrir con lo escrito
+  // «Atrás» con cambios sin guardar: se reabre al instante con lo escrito y se pregunta; si se confirma, se sale
   const lastTarget = useRef(target);
   useEffect(() => {
     const prev = lastTarget.current;
     lastTarget.current = target;
     if (prev && !target && !closing.current && draft.current?.dirty) {
-      if (!confirm(UNSAVED)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- al reabrir se pinta con lo que se había escrito
-        setDraftView(draft.current);
-        pushed.current = true;
-        router.push(urlWith(`${path}:${prev}`), { scroll: false });
-        return;
-      }
-      draft.current = null;
-      setDraftView(null);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- al reabrir se pinta con lo que se había escrito
+      setDraftView(draft.current);
+      pushed.current = true;
+      router.push(urlWith(`${path}:${prev}`), { scroll: false });
+      void ask(LEAVE_UNSAVED).then((leave) => { if (leave) void closeFull(false); });
+      return;
     }
     if (!target) closing.current = false;
-  }, [target, path, router, urlWith]);
+  }, [target, path, router, urlWith, ask, closeFull]);
 
   const onDraft = useCallback((row: Row, dirty: boolean) => {
     if (!target) return;
@@ -149,7 +146,9 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
                   {single ? <Button variant="ghost" size="sm" onClick={() => open(r)}><Pencil className="h-4 w-4" aria-hidden="true" />Editar</Button> : (
                     <Menu label="Acciones" items={[
                       { label: "Editar", icon: <Pencil className="h-4 w-4" />, onSelect: () => open(r) },
-                      { label: "Eliminar", icon: <Trash2 className="h-4 w-4" />, danger: true, onSelect: () => r.id && confirm("¿Eliminar?") && remove.mutate(r.id) },
+                      { label: "Eliminar", icon: <Trash2 className="h-4 w-4" />, danger: true, onSelect: async () => {
+                        if (r.id && await ask({ title: `¿Eliminar «${d.primary}»?`, body: "Esta acción no se puede deshacer.", confirmLabel: "Eliminar", danger: true })) remove.mutate(r.id);
+                      } },
                     ]} trigger={(p) => <button type="button" {...p} aria-label="Acciones" className={buttonStyles({ variant: "ghost", size: "icon", className: "h-9 w-9" })}><EllipsisVertical className="h-4 w-4" aria-hidden="true" /></button>} />
                   )}
                 </li>
@@ -157,7 +156,8 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
             })}
           </ul>
         )}
-      {!full && editing && <FormModal fields={fields} initial={editing} title={heading(editing)} busy={save.isPending} serverErrors={serverErrors}
+      {confirmDialog}
+      {!full && editing && <FormModal fields={fields} initial={editing} title={heading(editing)} busy={save.isPending} serverErrors={serverErrors} ask={ask}
         onClose={() => { setEditing(null); setServerErrors({}); }} onSave={(r) => { setServerErrors({}); save.mutate(r); }} />}
       {full && target && (fullInitial
         ? <FormPage key={target} fields={fields} sections={sections!} initial={fullInitial} baseline={saved ?? fullInitial} heading={heading(fullInitial)} backLabel={title}
@@ -175,15 +175,16 @@ function MissingRow({ onBack }: { onBack: () => void }) {
 }
 
 /** Formulario corto en modal. Mismo diseño de campos que la pantalla completa (half comparte fila). */
-function FormModal({ fields, initial, title, busy, serverErrors, onClose, onSave }: {
-  fields: Field[]; initial: Row; title: string; busy: boolean; serverErrors: FieldErrors; onClose: () => void; onSave: (r: Row) => void;
+function FormModal({ fields, initial, title, busy, serverErrors, ask, onClose, onSave }: {
+  fields: Field[]; initial: Row; title: string; busy: boolean; serverErrors: FieldErrors;
+  ask: ReturnType<typeof useConfirm>[0]; onClose: () => void; onSave: (r: Row) => void;
 }) {
   const [row, setRow] = useState<Row>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const dirty = JSON.stringify(row) !== JSON.stringify(initial);
-  const close = () => { if (!dirty || confirm(UNSAVED)) onClose(); };
+  const close = async () => { if (!dirty || await ask(LEAVE_UNSAVED)) onClose(); };
 
   // Errores que devuelve la API (p. ej. slug duplicado): se marcan en su campo igual que los del navegador
   useEffect(() => {
