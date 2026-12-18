@@ -66,7 +66,8 @@ class PortfolioAdminController {
             @LocalizedRequired(message = "Escribe el título") java.util.Map<String, String> title,
             @LocalizedRequired(message = "Escribe un resumen") java.util.Map<String, String> summary,
             java.util.Map<String, String> architectureMd, java.util.Map<String, String> challengesMd,
-            @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String repoUrl,
+            @Size(max = 6, message = "Máximo 6 repositorios") List<@Valid ProjectLink> repositories,
+            @Size(max = 12, message = "Máximo 12 imágenes en la galería") List<@Valid ProjectImage> gallery,
             @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String liveUrl,
             @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String healthUrl,
             @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String coverImageUrl,
@@ -76,7 +77,8 @@ class PortfolioAdminController {
             @Min(value = 0, message = "No puede ser negativo") int displayOrder,
             @NotNull(message = "Elige el estado") com.evervc.devfolio.portfolio.ContentStatus status) {
         ProjectCommand toCommand() {
-            return new ProjectCommand(slug, title, summary, architectureMd, challengesMd, repoUrl, liveUrl, healthUrl,
+            return new ProjectCommand(slug, title, summary, architectureMd, challengesMd,
+                    repositories == null ? List.of() : repositories, gallery == null ? List.of() : gallery, liveUrl, healthUrl,
                     coverImageUrl, techStack == null ? List.of() : techStack, category, featured, displayOrder, status);
         }
     }

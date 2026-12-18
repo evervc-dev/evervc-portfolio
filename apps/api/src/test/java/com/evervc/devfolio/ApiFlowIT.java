@@ -217,6 +217,38 @@ class ApiFlowIT {
                 .andExpect(jsonPath("$.certifications[?(@.name == 'Cert con ID')].credentialId").value("ABC-123"));
     }
 
+    /** V11 pasa repo_url a repositories; un proyecto puede tener varios repositorios con nombre y una galería. */
+    @Test @Order(21)
+    void projectsHaveNamedRepositoriesAndGallery() throws Exception {
+        mvc.perform(get("/api/v1/public/projects/evervc-dev?locale=es"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.repositories.length()").value(1))
+                .andExpect(jsonPath("$.repositories[0].label").value(""))
+                .andExpect(jsonPath("$.repositories[0].url").value(org.hamcrest.Matchers.startsWith("https://github.com/")));
+
+        mvc.perform(post("/api/v1/admin/portfolio/projects").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"title":{"es":"RutaSV"},"summary":{"es":"Turismo"},"category":"Full Stack","status":"PUBLISHED","featured":false,"displayOrder":0,
+                                 "repositories":[{"label":"Repositorio Backend","url":"https://github.com/a/api"},{"label":" Repositorio Frontend ","url":"https://github.com/b/web"}],
+                                 "gallery":[{"url":"https://cdn.example.com/1.png","caption":"Inicio"},{"url":"https://cdn.example.com/2.png"}]}"""))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/public/projects/rutasv?locale=es"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.repositories[1].label").value("Repositorio Frontend"))
+                .andExpect(jsonPath("$.gallery.length()").value(2))
+                .andExpect(jsonPath("$.gallery[0].caption").value("Inicio"))
+                .andExpect(jsonPath("$.gallery[1].caption").value(""));
+        mvc.perform(get("/api/v1/public/projects?locale=es"))
+                .andExpect(jsonPath("$[?(@.slug == 'rutasv')].repoUrl").value("https://github.com/a/api"));
+
+        mvc.perform(post("/api/v1/admin/portfolio/projects").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"title":{"es":"Malo"},"summary":{"es":"x"},"category":"x","status":"DRAFT","featured":false,"displayOrder":0,
+                                 "repositories":[{"label":"Back","url":"github.com/a"}]}"""))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors['repositories[0].url']").value("Debe ser una URL completa que empiece por https://"));
+    }
+
     private static String field(String json, String name) {
         Matcher m = Pattern.compile("\"" + name + "\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
         assertThat(m.find()).as("campo %s en %s", name, json).isTrue();
