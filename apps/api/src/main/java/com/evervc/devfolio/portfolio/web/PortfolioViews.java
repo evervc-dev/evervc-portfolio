@@ -19,7 +19,7 @@ final class PortfolioViews {
 
     record SkillView(String name, String category, int level, String icon) {}
     record ExperienceView(String company, String role, String description, LocalDate startDate, LocalDate endDate, String location, List<String> tech) {}
-    record CertificationView(String name, String issuer, LocalDate issuedOn, String credentialUrl) {}
+    record CertificationView(String name, String issuer, LocalDate issuedOn, String credentialUrl, String credentialId) {}
     record ProfileView(String fullName, String headline, String bio, String location, String contactEmail, String avatarUrl,
                        String cvUrl, Map<String, String> socials, boolean availableForWork,
                        String role, String about, List<Highlight> highlights) {}
@@ -67,7 +67,7 @@ final class PortfolioViews {
     }
 
     static CertificationView certification(Certification c) {
-        return new CertificationView(c.getName(), c.getIssuer(), c.getIssuedOn(), c.getCredentialUrl());
+        return new CertificationView(c.getName(), c.getIssuer(), c.getIssuedOn(), c.getCredentialUrl(), c.getCredentialId());
     }
 
     static ProfileView profile(Profile p, String loc) {

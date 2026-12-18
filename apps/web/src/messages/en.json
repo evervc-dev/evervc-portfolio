@@ -83,6 +83,8 @@
     "present": "Present",
     "certifications": "Certifications",
     "credential": "View credential",
+    "credentialId": "ID",
+    "copyCredentialId": "Copy the credential ID",
     "emptyTitle": "Experience coming soon",
     "emptyBody": "This section is being filled in."
   },
