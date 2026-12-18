@@ -45,9 +45,12 @@ class AdminValidationTest {
 
     @Test
     void urlsDebenSerHttpCompletas() {
-        assertThat(errors(new CertificationCommand("AWS", "Amazon", null, "javascript:alert(1)", 0))).containsKey("credentialUrl");
-        assertThat(errors(new CertificationCommand("AWS", "Amazon", null, "https://aws.amazon.com/v/1", 0))).isEmpty();
-        assertThat(errors(new CertificationCommand("AWS", "Amazon", null, null, 0))).isEmpty();
+        assertThat(errors(new CertificationCommand("AWS", "Amazon", null, "javascript:alert(1)", null, 0))).containsKey("credentialUrl");
+        assertThat(errors(new CertificationCommand("AWS", "Amazon", null, "https://aws.amazon.com/v/1", "ABC-123", 0))).isEmpty();
+        assertThat(errors(new CertificationCommand("AWS", "Amazon", null, null, null, 0))).isEmpty();
+        assertThat(errors(new CertificationCommand("AWS", "Amazon", null, null, "x".repeat(121), 0))).containsKey("credentialId");
+        assertThat(new CertificationCommand("AWS", "Amazon", null, null, "  ABC-123 ", 0).credentialId()).isEqualTo("ABC-123");
+        assertThat(new CertificationCommand("AWS", "Amazon", null, null, "   ", 0).credentialId()).isNull();
     }
 
     @Test

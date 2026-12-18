@@ -68,7 +68,12 @@ public class PortfolioService {
             @NotBlank(message = "Escribe el emisor") @Size(max = 120, message = "Máximo 120 caracteres") String issuer,
             LocalDate issuedOn,
             @Size(max = 500, message = "Máximo 500 caracteres") @Pattern(regexp = Constraints.HTTP_URL, message = Constraints.HTTP_URL_MSG) String credentialUrl,
-            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {}
+            @Size(max = 120, message = "Máximo 120 caracteres") String credentialId,
+            @Min(value = 0, message = "No puede ser negativo") int displayOrder) {
+        public CertificationCommand {
+            credentialId = credentialId == null || credentialId.isBlank() ? null : credentialId.strip();
+        }
+    }
 
     public record ProfileCommand(
             @NotBlank(message = "Escribe tu nombre") @Size(max = 120, message = "Máximo 120 caracteres") String fullName,
@@ -192,7 +197,7 @@ public class PortfolioService {
     public Certification saveCertification(UUID id, CertificationCommand c) {
         Certification e = id == null ? new Certification(UUID.randomUUID())
                 : certifications.findById(id).orElseThrow(() -> new NotFoundException("Certificación no encontrada"));
-        e.update(c.name(), c.issuer(), c.issuedOn(), c.credentialUrl(), c.displayOrder());
+        e.update(c.name(), c.issuer(), c.issuedOn(), c.credentialUrl(), c.credentialId(), c.displayOrder());
         changed();
         return certifications.save(e);
     }

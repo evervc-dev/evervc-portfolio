@@ -205,6 +205,16 @@ class ApiFlowIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("El campo «issuedOn» tiene un formato inválido"))
                 .andExpect(jsonPath("$.errors.issuedOn").value("Formato inválido"));
+
+        // ID de credencial: se guarda sin espacios y se publica junto a la URL de verificación
+        mvc.perform(post("/api/v1/admin/portfolio/certifications").cookie(session).header("X-Evervc-Admin", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"name":"Cert con ID","issuer":"Emisor","credentialUrl":"https://verify.example.com","credentialId":"  ABC-123  ","displayOrder":0}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.credentialId").value("ABC-123"));
+        mvc.perform(get("/api/v1/public/portfolio?locale=es"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.certifications[?(@.name == 'Cert con ID')].credentialId").value("ABC-123"));
     }
 
     private static String field(String json, String name) {
