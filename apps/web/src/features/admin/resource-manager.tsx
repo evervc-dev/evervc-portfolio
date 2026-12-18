@@ -29,11 +29,13 @@ export { ListInput, parseList } from "./field-controls";
  * - Formularios largos (con sections): pantalla completa ligada a la URL (?edit=<path>:<id|new>), así «Atrás» del
  *   navegador o del móvil la cierra y se puede recargar sin perder dónde estabas.
  */
-export function ResourceManager({ path, fields, title, describe, icon, defaults, single, sections, singular }: {
+export function ResourceManager({ path, fields, title, describe, icon, defaults, single, sections, singular, base = "/admin/portfolio" }: {
   path: string; fields: Field[]; title: string; describe: (r: Row) => { primary: string; secondary?: string; badge?: string };
   icon: React.ReactNode; defaults: Row; single?: boolean; sections?: FormSection[];
   /** Nombre en singular para el título del formulario («Nuevo proyecto»). Por defecto, title. */
   singular?: string;
+  /** Prefijo de la API. Por defecto el del portafolio; los ajustes del sitio viven en /admin/site. */
+  base?: string;
 }) {
   const qc = useQueryClient();
   const [ask, confirmDialog] = useConfirm();
@@ -43,7 +45,7 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
   const full = !!sections?.length;
   const [editing, setEditing] = useState<Row | null>(null);
   const [serverErrors, setServerErrors] = useState<FieldErrors>({});
-  const q = useQuery({ queryKey: ["admin", path], queryFn: () => adminFetch<Row[] | Row>(`/admin/portfolio/${path}`) });
+  const q = useQuery({ queryKey: ["admin", path], queryFn: () => adminFetch<Row[] | Row>(`${base}/${path}`) });
   const rows: Row[] = Array.isArray(q.data) ? q.data : q.data ? [q.data] : [];
 
   // ----- Pantalla completa ligada a la URL -----
@@ -64,7 +66,7 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
   }, [params, pathname]);
 
   const openFull = (r: Row) => {
-    const t = single ? "perfil" : r.id ?? "new";
+    const t = single ? "editar" : r.id ?? "new";
     draft.current = { target: t, row: r, dirty: false };
     setDraftView(draft.current);
     pushed.current = true;
@@ -112,8 +114,8 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
 
   const save = useMutation({
     mutationFn: (r: Row) => single
-      ? adminFetch(`/admin/portfolio/${path}`, { method: "PUT", body: json(r) })
-      : r.id ? adminFetch(`/admin/portfolio/${path}/${r.id}`, { method: "PUT", body: json(r) }) : adminFetch(`/admin/portfolio/${path}`, { method: "POST", body: json(r) }),
+      ? adminFetch(`${base}/${path}`, { method: "PUT", body: json(r) })
+      : r.id ? adminFetch(`${base}/${path}/${r.id}`, { method: "PUT", body: json(r) }) : adminFetch(`${base}/${path}`, { method: "POST", body: json(r) }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", path] });
       toast.success("Guardado · la web se revalida sola");
@@ -122,7 +124,7 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
     onError: (e) => { setServerErrors(apiFieldErrors(e)); toast.error(e.message); },
   });
   const remove = useMutation({
-    mutationFn: (id: string) => adminFetch(`/admin/portfolio/${path}/${id}`, { method: "DELETE" }),
+    mutationFn: (id: string) => adminFetch(`${base}/${path}/${id}`, { method: "DELETE" }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin", path] }); toast.success("Eliminado"); },
     onError: (e) => toast.error(e.message),
   });

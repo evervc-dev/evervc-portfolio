@@ -46,3 +46,17 @@ export interface Page<T> { items: T[]; page: number; size: number; total: number
 export interface Reactions { counts: Record<string, number>; mine: string[]; views: number }
 
 export interface ChatSource { type: "POST" | "PROJECT" | "PROFILE" | "EXPERIENCE" | "CERTIFICATION" | "SKILLS" | "EDUCATION" | "RECOMMENDATION"; slug: string; title: string; url: string }
+
+/** Ajustes del sitio ya localizados. null = sin personalizar: la web usa su texto por defecto. */
+export interface SiteSettings {
+  availableLabel: string | null;
+  unavailableLabel: string | null;
+  sections: { key: string; visible: boolean }[];
+  texts: Partial<Record<string, { title: string | null; subtitle: string | null }>>;
+  siteName: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  footerBuilt: string | null;
+  sourceUrl: string | null;
+  privacyMd: string | null;
+}

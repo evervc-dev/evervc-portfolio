@@ -8,7 +8,7 @@ import { SOCIAL_NETWORKS } from "@/components/brand/social-links";
 import { adminFetch } from "./admin-api";
 import { FormField, isHttpUrl, type ControlProps } from "./form-field";
 import { Toggle } from "@/components/ui/toggle";
-import { EDIT_LOCALES, type Field, type Link, type Pair, type Picture, type Row } from "./fields";
+import { EDIT_LOCALES, type Field, type Link, type OrderItem, type Pair, type Picture, type Row } from "./fields";
 
 /** El control de cada tipo de campo. a11y (id, aria-*) va al primer input: el que enfoca la etiqueta. */
 export function Control({ field: f, value: v, a11y, set }: { field: Field; value: unknown; a11y: ControlProps; set: (v: unknown) => void }) {
@@ -64,6 +64,8 @@ export function Control({ field: f, value: v, a11y, set }: { field: Field; value
       return <GalleryInput a11y={a11y} field={f} value={(v as Picture[] | null) ?? []} onChange={set} />;
     case "pairs":
       return <PairsInput a11y={a11y} field={f} value={(v as Pair[] | null) ?? []} onChange={set} />;
+    case "order":
+      return <OrderInput a11y={a11y} field={f} value={(v as OrderItem[] | null) ?? []} onChange={set} />;
     case "textarea":
       return <textarea {...a11y} rows={4} className="input text-sm" placeholder={f.placeholder} value={(v as string) ?? ""} onChange={(e) => set(e.target.value)} />;
     case "list":
@@ -176,6 +178,32 @@ function RowActions({ i, n, what, onMove, onRemove }: { i: number; n: number; wh
       <button type="button" className={icon} disabled={i === n - 1} onClick={() => onMove(1)} aria-label={`Bajar ${what} ${i + 1}`}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
       <button type="button" className={cn(icon, "hover:text-danger")} onClick={onRemove} aria-label={`Quitar ${what} ${i + 1}`}><X className="h-4 w-4" aria-hidden="true" /></button>
     </div>
+  );
+}
+
+/**
+ * Orden + visibilidad de un conjunto fijo (secciones de la portada). Siempre muestra todas las claves de labels:
+ * las que falten en el valor se añaden al final, visibles. No se pueden quitar, solo ocultar.
+ */
+function OrderInput({ a11y, field: f, value, onChange }: { a11y: ControlProps; field: Extract<Field, { type: "order" }>; value: OrderItem[]; onChange: (v: OrderItem[]) => void }) {
+  const keys = Object.keys(f.labels);
+  const items = [...value.filter((it) => keys.includes(it.key)), ...keys.filter((k) => !value.some((it) => it.key === k)).map((key) => ({ key, visible: true }))];
+  const icon = buttonStyles({ variant: "ghost", size: "icon", className: "h-9 w-9 shrink-0" });
+  return (
+    <ol {...a11y} className="divide-y divide-line rounded-[var(--radius-md)] border border-line">
+      {items.map((it, i) => {
+        const label = f.labels[it.key] ?? it.key;
+        return (
+          <li key={it.key} className="flex items-center gap-2 py-1.5 pr-2 pl-3">
+            <span className="w-6 font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
+            <span className={cn("min-w-0 flex-1 text-sm", !it.visible && "text-muted line-through")}>{label}</span>
+            <button type="button" className={icon} disabled={i === 0} onClick={() => onChange(move(items, i, -1))} aria-label={`Subir ${label}`}><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
+            <button type="button" className={icon} disabled={i === items.length - 1} onClick={() => onChange(move(items, i, 1))} aria-label={`Bajar ${label}`}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
+            <Toggle label={`Mostrar ${label}`} className="[&_label]:sr-only" checked={it.visible} onChange={(visible) => onChange(items.map((x, j) => (j === i ? { ...x, visible } : x)))} />
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

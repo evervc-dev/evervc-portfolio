@@ -1,6 +1,6 @@
 import "server-only";
 import { env } from "./env";
-import type { Page, Portfolio, PostCard, PostDetail, ProjectCard, ProjectDetail } from "./types";
+import type { Page, Portfolio, SiteSettings, PostCard, PostDetail, ProjectCard, ProjectDetail } from "./types";
 
 /**
  * Lecturas del servidor Next → API (red interna). Caché ISR con etiquetas: la API llama a
@@ -29,6 +29,7 @@ async function get<T>(path: string, tags: string[], revalidate = SAFETY_REVALIDA
 }
 
 export const api = {
+  site: (locale: string) => get<SiteSettings>(`/site?locale=${locale}`, ["site"]),
   portfolio: (locale: string) => get<Portfolio>(`/portfolio?locale=${locale}`, ["portfolio"]),
   projects: (locale: string) => get<ProjectCard[]>(`/projects?locale=${locale}`, ["portfolio"]),
   project: (slug: string, locale: string) =>

@@ -30,11 +30,14 @@ export type Field =
   /** Lista ordenada de imágenes con pie: [{url, caption}]; cada una se sube a MinIO o se pega su URL. */
   | Base & { type: "gallery"; max: number; folder: string }
   /** Lista ordenada de pares texto + texto: [{name, level}] (p. ej. idiomas). */
-  | Base & { type: "pairs"; max: number; namePlaceholder: string; levelPlaceholder: string; nameMax: number; levelMax: number; addLabel: string };
+  | Base & { type: "pairs"; max: number; namePlaceholder: string; levelPlaceholder: string; nameMax: number; levelMax: number; addLabel: string }
+  /** Orden y visibilidad de un conjunto fijo de elementos: [{key, visible}]. labels: nombre visible de cada clave. */
+  | Base & { type: "order"; labels: Record<string, string> };
 
 export type Link = { label: string; url: string };
 export type Picture = { url: string; caption: string };
 export type Pair = { name: string; level: string };
+export type OrderItem = { key: string; visible: boolean };
 
 /** Idiomas que se editan: con la traducción en pausa solo español (los valores en inglés se conservan). */
 export const EDIT_LOCALES = i18nEnabled ? (["es", "en"] as const) : (["es"] as const);

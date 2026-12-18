@@ -12,3 +12,6 @@ infra/.env.prod
 .DS_Store
 
 # Las apps tienen su propio .gitignore (target/, node_modules/, .next/…)
+
+# Spring Modulith genera esto al compilar
+build/generated-spring-modulith/
