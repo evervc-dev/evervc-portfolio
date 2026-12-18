@@ -4,6 +4,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.7] · 2026-12-16 (web 0.1.7 · api 0.1.4)
+
 ### Corregido
 - **Enlaces a secciones desde otras páginas:** «Sobre mí» y «Contacto» desde el blog dejaban la portada arriba (`/es#about`). Next intentaba el salto mientras se veía el `loading.tsx`; ahora se repite cuando la página ya cargó.
 - **«Sobre mí» en escritorio:** la foto era más baja que el texto. Ahora tiene tamaño fijo (4 de 12 columnas, 4:5) y se centra en vertical respecto al texto, sin estirarse aunque el texto crezca.
