@@ -27,7 +27,9 @@ class PortfolioPublicController {
                 PortfolioViews.skills(service.skillCategories(), service.skills()),
                 service.experiences().stream().map(e -> PortfolioViews.experience(e, loc)).toList(),
                 service.certifications().stream().map(PortfolioViews::certification).toList(),
-                service.publishedProjects().stream().filter(p -> p.isFeatured()).map(p -> PortfolioViews.card(p, loc, monitor)).toList());
+                service.publishedProjects().stream().filter(p -> p.isFeatured()).map(p -> PortfolioViews.card(p, loc, monitor)).toList(),
+                service.education().stream().map(e -> PortfolioViews.education(e, loc)).toList(),
+                service.visibleRecommendations().stream().map(r -> PortfolioViews.recommendation(r, loc)).toList());
     }
 
     @GetMapping("/projects")

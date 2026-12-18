@@ -84,6 +84,20 @@
       "prev": "Imagen anterior",
       "next": "Imagen siguiente",
       "close": "Cerrar"
+    },
+    "myRole": "Mi rol",
+    "team": "Equipo",
+    "teamSolo": "Proyecto individual",
+    "teamOf": "{n} personas",
+    "period": "Periodo",
+    "stage": "Estado",
+    "contribution": "Mi aporte",
+    "ongoing": "Actualidad",
+    "stages": {
+      "IN_PROGRESS": "En desarrollo",
+      "COMPLETED": "Terminado",
+      "MAINTAINED": "En mantenimiento",
+      "PAUSED": "Pausado"
     }
   },
   "experience": {
@@ -95,7 +109,16 @@
     "credentialId": "ID",
     "copyCredentialId": "Copiar el ID de la credencial",
     "emptyTitle": "Experiencia en camino",
-    "emptyBody": "Esta sección se está completando."
+    "emptyBody": "Esta sección se está completando.",
+    "education": "Formación",
+    "inProgress": "En curso",
+    "kinds": {
+      "JOB": "Empleo",
+      "INTERNSHIP": "Prácticas",
+      "FREELANCE": "Freelance",
+      "ACADEMIC": "Proyecto académico",
+      "VOLUNTEER": "Voluntariado"
+    }
   },
   "blog": {
     "eyebrow": "Blog",
@@ -194,6 +217,20 @@
     "title": "Hola, soy {name}",
     "cv": "Descargar CV",
     "photoAlt": "Foto de {name}",
-    "location": "Ubicación"
+    "location": "Ubicación",
+    "languages": "Idiomas"
+  },
+  "recommendations": {
+    "eyebrow": "Recomendaciones",
+    "title": "Lo que dicen quienes han trabajado conmigo",
+    "source": "Ver original",
+    "relationships": {
+      "TEACHER": "Docente",
+      "MANAGER": "Jefe",
+      "COLLEAGUE": "Compañero de trabajo",
+      "CLASSMATE": "Compañero de estudios",
+      "CLIENT": "Cliente",
+      "OTHER": ""
+    }
   }
 }

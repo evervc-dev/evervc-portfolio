@@ -25,7 +25,7 @@ public class MediaUsage {
             "admin_users", "chat_audit_logs", "document_embeddings", "event_publication",
             "flyway_schema_history", "login_audits", "post_reactions");
 
-    private static final List<String> LABEL_COLUMNS = List.of("slug", "full_name", "name", "company", "title");
+    private static final List<String> LABEL_COLUMNS = List.of("slug", "full_name", "name", "company", "institution", "author_name", "title");
     private static final Map<String, String> TABLES = Map.of(
             "profile", "Perfil", "projects", "Proyecto", "blog_posts", "Artículo", "experiences", "Experiencia",
             "certifications", "Certificación", "skills", "Tecnología", "skill_categories", "Categoría", "tags", "Etiqueta");

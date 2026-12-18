@@ -27,12 +27,14 @@ final class ProfileDocuments {
 
     private ProfileDocuments() {}
 
-    static List<Section> build(Profile p, List<Experience> experiences, List<Certification> certifications,
-                               List<SkillCategory> categories, List<Skill> skills) {
+    static List<Section> build(Profile p, List<Experience> experiences, List<Education> education, List<Certification> certifications,
+                               List<SkillCategory> categories, List<Skill> skills, List<Recommendation> recommendations) {
         String name = p == null ? "" : p.getFullName();
         return List.of(
                 section("PROFILE", "about", "Sobre " + name, "/es#about", profile(p)),
                 section("EXPERIENCE", "experience", "Trayectoria de " + name, "/es#experience", experience(experiences)),
+                section("EDUCATION", "education", "Formación de " + name, "/es#education", education(education)),
+                section("RECOMMENDATION", "recommendations", "Recomendaciones sobre " + name, "/es#recommendations", recommendations(recommendations)),
                 section("CERTIFICATION", "certifications", "Certificaciones de " + name, "/es#certifications", certifications(certifications)),
                 section("SKILLS", "stack", "Stack tecnológico de " + name, "/es#stack", stack(categories, skills)));
     }
@@ -59,6 +61,10 @@ final class ProfileDocuments {
                     .map(e -> SOCIAL_LABELS.getOrDefault(e.getKey(), e.getKey()) + ": " + e.getValue()).collect(Collectors.joining(" · "));
             line(sb, "Redes", socials);
         }
+        if (p.getLanguages() != null && !p.getLanguages().isEmpty())
+            line(sb, "Idiomas", p.getLanguages().stream()
+                    .map(l -> l.level() == null || l.level().isBlank() ? l.name() : l.name() + " (" + l.level() + ")")
+                    .collect(Collectors.joining(", ")));
         if (p.getCvUrls() != null && p.getCvUrls().values().stream().anyMatch(v -> v != null && !v.isBlank()))
             sb.append("CV: se puede descargar desde el sitio (botón «Descargar CV»).\n");
         block(sb, "Resumen", Localized.pick(p.getBio(), LOCALE));
@@ -79,6 +85,7 @@ final class ProfileDocuments {
             sb.append("## ").append(Localized.pick(e.getRole(), LOCALE)).append(" en ").append(e.getCompany()).append("\n");
             sb.append("Periodo: ").append(month(e.getStartDate())).append(" – ")
                     .append(e.getEndDate() == null ? "actualidad (puesto actual)" : month(e.getEndDate())).append("\n");
+            line(sb, "Tipo", kind(e.getKind()));
             line(sb, "Ubicación", e.getLocation());
             if (e.getTech() != null && !e.getTech().isEmpty()) line(sb, "Tecnologías", String.join(", ", e.getTech()));
             String d = Localized.pick(e.getDescription(), LOCALE);
@@ -86,6 +93,51 @@ final class ProfileDocuments {
             sb.append("\n");
         }
         return sb.toString().strip();
+    }
+
+    static String education(List<Education> list) {
+        if (list == null || list.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        for (Education e : list) {
+            sb.append("## ").append(Localized.pick(e.getDegree(), LOCALE)).append(" — ").append(e.getInstitution()).append("\n");
+            sb.append("Periodo: ").append(month(e.getStartDate())).append(" – ")
+                    .append(e.getEndDate() == null ? "en curso" : month(e.getEndDate())).append("\n");
+            line(sb, "Ubicación", e.getLocation());
+            String d = Localized.pick(e.getDescription(), LOCALE);
+            if (!d.isBlank()) sb.append(d.strip()).append("\n");
+            sb.append("\n");
+        }
+        return sb.toString().strip();
+    }
+
+    /** Solo las visibles: lo oculto en el panel tampoco lo cuenta el asistente. */
+    static String recommendations(List<Recommendation> list) {
+        if (list == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (Recommendation r : list) {
+            if (!r.isVisible()) continue;
+            sb.append("## ").append(r.getAuthorName());
+            String who = java.util.stream.Stream.of(r.getAuthorTitle(), r.getAuthorOrg()).filter(x -> x != null && !x.isBlank())
+                    .collect(Collectors.joining(", "));
+            if (!who.isEmpty()) sb.append(" (").append(who).append(")");
+            sb.append("\nRelación: ").append(relationship(r.getRelationship())).append("\n");
+            sb.append("«").append(Localized.pick(r.getQuote(), LOCALE).strip()).append("»\n\n");
+        }
+        return sb.toString().strip();
+    }
+
+    static String kind(Experience.Kind k) {
+        return k == null ? "" : switch (k) {
+            case JOB -> "empleo"; case INTERNSHIP -> "prácticas / pasantía"; case FREELANCE -> "freelance";
+            case ACADEMIC -> "proyecto académico"; case VOLUNTEER -> "voluntariado";
+        };
+    }
+
+    static String relationship(Recommendation.Relationship r) {
+        return r == null ? "otra" : switch (r) {
+            case TEACHER -> "docente"; case MANAGER -> "jefe o supervisor"; case COLLEAGUE -> "compañero de trabajo";
+            case CLASSMATE -> "compañero de estudios"; case CLIENT -> "cliente"; case OTHER -> "otra";
+        };
     }
 
     static String certifications(List<Certification> list) {

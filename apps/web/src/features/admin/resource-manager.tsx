@@ -25,8 +25,8 @@ export type Field =
   | Base & { type: "text" | "url" | "textarea"; maxLength?: number; format?: "email" }
   /** after: clave de otra fecha que esta no puede preceder (p. ej. fin ≥ inicio). */
   | Base & { type: "date"; after?: string }
-  /** Entero entre min (por defecto 0) y max; vacío al editar, se guarda como min. */
-  | Base & { type: "number"; min?: number; max?: number }
+  /** Entero entre min (por defecto 0) y max; vacío se guarda como min, o como null si es optional. */
+  | Base & { type: "number"; min?: number; max?: number; optional?: boolean }
   | Base & { type: "localized"; multiline?: boolean; rows?: number; maxLength?: number }
   | Base & { type: "list" }
   | Base & { type: "toggle" }
@@ -38,10 +38,13 @@ export type Field =
   /** Lista ordenada de enlaces con nombre: [{label, url}] (p. ej. repositorios). */
   | Base & { type: "links"; max: number; labelPlaceholder?: string; addLabel: string }
   /** Lista ordenada de imágenes con pie: [{url, caption}]; cada una se sube a MinIO o se pega su URL. */
-  | Base & { type: "gallery"; max: number; folder: string };
+  | Base & { type: "gallery"; max: number; folder: string }
+  /** Lista ordenada de pares texto + texto: [{name, level}] (p. ej. idiomas). */
+  | Base & { type: "pairs"; max: number; namePlaceholder: string; levelPlaceholder: string; nameMax: number; levelMax: number; addLabel: string };
 
 type Link = { label: string; url: string };
 type Picture = { url: string; caption: string };
+type Pair = { name: string; level: string };
 
 /** Idiomas que se editan: con la traducción en pausa solo español (los valores en inglés se conservan). */
 const EDIT_LOCALES = i18nEnabled ? (["es", "en"] as const) : (["es"] as const);
@@ -170,6 +173,16 @@ export function validate(fields: Field[], row: Row): FieldErrors {
         }
         break;
       }
+      case "pairs": {
+        const list = (v as Pair[] | null) ?? [];
+        const i = list.findIndex((p) => !str(p.name) || str(p.name).length > f.nameMax || str(p.level).length > f.levelMax);
+        if (list.length > f.max) msg = `Máximo ${f.max}`;
+        else if (i >= 0) {
+          const p = list[i]!;
+          msg = !str(p.name) ? `Falta el nombre del n.º ${i + 1}` : str(p.name).length > f.nameMax ? `N.º ${i + 1}: máximo ${f.nameMax} caracteres` : `N.º ${i + 1}: el nivel admite máximo ${f.levelMax} caracteres`;
+        }
+        break;
+      }
       case "socials": {
         const bad = SOCIAL_NETWORKS.find((n) => { const u = str(((v as Record<string, string> | null) ?? {})[n.key]); return u && !isHttpUrl(u); });
         if (bad) msg = `La URL de ${bad.label} debe ser completa (https://…)`;
@@ -289,14 +302,17 @@ function Control({ field: f, value: v, a11y, set }: { field: Field; value: unkno
       return <LinksInput a11y={a11y} field={f} value={(v as Link[] | null) ?? []} onChange={set} />;
     case "gallery":
       return <GalleryInput a11y={a11y} field={f} value={(v as Picture[] | null) ?? []} onChange={set} />;
+    case "pairs":
+      return <PairsInput a11y={a11y} field={f} value={(v as Pair[] | null) ?? []} onChange={set} />;
     case "textarea":
       return <textarea {...a11y} rows={4} className="input text-sm" placeholder={f.placeholder} value={(v as string) ?? ""} onChange={(e) => set(e.target.value)} />;
     case "list":
       return <ListInput a11y={a11y} label={f.label} placeholder={f.placeholder} value={(v as string[]) ?? []} onChange={set} />;
     case "select":
       return (
-        <select {...a11y} className="input text-sm" value={(v as string) ?? ""} onChange={(e) => set(e.target.value)}>
-          {!(v as string) && <option value="" disabled>Elige una opción…</option>}
+        // Vacío se guarda como null (la API no acepta "" en un enum); una opción con value "" permite volver a «sin indicar»
+        <select {...a11y} className="input text-sm" value={(v as string) ?? ""} onChange={(e) => set(e.target.value || null)}>
+          {!(v as string) && !f.options.some((o) => typeof o !== "string" && o.value === "") && <option value="" disabled>Elige una opción…</option>}
           {f.options.map((o) => typeof o === "string" ? <option key={o} value={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       );
@@ -316,7 +332,7 @@ function Control({ field: f, value: v, a11y, set }: { field: Field; value: unkno
 /** Campos numéricos vacíos → su mínimo: la API los recibe como int y un null no es un número válido. */
 function withNumbers(row: Row, fields: Field[]): Row {
   const out = { ...row };
-  for (const f of fields) if (f.type === "number" && (out[f.key] === null || out[f.key] === undefined)) out[f.key] = f.min ?? 0;
+  for (const f of fields) if (f.type === "number" && (out[f.key] === null || out[f.key] === undefined)) out[f.key] = f.optional ? null : f.min ?? 0;
   return out;
 }
 
@@ -448,6 +464,31 @@ function GalleryInput({ a11y, field: f, value, onChange }: { a11y: ControlProps;
       {value.length < f.max && (
         <Button variant="secondary" size="sm" {...(value.length === 0 ? a11y : {})} onClick={() => onChange([...value, { url: "", caption: "" }])}>
           <Plus className="h-4 w-4" aria-hidden="true" />Añadir imagen ({value.length}/{f.max})
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Pares nombre + nivel (idiomas), reordenables. */
+function PairsInput({ a11y, field: f, value, onChange }: { a11y: ControlProps; field: Extract<Field, { type: "pairs" }>; value: Pair[]; onChange: (v: Pair[]) => void }) {
+  const set = (i: number, patch: Partial<Pair>) => onChange(value.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+  return (
+    <div className="space-y-2">
+      {value.map((p, i) => (
+        <div key={i} className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-line p-2 sm:flex-row sm:items-center">
+          <input {...(i === 0 ? a11y : {})} aria-label={`Nombre ${i + 1}`} className="input h-9 text-sm sm:w-48" maxLength={f.nameMax}
+            placeholder={f.namePlaceholder} value={p.name} onChange={(e) => set(i, { name: e.target.value })} />
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            <input aria-label={`Nivel ${i + 1}`} className="input h-9 min-w-0 flex-1 text-sm" maxLength={f.levelMax} placeholder={f.levelPlaceholder}
+              value={p.level} onChange={(e) => set(i, { level: e.target.value })} />
+            <RowActions i={i} n={value.length} what="el elemento" onMove={(d) => onChange(move(value, i, d))} onRemove={() => onChange(value.filter((_, j) => j !== i))} />
+          </div>
+        </div>
+      ))}
+      {value.length < f.max && (
+        <Button variant="secondary" size="sm" {...(value.length === 0 ? a11y : {})} onClick={() => onChange([...value, { name: "", level: "" }])}>
+          <Plus className="h-4 w-4" aria-hidden="true" />{f.addLabel}
         </Button>
       )}
     </div>

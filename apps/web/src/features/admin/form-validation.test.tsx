@@ -87,3 +87,13 @@ describe("repositorios y galería del proyecto", () => {
     expect(validate(fields, { repositories: [1, 2, 3].map(() => ({ label: "", url: "https://g.com" })) }).repositories).toBe("Máximo 2");
   });
 });
+
+describe("idiomas (pares)", () => {
+  const fields: Field[] = [{ key: "languages", label: "Idiomas", type: "pairs", max: 2, nameMax: 10, levelMax: 5, namePlaceholder: "", levelPlaceholder: "", addLabel: "" }];
+  it("pide el nombre y respeta los máximos", () => {
+    expect(validate(fields, { languages: [{ name: "Inglés", level: "B1" }] })).toEqual({});
+    expect(validate(fields, { languages: [{ name: "Inglés", level: "" }, { name: " ", level: "B1" }] }).languages).toBe("Falta el nombre del n.º 2");
+    expect(validate(fields, { languages: [{ name: "Inglés", level: "Avanzado" }] }).languages).toBe("N.º 1: el nivel admite máximo 5 caracteres");
+    expect(validate(fields, { languages: [{ name: "a", level: "" }, { name: "b", level: "" }, { name: "c", level: "" }] }).languages).toBe("Máximo 2");
+  });
+});
