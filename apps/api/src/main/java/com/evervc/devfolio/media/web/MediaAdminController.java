@@ -2,16 +2,22 @@ package com.evervc.devfolio.media.web;
 
 import com.evervc.devfolio.media.MediaStorage;
 import com.evervc.devfolio.media.MediaStorage.StoredObject;
+import com.evervc.devfolio.media.application.MediaLibrary;
+import com.evervc.devfolio.media.application.MediaLibrary.DeleteResult;
+import com.evervc.devfolio.media.application.MediaLibrary.FileView;
 import com.evervc.devfolio.shared.web.BadRequestException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Map;
+import java.util.List;
 import java.util.Set;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Subida desde el editor (drag & drop). Solo imágenes y PDF (CV); 8 MB máx. Se valida la firma real del archivo. */
+/**
+ * Subida desde el editor (drag & drop). Solo imágenes y PDF (CV); 8 MB máx. Se valida la firma real del archivo.
+ * También la biblioteca de archivos: listar y borrar los que no se usan.
+ */
 @RestController
 @RequestMapping("/api/v1/admin/media")
 class MediaAdminController {
@@ -19,9 +25,11 @@ class MediaAdminController {
     private static final long MAX_BYTES = 8L * 1024 * 1024;
     private static final Set<String> ALLOWED = Set.of("image/png", "image/jpeg", "image/webp", "image/gif", "image/avif", "application/pdf");
     private final MediaStorage storage;
+    private final MediaLibrary library;
 
-    MediaAdminController(MediaStorage storage) {
+    MediaAdminController(MediaStorage storage, MediaLibrary library) {
         this.storage = storage;
+        this.library = library;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -34,12 +42,20 @@ class MediaAdminController {
         }
     }
 
-    @DeleteMapping
-    Map<String, Boolean> delete(@RequestParam String key) {
-        if (!key.startsWith("public/") || key.contains("..")) throw new BadRequestException("Clave inválida");
-        storage.delete(key);
-        return Map.of("deleted", true);
+    /** Biblioteca: todos los archivos con dónde se usa cada uno. */
+    @GetMapping
+    List<FileView> list() {
+        return library.list();
     }
+
+    /** Borra solo los que no se usan y tienen más de 24 h; el resto vuelve en {@code skipped} con el motivo. */
+    @PostMapping("/delete")
+    DeleteResult delete(@RequestBody DeleteRequest req) {
+        if (req == null || req.keys() == null || req.keys().isEmpty()) throw new BadRequestException("Indica qué archivos borrar");
+        return library.delete(req.keys());
+    }
+
+    record DeleteRequest(List<String> keys) {}
 
     /** No confiamos en el Content-Type del cliente: miramos los magic bytes. */
     static String sniff(MultipartFile file) throws IOException {
