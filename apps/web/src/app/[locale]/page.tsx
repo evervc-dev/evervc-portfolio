@@ -17,6 +17,7 @@ import { StackSection } from "@/features/portfolio/stack-section";
 import { PostCard } from "@/features/blog/post-card";
 import { CopyEmailButton, CvButton } from "@/features/portfolio/contact-actions";
 import { HashScroll } from "@/components/layout/hash-scroll";
+import { CopyButton } from "@/components/ui/copy-button";
 
 export const revalidate = 300;
 
@@ -183,7 +184,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                       <div className="min-w-0">
                         <p className="font-medium">{c.name}</p>
                         <p className="text-sm text-muted">{c.issuer}{c.issuedOn ? ` · ${formatMonthYear(c.issuedOn, locale)}` : ""}</p>
-                        {safeUrl(c.credentialUrl) && <a href={safeUrl(c.credentialUrl)!} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-primary hover:underline">{t("experience.credential")}</a>}
+                        {(safeUrl(c.credentialUrl) || c.credentialId) && (
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                            {safeUrl(c.credentialUrl) && <a href={safeUrl(c.credentialUrl)!} target="_blank" rel="noreferrer" className="text-primary hover:underline">{t("experience.credential")}</a>}
+                            {c.credentialId && (
+                              <span className="inline-flex min-w-0 items-center gap-1.5 text-muted">
+                                {t("experience.credentialId")}: <code className="truncate font-mono text-xs text-fg">{c.credentialId}</code>
+                                <CopyButton text={c.credentialId} label={t("experience.copyCredentialId")} className="h-7 w-7 shrink-0" />
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </li>
                   ))}

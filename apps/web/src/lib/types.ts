@@ -11,7 +11,7 @@ export interface ProjectDetail extends Omit<ProjectCard, "featured"> {
 /** `category` es el nombre del grupo editable en el panel ("lenguajes", "frameworks"…); la API ya las entrega en orden. */
 export interface Skill { name: string; category: string; level: number; icon: string | null }
 export interface Experience { company: string; role: string; description: string; startDate: string; endDate: string | null; location: string | null; tech: string[] }
-export interface Certification { name: string; issuer: string; issuedOn: string | null; credentialUrl: string | null }
+export interface Certification { name: string; issuer: string; issuedOn: string | null; credentialUrl: string | null; credentialId?: string | null }
 export interface Profile {
   fullName: string; headline: string; bio: string; location: string | null; contactEmail: string | null;
   avatarUrl: string | null; cvUrl: string; socials: Record<string, string>; availableForWork: boolean;

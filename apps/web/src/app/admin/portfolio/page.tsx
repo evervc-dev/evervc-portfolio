@@ -104,6 +104,8 @@ export default function PortfolioAdmin() {
             { key: "issuer", label: "Emisor", type: "text", required: true, maxLength: 120, placeholder: "Amazon Web Services" },
             { key: "issuedOn", label: "Fecha de emisión", type: "date" },
             { key: "credentialUrl", label: "URL de la credencial", type: "url", maxLength: 500, hint: "Enlace de verificación (Credly, Coursera…). Aparece como «Ver credencial»." },
+            { key: "credentialId", label: "ID de la credencial", type: "text", maxLength: 120, placeholder: "UC-1a2b3c4d",
+              hint: "Opcional. Úsalo cuando el enlace lleva a una página donde hay que escribir el ID: se muestra junto a «Ver credencial» con un botón para copiarlo." },
             { key: "displayOrder", label: "Orden", type: "number", hint: "0 o más. Menor = más arriba." },
           ]} />
       )}
