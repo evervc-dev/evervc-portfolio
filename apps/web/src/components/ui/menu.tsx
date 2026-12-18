@@ -1,10 +1,14 @@
 "use client";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export interface MenuItem { label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean; href?: string }
 
-/** Menú desplegable genérico: lo usan el split button, el kebab (⋮) y el meatballs (⋯). */
+/**
+ * Menú desplegable genérico: lo usan el split button, el kebab (⋮) y el meatballs (⋯).
+ * Se abre hacia abajo; si no cabe en la ventana (p. ej. en la última fila de una lista)
+ * y arriba hay más espacio, se abre hacia arriba.
+ */
 export function Menu({ trigger, items, align = "end", label }: {
   trigger: (props: { onClick: () => void; "aria-expanded": boolean; "aria-haspopup": "menu"; "aria-controls": string }) => ReactNode;
   items: MenuItem[]; align?: "start" | "end"; label: string;
@@ -12,6 +16,16 @@ export function Menu({ trigger, items, align = "end", label }: {
   const [open, setOpen] = useState(false);
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [up, setUp] = useState(false);
+  // Antes de pintar: mide el espacio libre y decide hacia dónde abrir (sin parpadeo)
+  useLayoutEffect(() => {
+    if (!open || !root.current || !panel.current) return;
+    const trigger = root.current.getBoundingClientRect();
+    const needed = panel.current.offsetHeight + 6 + 8;
+    const below = window.innerHeight - trigger.bottom;
+    setUp(below < needed && trigger.top > below);
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
@@ -26,8 +40,8 @@ export function Menu({ trigger, items, align = "end", label }: {
     <div ref={root} className="relative inline-flex">
       {trigger({ onClick: () => setOpen((o) => !o), "aria-expanded": open, "aria-haspopup": "menu", "aria-controls": id })}
       {open && (
-        <div id={id} role="menu" aria-label={label}
-             className={cn("absolute top-[calc(100%+6px)] z-50 min-w-48 rounded-[var(--radius-md)] border border-line bg-surface p-1 shadow-xl animate-fade-up", align === "end" ? "right-0" : "left-0")}>
+        <div ref={panel} id={id} role="menu" aria-label={label} data-placement={up ? "top" : "bottom"}
+             className={cn("absolute z-50", up ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]", "min-w-48 rounded-[var(--radius-md)] border border-line bg-surface p-1 shadow-xl animate-fade-up", align === "end" ? "right-0" : "left-0")}>
           {items.map((it) => {
             const cls = cn("flex w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-left text-sm hover:bg-surface-2 focus:bg-surface-2 focus:outline-none", it.danger && "text-danger");
             return it.href ? (
