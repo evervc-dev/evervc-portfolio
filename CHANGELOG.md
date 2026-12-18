@@ -4,6 +4,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.1.9] · 2026-12-18 (web 0.1.9 · api 0.1.6)
+
 ### Añadido
 - **Panel › Archivos:** biblioteca de todo lo subido a MinIO (vista previa, carpeta, tamaño, fecha) con el total ocupado. Cada archivo indica si se usa y dónde («Proyecto «x» · portada», «Perfil · CV»…), buscando su clave en todas las columnas de texto de las tablas de contenido. Se pueden borrar los no usados, de uno en uno o todos a la vez.
 - API: `GET /api/v1/admin/media` y `POST /api/v1/admin/media/delete`. El borrado se vuelve a comprobar en el servidor: salta lo que esté en uso, lo subido hace menos de 24 h (puede estar en un formulario sin guardar) y las claves inválidas, y devuelve el motivo.
