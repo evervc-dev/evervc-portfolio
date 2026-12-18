@@ -67,3 +67,23 @@ describe("FormField", () => {
     fireEvent.change(input, { target: { value: "x" } });
   });
 });
+
+describe("repositorios y galería del proyecto", () => {
+  const fields: Field[] = [
+    { key: "repositories", label: "Repositorios", type: "links", max: 2, addLabel: "Añadir" },
+    { key: "gallery", label: "Galería", type: "gallery", max: 2, folder: "gallery" },
+  ];
+  it("acepta listas vacías y válidas", () => {
+    expect(validate(fields, {})).toEqual({});
+    expect(validate(fields, { repositories: [{ label: "Repositorio Backend", url: "https://github.com/a/b" }], gallery: [{ url: "https://x.dev/1.png", caption: "" }] })).toEqual({});
+  });
+  it("señala la fila con problema", () => {
+    const e = validate(fields, {
+      repositories: [{ label: "", url: "https://github.com/a" }, { label: "Front", url: "github.com/b" }],
+      gallery: [{ url: "", caption: "" }],
+    });
+    expect(e.repositories).toMatch(/^N\.º 2: /);
+    expect(e.gallery).toBe("Falta subir la imagen 1");
+    expect(validate(fields, { repositories: [1, 2, 3].map(() => ({ label: "", url: "https://g.com" })) }).repositories).toBe("Máximo 2");
+  });
+});

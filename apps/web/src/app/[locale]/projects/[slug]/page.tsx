@@ -12,7 +12,8 @@ import { GithubIcon } from "@/components/brand/social-icons";
 import { Markdown } from "@/features/blog/markdown";
 import { i18nEnabled } from "@/i18n/routing";
 import { StatusBadge } from "@/features/portfolio/status-badge";
-import { Lightbox } from "@/components/ui/lightbox";
+import { ProjectGallery } from "@/features/portfolio/project-gallery";
+import { ProjectRepos } from "@/features/portfolio/project-repos";
 
 export const revalidate = 300;
 
@@ -40,10 +41,13 @@ export default async function ProjectPage({ params }: Props) {
   setRequestLocale(locale);
   const [p, t] = await Promise.all([api.project(slug, locale), getTranslations("projects")]);
   if (!p) notFound();
+  // La portada es la primera imagen (la que usan las tarjetas); la galería añade el resto
+  const images = [...(p.coverImageUrl ? [{ url: p.coverImageUrl, caption: "" }] : []), ...(p.gallery ?? [])];
+  const repos = p.repositories ?? [];
   return (
     <article>
-      {/* El título va sobre el fondo normal y la portada debajo, enmarcada como una ventana del navegador:
-          las portadas suelen ser capturas de la web (llenas de texto) y, como fondo, impedían leer el encabezado. */}
+      {/* El título va sobre el fondo normal y las imágenes debajo (una sola: enmarcada como ventana del navegador;
+          varias: galería). Las portadas suelen ser capturas de la web y, como fondo, impedían leer el encabezado. */}
       <header className="relative isolate overflow-hidden border-b border-line">
         <div className="bg-dots absolute inset-0 -z-10" aria-hidden="true" />
         <div className="container-grid gap-y-6 pt-16 pb-12 md:pt-24 md:pb-16">
@@ -54,24 +58,10 @@ export default async function ProjectPage({ params }: Props) {
             <p className="max-w-2xl text-lg text-muted">{p.summary}</p>
             <div className="flex flex-wrap gap-3 pt-2">
               {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer" className={buttonStyles({ variant: "primary" })}>{t("demo")}<ArrowUpRight className="h-4 w-4" aria-hidden="true" /></a>}
-              {p.repoUrl && <a href={p.repoUrl} target="_blank" rel="noreferrer" className={buttonStyles({ variant: "secondary" })}><GithubIcon className="h-4 w-4" />{t("code")}</a>}
+              <ProjectRepos repos={p.repositories ?? []} />
             </div>
           </div>
-          {p.coverImageUrl && (
-            <figure className="col-span-full mt-6">
-              <Lightbox src={p.coverImageUrl} alt={p.title} className="block w-full">
-                <span className="block overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface shadow-2xl shadow-black/20">
-                  <span className="flex h-9 items-center gap-1.5 border-b border-line bg-surface-2 px-4" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-line" /><span className="h-2.5 w-2.5 rounded-full bg-line" /><span className="h-2.5 w-2.5 rounded-full bg-line" />
-                    {host(p.liveUrl) && <span className="ml-3 truncate font-mono text-xs text-muted">{host(p.liveUrl)}</span>}
-                  </span>
-                  <span className="relative block aspect-[16/9] bg-surface-2">
-                    <SmartImage src={p.coverImageUrl} alt="" fill priority sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover object-top transition-transform duration-500 group-hover/lb:scale-[1.01]" />
-                  </span>
-                </span>
-              </Lightbox>
-            </figure>
-          )}
+          {images.length > 0 && <div className="col-span-full mt-6"><ProjectGallery images={images} title={p.title} host={host(p.liveUrl)} /></div>}
         </div>
       </header>
       <div className="container-grid gap-y-12 py-20">
@@ -83,6 +73,16 @@ export default async function ProjectPage({ params }: Props) {
           <div className="card sticky top-24 space-y-4 p-5">
             <h2 className="eyebrow">{t("stack")}</h2>
             <div className="flex flex-wrap gap-1.5">{p.techStack.map((s) => <Badge key={s} tone="brand">{s}</Badge>)}</div>
+            {repos.length > 1 && (
+              <>
+                <h2 className="eyebrow pt-2">{t("repositories")}</h2>
+                <ul className="space-y-1">
+                  {repos.map((r) => (
+                    <li key={r.url}><a href={r.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm hover:text-primary"><GithubIcon className="h-4 w-4 shrink-0" />{r.label || t("code")}</a></li>
+                  ))}
+                </ul>
+              </>
+            )}
             <p className="font-mono text-xs text-muted">{t("updated", { date: formatDate(p.updatedAt, locale) })}</p>
           </div>
         </aside>
