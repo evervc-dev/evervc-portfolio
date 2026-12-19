@@ -34,6 +34,7 @@ src/
 | WEB-FR-09 | SEO: `sitemap.xml`, `robots.txt`, RSS por idioma, JSON-LD `Person` (portada) y `BlogPosting`, imágenes OG generadas para portada, proyectos y artículos (`summary_large_image`), título/descripción desde el perfil, canonical, 404 de marca con `noindex` | smoke |
 | WEB-FR-10 | Estado de proyectos en vivo: en público solo se muestra "En línea" (UP); los demás estados quedan en la API | `status-badge` |
 | WEB-FR-11 | Header mínimo (logo, 4 enlaces: Sobre mí · Proyectos · Blog · Contacto, ⌘K, tema; idioma solo con la traducción activa). Menús: hamburguesa con *bento* de accesos rápidos (IA, buscar, terminal, contacto, RSS, código) en móvil, *meatballs* ⋯ (compartir), *doner* (tags en móvil), *kebab* ⋮ (admin) | capturas · smoke |
+| WEB-FR-12 | Aviso de privacidad en `/[locale]/privacy`: el Markdown de Ajustes del sitio (`privacyMd`, con `{name}` y `{email}`) o el aviso por defecto de `features/legal/privacy.ts`, que describe el tratamiento real (contacto 1 año sin IP, auditoría del chat 180 días, hash de visitante diario, correo de recomendaciones nunca público, sin cookies de seguimiento → sin banner). Enlazado desde el pie, la nota del formulario de contacto y el consentimiento de las invitaciones. **Si cambia el tratamiento de datos, actualizar ese texto.** | `privacy.test.ts` |
 
 ## Requisitos no funcionales
 

@@ -12,6 +12,7 @@ const SECTIONS: FormSection[] = [
   { id: "seo", title: "Buscadores y redes", description: "Cómo aparece el sitio en Google y al compartir el enlace." },
   { id: "footer", title: "Pie de página" },
   { id: "assistant", title: "Asistente IA", description: "Cómo responde el chat a los visitantes." },
+  { id: "privacy", title: "Privacidad", description: "El aviso de privacidad (/privacy), enlazado desde el pie y los formularios." },
 ];
 
 const LABELS = { about: "Sobre mí", projects: "Proyectos", stack: "Stack", experience: "Experiencia y formación", recommendations: "Recomendaciones", blog: "Blog" };
@@ -53,6 +54,10 @@ const FIELDS: Field[] = [
   { key: "assistantInstructions", section: "assistant", label: "Indicaciones extra", type: "textarea", maxLength: 600,
     placeholder: "Si preguntan por disponibilidad, indica que busco empleo presencial o híbrido en San Salvador.",
     hint: "Opcional, máx. 600 caracteres. Se añaden a sus reglas; nunca le permiten inventar datos ni salirse de tu portafolio." },
+
+  { key: "privacyMd", section: "privacy", label: "Aviso de privacidad (Markdown)", type: "localized", multiline: true, rows: 14, maxLength: 20000,
+    placeholder: "Vacío = el aviso por defecto, que ya describe cómo trata los datos este sitio.",
+    hint: <>Déjalo vacío salvo que quieras otro texto: el de por defecto se mantiene al día con el código. Míralo en <a href="/es/privacy" target="_blank" rel="noopener" className="text-primary underline">/es/privacy</a>. Usa {"{name}"} y {"{email}"} para tu nombre y correo del Perfil.</> },
 ];
 
 export default function SiteSettingsAdmin() {
@@ -62,7 +67,7 @@ export default function SiteSettingsAdmin() {
       <PageTitle title="Ajustes del sitio" subtitle="Textos, secciones, buscadores y asistente. Lo que dejes vacío usa el texto por defecto." />
       <Suspense>
         <ResourceManager path="site" base="/admin" single title="Ajustes del sitio" singular="Ajustes" icon={<Settings2 />} sections={SECTIONS}
-          describe={() => ({ primary: "Ajustes del sitio", secondary: "Portada, títulos, contacto, buscadores, pie y asistente IA" })}
+          describe={() => ({ primary: "Ajustes del sitio", secondary: "Portada, títulos, contacto, buscadores, pie, asistente IA y privacidad" })}
           defaults={{}} fields={FIELDS} />
       </Suspense>
     </>

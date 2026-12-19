@@ -19,5 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = (posts ?? [])
     .filter((p) => (activeLocales as readonly string[]).includes(p.locale))
     .map((p) => ({ url: `${env.siteUrl}/${p.locale}/blog/${p.slug}`, lastModified: p.updatedAt, priority: 0.7 }));
-  return [...statics, ...projects, ...articles];
+  const legal = activeLocales.map((l) => ({ url: `${env.siteUrl}/${l}/privacy`, changeFrequency: "yearly" as const, priority: 0.2 }));
+  return [...statics, ...projects, ...articles, ...legal];
 }
