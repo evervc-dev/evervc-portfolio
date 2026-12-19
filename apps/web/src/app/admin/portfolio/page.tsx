@@ -180,7 +180,7 @@ function PortfolioTabs() {
               hint: "Opcional: más pantallas relevantes (panel, móvil, flujo clave…), en el orden en que quieres mostrarlas tras la portada. En la web se ven en mosaico y se recorren en el visor con ← →." },
             { key: "status", section: "publish", half: true, label: "Estado de publicación", type: "select", required: true, options: [{ value: "DRAFT", label: "Borrador (DRAFT)" }, { value: "PUBLISHED", label: "Publicado (PUBLISHED)" }, { value: "ARCHIVED", label: "Archivado (ARCHIVED)" }], hint: "Solo los publicados se ven en la web y los conoce el asistente IA." },
             { key: "displayOrder", section: "publish", half: true, label: "Orden", type: "number", hint: "0 o más. Menor = más arriba." },
-            { key: "featured", section: "publish", label: "Destacado en la portada", type: "toggle", hint: "Aparece en la sección Proyectos del inicio (el primero, en grande)." },
+            { key: "featured", section: "publish", label: "Destacado en la portada", type: "toggle", hint: "Aparece en la sección Proyectos del inicio. Si es el único destacado, se muestra a todo el ancho." },
           ]} />
       )}
       {tab === "skills" && <StackAdmin />}
