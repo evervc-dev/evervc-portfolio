@@ -40,7 +40,10 @@ class ApiFlowIT {
         mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@evervc.dev\",\"password\":\"nope-nope-nope\"}"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("Credenciales inválidas"));
+                .andExpect(jsonPath("$.error").value("Credenciales inválidas"))
+                // Cabeceras de seguridad también sobre http (detrás del túnel la API nunca ve https)
+                .andExpect(header().string("Strict-Transport-Security", "max-age=31536000"))
+                .andExpect(header().string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"));
     }
 
     @Test @Order(2)
@@ -247,6 +250,168 @@ class ApiFlowIT {
                                  "repositories":[{"label":"Back","url":"github.com/a"}]}"""))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.errors['repositories[0].url']").value("Debe ser una URL completa que empiece por https://"));
+    }
+
+    @Test @Order(22)
+    void recruiterDataIsEditableAndPublic() throws Exception {
+        String admin = "/api/v1/admin/portfolio/";
+        mvc.perform(post(admin + "projects").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"title":{"es":"Equipo"},"summary":{"es":"x"},"category":"Web","status":"PUBLISHED","featured":false,"displayOrder":0,
+                         "myRole":{"es":"Backend developer"},"contributionMd":{"es":"Diseñé la API"},"teamSize":5,
+                         "startedOn":"2025-02-01","stage":"IN_PROGRESS"}"""))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/public/projects/equipo?locale=es"))
+                .andExpect(jsonPath("$.myRole").value("Backend developer"))
+                .andExpect(jsonPath("$.contributionMd").value("Diseñé la API"))
+                .andExpect(jsonPath("$.teamSize").value(5))
+                .andExpect(jsonPath("$.stage").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.endedOn").doesNotExist());
+        mvc.perform(post(admin + "projects").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"title":{"es":"Fechas malas"},"summary":{"es":"x"},"category":"Web","status":"DRAFT","featured":false,"displayOrder":0,
+                         "teamSize":0,"startedOn":"2025-02-01","endedOn":"2024-01-01"}"""))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.teamSize").exists());
+
+        mvc.perform(post(admin + "education").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"institution":"Universidad de El Salvador","degree":{"es":"Ingeniería de Sistemas"},"startDate":"2020-02-01","displayOrder":0}"""))
+                .andExpect(status().isOk());
+        mvc.perform(post(admin + "recommendations").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"authorName":"Ana López","authorTitle":"Docente","relationship":"TEACHER","quote":{"es":"Muy responsable"},"visible":true,"displayOrder":0}"""))
+                .andExpect(status().isOk());
+        mvc.perform(post(admin + "recommendations").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"authorName":"Oculta","relationship":"CLIENT","quote":{"es":"No publicar"},"visible":false,"displayOrder":1}"""))
+                .andExpect(status().isOk());
+        mvc.perform(post(admin + "experiences").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"company":"UES","role":{"es":"Instructor"},"startDate":"2024-01-01","kind":"VOLUNTEER","displayOrder":9}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("VOLUNTEER"));
+
+        mvc.perform(get("/api/v1/public/portfolio?locale=es"))
+                .andExpect(jsonPath("$.education[0].degree").value("Ingeniería de Sistemas"))
+                .andExpect(jsonPath("$.recommendations.length()").value(1))
+                .andExpect(jsonPath("$.recommendations[0].relationship").value("TEACHER"))
+                .andExpect(jsonPath("$.experience[?(@.company == 'UES')].kind").value("VOLUNTEER"))
+                .andExpect(jsonPath("$.skills[0].level").doesNotExist());
+    }
+
+    @Test @Order(23)
+    void siteSettingsAreEditableAndPublicFallsBackToNull() throws Exception {
+        mvc.perform(get("/api/v1/public/site?locale=es"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sections.length()").value(6))
+                .andExpect(jsonPath("$.texts.projects.title").doesNotExist())
+                .andExpect(jsonPath("$.availableLabel").doesNotExist());
+
+        mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"sourceUrl":"github.com/sin-esquema","projectsTitle":{"es":"%s"}}""".formatted("x".repeat(121))))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.sourceUrl").exists())
+                .andExpect(jsonPath("$.errors.projectsTitle").value("Máximo 120 caracteres"));
+
+        mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"availableLabel":{"es":"Abierto a oportunidades laborales"},"projectsTitle":{"es":"Lo que he construido"},
+                         "sections":[{"key":"blog","visible":false},{"key":"projects","visible":true},{"key":"inventada","visible":true},{"key":"blog","visible":true}],
+                         "assistantTone":"FORMAL","assistantInstructions":"Menciona que busca empleo en San Salvador.","siteName":"  evervc.dev  "}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.siteName").value("evervc.dev"))
+                .andExpect(jsonPath("$.sections.length()").value(6))
+                .andExpect(jsonPath("$.sections[0].key").value("blog"))
+                .andExpect(jsonPath("$.sections[0].visible").value(false))
+                .andExpect(jsonPath("$.sections[1].key").value("projects"))
+                .andExpect(jsonPath("$.sections[2].key").value("about"));
+
+        mvc.perform(get("/api/v1/public/site?locale=en"))
+                .andExpect(jsonPath("$.availableLabel").value("Abierto a oportunidades laborales"))
+                .andExpect(jsonPath("$.texts.projects.title").value("Lo que he construido"))
+                .andExpect(jsonPath("$.assistantInstructions").doesNotExist());
+
+        // Volver a los valores por defecto para no afectar a otras pruebas
+        mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test @Order(24)
+    void contactMessagesReachTheInbox() throws Exception {
+        String json = """
+                {"name":"Ana Recruiter","email":"Ana@Empresa.com","reason":"JOB","message":"Hola, tenemos una vacante para ti.","locale":"es"}""";
+        mvc.perform(post("/api/v1/public/contact").contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isAccepted());
+        // Bot: el campo trampa viene relleno → responde igual, pero no se guarda
+        mvc.perform(post("/api/v1/public/contact").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name":"Bot","email":"bot@spam.io","message":"Compra seguidores baratos ya","website":"http://spam.io"}"""))
+                .andExpect(status().isAccepted());
+        mvc.perform(post("/api/v1/public/contact").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name":"","email":"no-es-correo","message":"corto"}"""))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.name").exists()).andExpect(jsonPath("$.errors.email").exists()).andExpect(jsonPath("$.errors.message").exists());
+
+        String list = mvc.perform(get("/api/v1/admin/contact").cookie(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].email").value("ana@empresa.com"))
+                .andExpect(jsonPath("$[0].readAt").doesNotExist())
+                .andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/v1/admin/contact/unread").cookie(session)).andExpect(jsonPath("$.unread").value(1));
+        String id = field(list, "id");
+        mvc.perform(put("/api/v1/admin/contact/" + id + "/read").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("{\"read\":true}"))
+                .andExpect(jsonPath("$.readAt").exists());
+        mvc.perform(get("/api/v1/admin/contact/unread").cookie(session)).andExpect(jsonPath("$.unread").value(0));
+        mvc.perform(get("/api/v1/admin/contact")).andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/v1/admin/contact/" + id).cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNoContent());
+    }
+
+    @Test @Order(25)
+    void recommendationInviteIsSingleUseAndNeedsApproval() throws Exception {
+        String admin = "/api/v1/admin/portfolio/";
+        String created = mvc.perform(post(admin + "recommendation-invites").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"recipientName\":\"Prof. Marta\",\"message\":\"¿Me ayudas con una recomendación?\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.invite.state").value("ACTIVE"))
+                .andReturn().getResponse().getContentAsString();
+        String token = field(created, "token");
+        assertThat(token).hasSizeGreaterThanOrEqualTo(40);
+        // El token nunca vuelve a salir en el listado
+        mvc.perform(get(admin + "recommendation-invites").cookie(session))
+                .andExpect(jsonPath("$[0].recipientName").value("Prof. Marta"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(token))));
+
+        String pub = "/api/v1/public/recommendation-invites/";
+        mvc.perform(get(pub + "no-existe")).andExpect(status().isNotFound());
+        mvc.perform(get(pub + token)).andExpect(status().isOk()).andExpect(jsonPath("$.recipientName").value("Prof. Marta"));
+
+        String body = """
+                {"authorName":"Marta López","authorTitle":"Docente","authorOrg":"Universidad","relationship":"TEACHER",
+                 "quote":"Fue un estudiante constante y curioso, siempre dispuesto a ayudar al equipo.","authorEmail":"marta@uni.edu","consent":%s}""";
+        mvc.perform(post(pub + token).contentType(MediaType.APPLICATION_JSON).content(body.formatted("false")))
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.errors.consent").exists());
+        mvc.perform(post(pub + token).contentType(MediaType.APPLICATION_JSON).content(body.formatted("true"))).andExpect(status().isAccepted());
+        // Un solo uso
+        mvc.perform(post(pub + token).contentType(MediaType.APPLICATION_JSON).content(body.formatted("true"))).andExpect(status().isGone());
+        mvc.perform(get(pub + token)).andExpect(status().isGone());
+
+        // Pendiente: no es pública hasta aprobarla
+        mvc.perform(get("/api/v1/public/portfolio?locale=es"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Marta López"))));
+        String recs = mvc.perform(get(admin + "recommendations").cookie(session)).andReturn().getResponse().getContentAsString();
+        String q = "$[?(@.authorName == 'Marta López')]";
+        java.util.List<String> statuses = com.jayway.jsonpath.JsonPath.read(recs, q + ".status");
+        java.util.List<String> origins = com.jayway.jsonpath.JsonPath.read(recs, q + ".origin");
+        java.util.List<String> emails = com.jayway.jsonpath.JsonPath.read(recs, q + ".authorEmail");
+        assertThat(statuses).containsExactly("PENDING");
+        assertThat(origins).containsExactly("INVITE");
+        assertThat(emails).containsExactly("marta@uni.edu");
+        String recId = com.jayway.jsonpath.JsonPath.<java.util.List<String>>read(recs, q + ".id").getFirst();
+
+        // El dueño no puede cambiar su texto
+        mvc.perform(put(admin + "recommendations/" + recId).cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"authorName":"Marta López","relationship":"TEACHER","quote":{"es":"Texto cambiado por el dueño"},"visible":true,"displayOrder":0}"""))
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.errors.quote").exists());
+
+        mvc.perform(post(admin + "recommendations/" + recId + "/approve").cookie(session).header("X-Evervc-Admin", "1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED")).andExpect(jsonPath("$.visible").value(true));
+        mvc.perform(get("/api/v1/public/portfolio?locale=es"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Marta López")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("marta@uni.edu"))));
+        mvc.perform(delete(admin + "recommendations/" + recId).cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNoContent());
     }
 
     private static String field(String json, String name) {

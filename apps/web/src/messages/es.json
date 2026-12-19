@@ -84,6 +84,20 @@
       "prev": "Imagen anterior",
       "next": "Imagen siguiente",
       "close": "Cerrar"
+    },
+    "myRole": "Mi rol",
+    "team": "Equipo",
+    "teamSolo": "Proyecto individual",
+    "teamOf": "{n} personas",
+    "period": "Periodo",
+    "stage": "Estado",
+    "contribution": "Mi aporte",
+    "ongoing": "Actualidad",
+    "stages": {
+      "IN_PROGRESS": "En desarrollo",
+      "COMPLETED": "Terminado",
+      "MAINTAINED": "En mantenimiento",
+      "PAUSED": "Pausado"
     }
   },
   "experience": {
@@ -95,7 +109,16 @@
     "credentialId": "ID",
     "copyCredentialId": "Copiar el ID de la credencial",
     "emptyTitle": "Experiencia en camino",
-    "emptyBody": "Esta sección se está completando."
+    "emptyBody": "Esta sección se está completando.",
+    "education": "Formación",
+    "inProgress": "En curso",
+    "kinds": {
+      "JOB": "Empleo",
+      "INTERNSHIP": "Prácticas",
+      "FREELANCE": "Freelance",
+      "ACADEMIC": "Proyecto académico",
+      "VOLUNTEER": "Voluntariado"
+    }
   },
   "blog": {
     "eyebrow": "Blog",
@@ -180,7 +203,8 @@
     "navigation": "Navegación",
     "contact": "Contacto",
     "rights": "© {year} {name}. Todos los derechos reservados.",
-    "rss": "RSS del blog"
+    "rss": "RSS del blog",
+    "privacy": "Aviso de privacidad"
   },
   "notFound": {
     "title": "Esta ruta no existe",
@@ -194,6 +218,97 @@
     "title": "Hola, soy {name}",
     "cv": "Descargar CV",
     "photoAlt": "Foto de {name}",
-    "location": "Ubicación"
+    "location": "Ubicación",
+    "languages": "Idiomas"
+  },
+  "recommendations": {
+    "eyebrow": "Recomendaciones",
+    "title": "Lo que dicen quienes han trabajado conmigo",
+    "source": "Ver original",
+    "relationships": {
+      "TEACHER": "Docente",
+      "MANAGER": "Jefe",
+      "COLLEAGUE": "Compañero de trabajo",
+      "CLASSMATE": "Compañero de estudios",
+      "CLIENT": "Cliente",
+      "OTHER": ""
+    }
+  },
+  "contactForm": {
+    "title": "Envíame un mensaje",
+    "name": "Nombre",
+    "email": "Correo",
+    "reason": "Motivo",
+    "reasons": {
+      "JOB": "Oferta de empleo",
+      "FREELANCE": "Proyecto freelance",
+      "COLLAB": "Colaboración",
+      "OTHER": "Otro"
+    },
+    "message": "Mensaje",
+    "messagePlaceholder": "Cuéntame en qué puedo ayudarte…",
+    "send": "Enviar mensaje",
+    "sending": "Enviando…",
+    "privacy": "Solo uso tus datos para responderte; el mensaje se borra al cumplir un año. <link>Aviso de privacidad</link>.",
+    "sentTitle": "¡Mensaje enviado!",
+    "sentBody": "Gracias, {name}. Te responderé a {email} lo antes posible.",
+    "another": "Enviar otro",
+    "errors": {
+      "generic": "No se pudo enviar. Inténtalo de nuevo o escríbeme por correo.",
+      "rateLimited": "Ya enviaste varios mensajes. Intenta de nuevo en un rato.",
+      "required": "Este campo es obligatorio",
+      "email": "Escribe un correo válido",
+      "short": "Escribe al menos 10 caracteres"
+    }
+  },
+  "invite": {
+    "metaTitle": "Escribir una recomendación",
+    "eyebrow": "Recomendación",
+    "title": "Hola, {recipient}",
+    "intro": "{owner} te pidió una recomendación para su portafolio. Solo te tomará unos minutos.",
+    "from": "Mensaje de {owner}",
+    "authorName": "Tu nombre",
+    "authorTitle": "Tu cargo",
+    "authorTitlePlaceholder": "Docente de Programación",
+    "authorOrg": "Organización",
+    "authorOrgPlaceholder": "Universidad, empresa…",
+    "relationship": "¿Cómo se conocen?",
+    "relationships": {
+      "TEACHER": "Fui su docente",
+      "MANAGER": "Fui su jefe o jefa",
+      "COLLEAGUE": "Trabajamos juntos",
+      "CLASSMATE": "Estudiamos juntos",
+      "CLIENT": "Fui su cliente",
+      "OTHER": "Otra relación"
+    },
+    "quote": "Tu recomendación",
+    "quotePlaceholder": "Qué destacarías de su trabajo, su forma de aprender o de trabajar en equipo…",
+    "quoteHint": "Entre 40 y 1500 caracteres. Se publicará tal como la escribas.",
+    "authorEmail": "Tu correo",
+    "authorEmailHint": "No se publica: solo sirve para confirmar contigo si hace falta.",
+    "sourceUrl": "Tu perfil de LinkedIn (opcional)",
+    "consent": "Acepto que esta recomendación, mi nombre, cargo y organización se publiquen en el portafolio de {owner}. Puedo pedir que se retire en cualquier momento. <link>Aviso de privacidad</link>.",
+    "send": "Enviar recomendación",
+    "sending": "Enviando…",
+    "expires": "Este enlace es personal y de un solo uso; caduca el {date}.",
+    "sentTitle": "¡Gracias!",
+    "sentBody": "Tu recomendación llegó. {owner} la revisará antes de publicarla.",
+    "invalidTitle": "Enlace no disponible",
+    "loading": "Cargando…",
+    "errors": {
+      "generic": "No se pudo enviar. Inténtalo de nuevo en un momento.",
+      "required": "Este campo es obligatorio",
+      "email": "Escribe un correo válido",
+      "quote": "Escribe entre 40 y 1500 caracteres",
+      "url": "Debe ser una URL completa que empiece por https://",
+      "consent": "Necesitamos tu permiso para publicarla",
+      "relationship": "Elige una opción"
+    }
+  },
+  "privacy": {
+    "eyebrow": "Legal",
+    "title": "Aviso de privacidad",
+    "description": "Qué datos se guardan, para qué y por cuánto tiempo. Sin cookies de seguimiento.",
+    "link": "Aviso de privacidad"
   }
 }

@@ -38,7 +38,13 @@ Marca: logo **Prompt** `[Λ_` y paleta **Mist** (ver `docs/design/brand.md`). To
 - Movimiento 150–250 ms, solo para explicar un cambio; respetar `prefers-reduced-motion`.
 - Estados vacíos con una acción útil; skeletons con la forma real; errores que digan qué hacer.
 
-## 7. Checklist antes de entregar
+## 7. Formularios del panel
+- Hasta ~8 campos: modal. Más: pantalla completa con **secciones** (`sections` en `ResourceManager`), ligada a la URL para que «Atrás» la cierre.
+- Una columna de lectura; solo comparten fila los pares (`half`: inicio/fin, equipo/estado).
+- Escritorio: índice lateral con errores por sección. Móvil: un paso por sección con barra tocable; al editar «Guardar» siempre visible.
+- Un solo «Guardar» visible (barra inferior fija) y aviso de cambios sin guardar.
+
+## 8. Checklist antes de entregar
 1. ¿Cuál es el foco de cada vista? ¿Hay un solo CTA primario?
 2. ¿Sobra algún elemento? Quítalo y mira si se echa de menos.
 3. ¿Teal ≤ 10 %? ¿Contraste AA en claro y oscuro?

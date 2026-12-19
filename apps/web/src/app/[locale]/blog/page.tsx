@@ -17,8 +17,8 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ tag?
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "blog" });
-  return { title: t("title"), description: t("subtitle"), alternates: { canonical: `/${locale}/blog`, ...(i18nEnabled && { languages: { es: "/es/blog", en: "/en/blog" } }), types: { "application/rss+xml": `/${locale}/blog/rss.xml` } } };
+  const [t, site] = await Promise.all([getTranslations({ locale, namespace: "blog" }), api.site(locale)]);
+  return { title: site?.texts?.blog?.title || t("title"), description: site?.texts?.blog?.subtitle || t("subtitle"), alternates: { canonical: `/${locale}/blog`, ...(i18nEnabled && { languages: { es: "/es/blog", en: "/en/blog" } }), types: { "application/rss+xml": `/${locale}/blog/rss.xml` } } };
 }
 
 export default async function BlogPage({ params, searchParams }: Props) {
@@ -27,7 +27,8 @@ export default async function BlogPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("blog");
   const current = Math.max(0, Number(page ?? 0) || 0);
-  const [posts, tags] = await Promise.all([api.posts(locale, { tag, page: current }), api.tags(locale)]);
+  const [posts, tags, site] = await Promise.all([api.posts(locale, { tag, page: current }), api.tags(locale), api.site(locale)]);
+  const texts = site?.texts?.blog;
   const qs = (p: number) => `/blog?${new URLSearchParams({ ...(tag ? { tag } : {}), page: String(p) })}`;
 
   return (
@@ -36,8 +37,8 @@ export default async function BlogPage({ params, searchParams }: Props) {
         <header className="col-span-full mb-6 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl space-y-3">
             <p className="eyebrow">{t("eyebrow")}</p>
-            <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">{t("title")}</h1>
-            <p className="text-lg text-muted">{t("subtitle")}</p>
+            <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">{texts?.title || t("title")}</h1>
+            <p className="text-lg text-muted">{texts?.subtitle || t("subtitle")}</p>
           </div>
           <TagFilter tags={tags ?? []} current={tag} />
         </header>

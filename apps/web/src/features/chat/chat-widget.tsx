@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUp, Bot, FileText, FolderGit2, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUp, Award, Bot, BriefcaseBusiness, FileText, FolderGit2, GraduationCap, Layers, MessageSquareQuote, RotateCcw, Sparkles, UserRound, X, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
@@ -9,11 +9,22 @@ import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useUi } from "@/components/layout/ui-store";
+import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
-import { getTurnstileToken } from "./turnstile";
+import { getTurnstileToken } from "@/lib/turnstile";
+import type { ChatSource } from "@/lib/types";
 import { useChat, type ChatMessage } from "./use-chat";
 
+/** En páginas de una sola tarea (escribir una recomendación) el asistente no se muestra: no compite con el formulario. */
+const HIDDEN_ON = ["/recommend/"];
+
 export function ChatWidget() {
+  const pathname = usePathname();
+  if (HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
+  return <ChatWidgetInner />;
+}
+
+function ChatWidgetInner() {
   const t = useTranslations("chat");
   const locale = useLocale();
   const { panel, chatSeed, openChat, close } = useUi();
@@ -154,10 +165,10 @@ function Bubble({ m, thinking, sourcesLabel }: { m: ChatMessage; thinking: strin
           <p className="eyebrow">{sourcesLabel}</p>
           <ol className="flex flex-wrap gap-1.5">
             {m.sources.map((s, i) => (
-              <li key={s.url}>
+              <li key={`${i}-${s.url}`}>
                 <a href={s.url} className="inline-flex max-w-[260px] items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs hover:border-primary/50">
                   <Badge tone="brand" className="px-1.5 py-0 font-mono">{i + 1}</Badge>
-                  {s.type === "POST" ? <FileText className="h-3 w-3 shrink-0" aria-hidden="true" /> : <FolderGit2 className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                  <SourceIcon type={s.type} />
                   <span className="truncate">{s.title}</span>
                 </a>
               </li>
@@ -167,4 +178,20 @@ function Bubble({ m, thinking, sourcesLabel }: { m: ChatMessage; thinking: strin
       )}
     </div>
   );
+}
+
+const SOURCE_ICONS: Record<ChatSource["type"], LucideIcon> = {
+  POST: FileText,
+  PROJECT: FolderGit2,
+  PROFILE: UserRound,
+  EXPERIENCE: BriefcaseBusiness,
+  CERTIFICATION: Award,
+  SKILLS: Layers,
+  EDUCATION: GraduationCap,
+  RECOMMENDATION: MessageSquareQuote,
+};
+
+function SourceIcon({ type }: { type: ChatSource["type"] }) {
+  const Icon = SOURCE_ICONS[type] ?? FileText;
+  return <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />;
 }

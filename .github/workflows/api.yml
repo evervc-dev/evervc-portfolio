@@ -25,6 +25,8 @@ jobs:
   test:
     name: Tests (unit + modulith + integración con Testcontainers)
     runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -32,6 +34,21 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+      # cache: maven guarda ~/.m2/repository pero no la distribución de Maven que baja ./mvnw (~/.m2/wrapper):
+      # esa descarga de Maven Central era la que fallaba con 429
+      - name: Caché del Maven Wrapper
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('apps/api/.mvn/wrapper/maven-wrapper.properties') }}
+      # Docker Hub con usuario: evita el límite anónimo (429) al bajar imágenes base, buildkit y las de Testcontainers.
+      # Opcional: sin los secretos DOCKERHUB_USERNAME / DOCKERHUB_TOKEN se salta y se baja como anónimo.
+      - name: Login en Docker Hub (opcional)
+        if: env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Verificar versión SemVer
         run: |
           V=$(./mvnw -q help:evaluate -Dexpression=project.version -DforceStdout)
@@ -60,8 +77,18 @@ jobs:
       packages: write
     outputs:
       version: ${{ steps.meta.outputs.version }}
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@v7
+      # Docker Hub con usuario: evita el límite anónimo (429) al bajar imágenes base, buildkit y las de Testcontainers.
+      # Opcional: sin los secretos DOCKERHUB_USERNAME / DOCKERHUB_TOKEN se salta y se baja como anónimo.
+      - name: Login en Docker Hub (opcional)
+        if: env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:

@@ -6,6 +6,7 @@ import com.evervc.devfolio.portfolio.domain.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -58,6 +59,17 @@ class PortfolioAdminController {
     @PutMapping("/certifications/{id}") Certification updateCert(@PathVariable UUID id, @Valid @RequestBody CertificationCommand c) { return service.saveCertification(id, c); }
     @DeleteMapping("/certifications/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteCert(@PathVariable UUID id) { service.deleteCertification(id); }
 
+    @GetMapping("/education") List<Education> education() { return service.education(); }
+    @PostMapping("/education") Education createEdu(@Valid @RequestBody EducationCommand c) { return service.saveEducation(null, c); }
+    @PutMapping("/education/{id}") Education updateEdu(@PathVariable UUID id, @Valid @RequestBody EducationCommand c) { return service.saveEducation(id, c); }
+    @DeleteMapping("/education/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteEdu(@PathVariable UUID id) { service.deleteEducation(id); }
+
+    @GetMapping("/recommendations") List<Recommendation> recommendations() { return service.recommendations(); }
+    @PostMapping("/recommendations") Recommendation createRec(@Valid @RequestBody RecommendationCommand c) { return service.saveRecommendation(null, c); }
+    @PutMapping("/recommendations/{id}") Recommendation updateRec(@PathVariable UUID id, @Valid @RequestBody RecommendationCommand c) { return service.saveRecommendation(id, c); }
+    @PostMapping("/recommendations/{id}/approve") Recommendation approveRec(@PathVariable UUID id) { return service.approveRecommendation(id); }
+    @DeleteMapping("/recommendations/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void deleteRec(@PathVariable UUID id) { service.deleteRecommendation(id); }
+
     @GetMapping("/profile") Profile profile() { return service.profile(); }
     @PutMapping("/profile") Profile saveProfile(@Valid @RequestBody ProfileCommand c) { return service.saveProfile(c); }
 
@@ -75,11 +87,15 @@ class PortfolioAdminController {
             @NotBlank(message = "Escribe la categoría") @Size(max = 40, message = "Máximo 40 caracteres") String category,
             boolean featured,
             @Min(value = 0, message = "No puede ser negativo") int displayOrder,
-            @NotNull(message = "Elige el estado") com.evervc.devfolio.portfolio.ContentStatus status) {
+            @NotNull(message = "Elige el estado") com.evervc.devfolio.portfolio.ContentStatus status,
+            java.util.Map<String, String> myRole, java.util.Map<String, String> contributionMd,
+            @Min(value = 1, message = "Mínimo 1 (proyecto individual)") @Max(value = 500, message = "Máximo 500") Integer teamSize,
+            java.time.LocalDate startedOn, java.time.LocalDate endedOn, ProjectStage stage) {
         ProjectCommand toCommand() {
             return new ProjectCommand(slug, title, summary, architectureMd, challengesMd,
                     repositories == null ? List.of() : repositories, gallery == null ? List.of() : gallery, liveUrl, healthUrl,
-                    coverImageUrl, techStack == null ? List.of() : techStack, category, featured, displayOrder, status);
+                    coverImageUrl, techStack == null ? List.of() : techStack, category, featured, displayOrder, status,
+                    myRole, contributionMd, teamSize, startedOn, endedOn, stage);
         }
     }
 }

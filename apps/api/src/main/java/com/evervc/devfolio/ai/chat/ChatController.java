@@ -1,7 +1,7 @@
 package com.evervc.devfolio.ai.chat;
 
 import com.evervc.devfolio.ai.guard.ChatGuard;
-import com.evervc.devfolio.ai.guard.TurnstileVerifier;
+import com.evervc.devfolio.shared.security.TurnstileVerifier;
 import com.evervc.devfolio.shared.security.VisitorHasher;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;

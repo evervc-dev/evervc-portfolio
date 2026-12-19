@@ -12,6 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Stepper } from "@/components/ui/stepper";
 import { adminFetch, ApiError, json } from "@/features/admin/admin-api";
 
+// Sin JIT: Zod no prueba `new Function` (la CSP lo reportaría como violación aunque lo capture)
+z.config({ jitless: true });
+
 const credentials = z.object({ email: z.email("Correo inválido"), password: z.string().min(1, "Requerido") });
 const codeSchema = z.object({ code: z.string().regex(/^\d{6}$/, "6 dígitos") });
 

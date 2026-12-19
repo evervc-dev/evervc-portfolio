@@ -54,8 +54,18 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@v7
+      # Docker Hub con usuario: evita el límite anónimo (429) al bajar imágenes base, buildkit y las de Testcontainers.
+      # Opcional: sin los secretos DOCKERHUB_USERNAME / DOCKERHUB_TOKEN se salta y se baja como anónimo.
+      - name: Login en Docker Hub (opcional)
+        if: env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:

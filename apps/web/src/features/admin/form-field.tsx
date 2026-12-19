@@ -9,7 +9,8 @@ export type FieldErrors = Record<string, string>;
 export interface ControlProps { id: string; "aria-describedby"?: string; "aria-invalid"?: true; "aria-required"?: true }
 
 /**
- * Campo de formulario del panel: etiqueta (con * si es obligatorio), indicación y mensaje de error debajo.
+ * Campo de formulario del panel: etiqueta (con * si es obligatorio), control, y debajo la indicación y el error.
+ * La indicación va bajo el control para que dos campos en la misma fila queden alineados aunque solo uno tenga ayuda.
  * El control se pinta con una función que recibe id y aria-* para que lectores de pantalla lean ayuda y error.
  */
 export function FormField({ label, required, hint, error, aside, children }: {
@@ -28,8 +29,8 @@ export function FormField({ label, required, hint, error, aside, children }: {
         </label>
         {aside && <span className="font-mono text-xs text-muted">{aside}</span>}
       </div>
-      {hint && <p id={hintId} className="text-xs leading-relaxed text-muted">{hint}</p>}
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined, "aria-required": required ? true : undefined })}
+      {hint && <p id={hintId} className="text-xs leading-relaxed text-muted">{hint}</p>}
       {error && (
         <p id={errorId} className="flex items-start gap-1.5 text-xs font-medium text-danger">
           <CircleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />{error}

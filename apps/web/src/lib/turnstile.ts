@@ -36,7 +36,7 @@ function finish(token: string | null) {
 }
 
 /**
- * Token de Cloudflare Turnstile para el chat. Sin site key (desarrollo) devuelve null y la API no lo exige.
+ * Token de Cloudflare Turnstile para los formularios públicos (chat, contacto, recomendaciones). Sin site key (desarrollo) devuelve null y la API no lo exige.
  *
  * El widget vive en un contenedor fijo y visible con `appearance: "interaction-only"`: no se ve nada salvo que
  * Cloudflare necesite que la persona marque la casilla (modo *Managed*). Un contenedor oculto con `display: none`

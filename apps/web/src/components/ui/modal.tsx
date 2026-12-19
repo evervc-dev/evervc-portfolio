@@ -11,22 +11,30 @@ import { cn } from "@/lib/cn";
  * showModal() pone el diálogo en la "top layer", por encima de cualquier z-index: los avisos (sonner) del layout
  * quedarían detrás del fondo difuminado. Por eso, mientras está abierto, el diálogo pinta su propio Toaster y el
  * global se oculta (globals.css).
+ * Cierre: Esc y clic en el fondo llaman a onClose (no se cierra solo), para que un formulario pueda preguntar antes.
+ * El clic en el fondo solo cuenta si empezó en el fondo: seleccionar texto dentro y soltar fuera no cierra.
  */
 export function Modal({ open, onClose, title, children, footer, className }: {
   open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const downOnBackdrop = useRef(false);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // autoFocus de React corre antes de showModal y se pierde: el botón marcado con data-autofocus recibe el foco
+      d.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
-      onClick={(e) => { if (e.target === ref.current) onClose(); }}
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onPointerDown={(e) => { downOnBackdrop.current = e.target === ref.current; }}
+      onClick={(e) => { if (e.target === ref.current && downOnBackdrop.current) onClose(); downOnBackdrop.current = false; }}
       className={cn("m-auto max-h-[min(90dvh,900px)] w-[min(92vw,520px)] overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm open:flex open:flex-col", className)}
     >
       <div className="flex shrink-0 items-center justify-between border-b border-line px-6 py-4">

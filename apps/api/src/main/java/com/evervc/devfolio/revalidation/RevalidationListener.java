@@ -6,6 +6,7 @@ import com.evervc.devfolio.portfolio.PortfolioChanged;
 import com.evervc.devfolio.portfolio.ProjectPublished;
 import com.evervc.devfolio.portfolio.ProjectUnpublished;
 import com.evervc.devfolio.shared.AppProperties;
+import com.evervc.devfolio.site.SiteSettingsChanged;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -50,6 +51,8 @@ class RevalidationListener {
     @ApplicationModuleListener void on(ProjectPublished e) { send(List.of("portfolio", "project:" + e.slug())); }
     @ApplicationModuleListener void on(ProjectUnpublished e) { send(List.of("portfolio", "project:" + e.slug())); }
     @ApplicationModuleListener void on(PortfolioChanged e) { send(List.of("portfolio")); }
+    /** Los ajustes afectan al layout (pie, metadatos): todas las páginas leen la etiqueta "site". */
+    @ApplicationModuleListener void on(SiteSettingsChanged e) { send(List.of("site")); }
 
     void send(List<String> tags) {
         if (cfg.revalidateUrl() == null || cfg.revalidateUrl().isBlank()) return;

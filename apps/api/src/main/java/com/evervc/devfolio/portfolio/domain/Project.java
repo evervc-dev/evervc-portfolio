@@ -3,6 +3,7 @@ package com.evervc.devfolio.portfolio.domain;
 import com.evervc.devfolio.portfolio.ContentStatus;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,14 @@ public class Project {
     @Column(nullable = false) private boolean featured;
     @Column(name = "display_order", nullable = false) private int displayOrder;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private ContentStatus status = ContentStatus.DRAFT;
+    /** Tu papel en el proyecto (p. ej. "Backend developer · líder técnico"). */
+    @JdbcTypeCode(SqlTypes.JSON) @Column(name = "my_role", nullable = false) private Map<String, String> myRole = Map.of();
+    /** Markdown: qué hiciste tú y qué se logró (clave en proyectos de equipo). */
+    @JdbcTypeCode(SqlTypes.JSON) @Column(name = "contribution_md", nullable = false) private Map<String, String> contributionMd = Map.of();
+    @Column(name = "team_size") private Short teamSize;
+    @Column(name = "started_on") private LocalDate startedOn;
+    @Column(name = "ended_on") private LocalDate endedOn;
+    @Enumerated(EnumType.STRING) private ProjectStage stage;
     @Column(name = "created_at", nullable = false) private Instant createdAt;
     @Column(name = "updated_at", nullable = false) private Instant updatedAt;
 
@@ -63,6 +72,17 @@ public class Project {
         this.updatedAt = now;
     }
 
+    /** Contexto de tu participación. teamSize null = no se indica; endedOn null = sigue en curso. */
+    public void updateContext(Map<String, String> myRole, Map<String, String> contributionMd, Integer teamSize,
+                              LocalDate startedOn, LocalDate endedOn, ProjectStage stage) {
+        this.myRole = myRole == null ? Map.of() : myRole;
+        this.contributionMd = contributionMd == null ? Map.of() : contributionMd;
+        this.teamSize = teamSize == null ? null : teamSize.shortValue();
+        this.startedOn = startedOn;
+        this.endedOn = endedOn;
+        this.stage = stage;
+    }
+
     /** Texto completo (ambos idiomas) para el índice vectorial. */
     public String searchableText() {
         StringBuilder sb = new StringBuilder();
@@ -72,6 +92,15 @@ public class Project {
               .append(Localized.pick(architectureMd, loc)).append("\n\n")
               .append(Localized.pick(challengesMd, loc)).append("\n\n");
         }
+        String role = Localized.pick(myRole, "es");
+        if (!role.isBlank()) sb.append("Rol del autor del portafolio en el proyecto: ").append(role).append("\n");
+        if (teamSize != null) sb.append(teamSize == 1 ? "Proyecto individual\n" : "Equipo de " + teamSize + " personas\n");
+        if (startedOn != null) sb.append("Periodo: ").append(startedOn).append(" – ").append(endedOn == null ? "actualidad" : endedOn).append("\n");
+        if (stage != null) sb.append("Estado: ").append(switch (stage) {
+            case IN_PROGRESS -> "en desarrollo"; case COMPLETED -> "terminado"; case MAINTAINED -> "en mantenimiento"; case PAUSED -> "pausado";
+        }).append("\n");
+        String contribution = Localized.pick(contributionMd, "es");
+        if (!contribution.isBlank()) sb.append("\n## Aporte personal del autor\n").append(contribution).append("\n\n");
         sb.append("Stack: ").append(String.join(", ", techStack));
         return sb.toString();
     }
@@ -93,4 +122,10 @@ public class Project {
     public int getDisplayOrder() { return displayOrder; }
     public ContentStatus getStatus() { return status; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public Map<String, String> getMyRole() { return myRole; }
+    public Map<String, String> getContributionMd() { return contributionMd; }
+    public Integer getTeamSize() { return teamSize == null ? null : teamSize.intValue(); }
+    public LocalDate getStartedOn() { return startedOn; }
+    public LocalDate getEndedOn() { return endedOn; }
+    public ProjectStage getStage() { return stage; }
 }

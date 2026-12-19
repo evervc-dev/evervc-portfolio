@@ -1,4 +1,4 @@
-package com.evervc.devfolio.ai.guard;
+package com.evervc.devfolio.shared.security;
 
 import com.evervc.devfolio.shared.AppProperties;
 import com.evervc.devfolio.shared.web.BadRequestException;
@@ -38,7 +38,7 @@ public class TurnstileVerifier {
         } catch (BadRequestException e) {
             throw e;
         } catch (Exception e) {
-            // Si Cloudflare no responde, preferimos degradar con los límites de ChatGuard que tumbar el chat.
+            // Si Cloudflare no responde, se degrada a los límites por visitante en vez de tumbar el formulario.
             log.warn("Turnstile no disponible: {}", e.getMessage());
         }
     }

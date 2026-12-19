@@ -5,12 +5,13 @@ import { LogoMark } from "@/components/brand/logo";
 import { SocialLinks } from "@/components/brand/social-links";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { DEFAULT_SOURCE_URL } from "@/lib/site";
 import pkg from "../../../package.json";
 
 /** Footer en tres columnas (marca · navegación · contacto) + franja legal. Datos del perfil del panel. */
 export async function Footer() {
   const locale = await getLocale();
-  const [t, nav, data] = await Promise.all([getTranslations("footer"), getTranslations("nav"), api.portfolio(locale)]);
+  const [t, nav, data, site] = await Promise.all([getTranslations("footer"), getTranslations("nav"), api.portfolio(locale), api.site(locale)]);
   const profile = data?.profile;
   const name = profile?.fullName ?? "evervc.dev";
   const links = [
@@ -57,8 +58,9 @@ export async function Footer() {
         <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-5 py-6 text-xs text-muted md:flex-row md:items-center md:justify-between md:px-8">
           <p>{t("rights", { year: new Date().getFullYear(), name })}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span>{t("built")}</span>
-            <a href="https://github.com/evervc-dev/evervc-portfolio" className="inline-flex items-center gap-1.5 hover:text-fg" target="_blank" rel="noreferrer">
+            <span>{site?.footerBuilt || t("built")}</span>
+            <Link href="/privacy" className="hover:text-fg">{t("privacy")}</Link>
+            <a href={site?.sourceUrl || DEFAULT_SOURCE_URL} className="inline-flex items-center gap-1.5 hover:text-fg" target="_blank" rel="noreferrer">
               <GithubIcon className="h-3.5 w-3.5" aria-hidden="true" />{t("source")}
             </a>
             <span className="font-mono">{t("version", { version: pkg.version })}</span>

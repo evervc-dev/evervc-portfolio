@@ -51,16 +51,30 @@ Sube `mem_limit` a 1 GB; el heap se ajusta solo (`MaxRAMPercentage=75`). Revisa 
 
 ## Backups
 
-Diario a las 03:00, retención 14 días (cron del host):
-```bash
-# En Coolify el contenedor se llama postgres-<uuid-del-stack>
-PG=$(docker ps --format '{{.Names}}' | grep '^postgres-' | head -1)
-docker exec "$PG" pg_dump -U devfolio -Fc devfolio > /backups/devfolio-$(date +%F).dump
-find /backups -name 'devfolio-*.dump' -mtime +14 -delete
-# MinIO: sincroniza el volumen o usa `mc mirror` hacia un destino externo
-```
+Script diario en el host (cron), fuera del repositorio:
+
+- `pg_dump -Fc` de Postgres + copia del bucket de MinIO, comprimidos en `/backups`.
+- Copia externa en Cloudflare R2 con `rclone` (verificada con `rclone check`). Retención: 7 días en el servidor, 30 en R2.
+- Aviso a healthchecks.io si el backup no corre o falla.
+- Prueba de restauración en un Postgres temporal (`probar-restauracion.sh`).
+
+> El servidor aloja también otro proyecto con su propio Postgres y MinIO: selecciona **siempre** los contenedores por el UUID del stack (`docker ps --filter name=<uuid>`), nunca con `grep '^postgres-'`.
+
 Restaurar: `pg_restore -U devfolio -d devfolio --clean --if-exists devfolio-AAAA-MM-DD.dump`.
 Los embeddings no necesitan backup estricto: se regeneran con *Reindexar IA*.
+
+## Monitorización externa
+
+UptimeRobot (cada 5 min): `https://evervc.dev/es`, `https://api.evervc.dev/actuator/health` (palabra clave `"UP"`) y `https://media.evervc.dev/minio/health/live`. Tras un tag es normal un *Down/Up* de 1–2 minutos.
+
+## Cabeceras de seguridad
+
+| Cabecera | Web | API |
+|---|---|---|
+| `Strict-Transport-Security` | `max-age=31536000` (solo en producción) | `max-age=31536000` (siempre: detrás del túnel la petición llega como http) |
+| CSP | `Content-Security-Policy-Report-Only` → cambiar `CSP_MODE` a `"enforce"` en `apps/web/next.config.ts` cuando la consola no muestre avisos | `default-src 'none'; frame-ancestors 'none'` |
+
+Si la CSP bloquea algo legítimo (un widget nuevo, imágenes de otro origen), añade el origen a la directiva correspondiente en `next.config.ts`.
 
 ## Rotación de secretos
 
