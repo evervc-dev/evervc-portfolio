@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { sectionOrder, type SectionKey } from "@/lib/site";
 import { env } from "@/lib/env";
+import { cn } from "@/lib/cn";
 import { formatMonthYear } from "@/lib/format";
 import { nameParts } from "@/lib/names";
 import { Badge } from "@/components/ui/badge";
@@ -126,9 +127,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               action={<Link href="/projects" className={buttonStyles({ variant: "ghost" })}>{t("projects.all")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>} />
             {data.featuredProjects.length === 1 ? (
               <div className="reveal col-span-full"><ProjectCard project={data.featuredProjects[0]!} wide /></div>
-            ) : data.featuredProjects.map((p, i) => (
-              <div key={p.slug} className={i === 0 ? "reveal col-span-4 md:col-span-8 lg:col-span-7" : "reveal col-span-4 md:col-span-4 lg:col-span-5"}>
-                <ProjectCard project={p} large={i === 0} />
+            ) : data.featuredProjects.map((p) => (
+              // Columnas iguales: 2 o 4 proyectos van de dos en dos; 3 o más impares, de tres en tres en escritorio
+              <div key={p.slug} className={cn("reveal col-span-4 md:col-span-4", data.featuredProjects.length % 2 === 0 ? "lg:col-span-6" : "lg:col-span-4")}>
+                <ProjectCard project={p} />
               </div>
             ))}
           </div>
@@ -137,7 +139,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     /* STACK */
     stack: () => has.stack && data && (
         <section id="stack" className="section" aria-labelledby="stack-title">
-          <div className="container-grid">
+          <div className="container-grid gap-y-6">
             <SectionHeader id="stack-title" eyebrow={eyebrow("stack", t("stack.eyebrow"))} title={text("stack", "title", t("stack.title"))} />
             <div className="col-span-full"><StackSection skills={data.skills} /></div>
           </div>
@@ -146,7 +148,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     /* EXPERIENCIA + CERTIFICACIONES */
     experience: () => has.experience && data && (
         <section id="experience" className="section" aria-labelledby="experience-title">
-          <div className="container-grid gap-y-12">
+          <div className="container-grid gap-y-6">
             <SectionHeader id="experience-title" eyebrow={eyebrow("experience", t("experience.eyebrow"))} title={text("experience", "title", t("experience.title"))} />
             {(data.experience.length > 0 || education.length > 0) && (
               <div className="col-span-4 space-y-12 md:col-span-8 lg:col-span-7">
@@ -163,7 +165,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </div>
             )}
             {data.certifications.length > 0 && (
-              <aside id="certifications" className={data.experience.length || education.length ? "col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9" : "col-span-full"} aria-labelledby="certs-title">
+              <aside id="certifications" className={data.experience.length || education.length ? "col-span-4 mt-6 md:col-span-8 lg:col-span-4 lg:col-start-9 lg:mt-0" : "col-span-full"} aria-labelledby="certs-title">
                 <h3 id="certs-title" className="eyebrow mb-5">{t("experience.certifications")}</h3>
                 <ul className={data.experience.length || education.length ? "space-y-6" : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"}>
                   {data.certifications.map((c) => (
@@ -218,9 +220,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <HashScroll />
       {personLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd).replace(/</g, "\\u003c") }} />}
 
-      {/* HERO: un foco (el titular) y un CTA primario. Arriba, quién eres. */}
+      {/* HERO: un foco (el titular) y un CTA primario. Arriba, quién eres.
+          Poco padding inferior: la sección siguiente ya trae el suyo (.section) y sumados dejaban un hueco. */}
       <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-        <div className="container-grid pt-12 pb-14 md:pt-28 md:pb-36">
+        <div className="container-grid pt-12 pb-2 md:pt-28 md:pb-16">
           <div className="aurora" aria-hidden="true" />
           <div className="col-span-4 hero-in space-y-8 md:col-span-8 lg:col-span-9">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
