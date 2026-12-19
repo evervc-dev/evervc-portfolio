@@ -9,6 +9,8 @@ import { adminFetch } from "@/features/admin/admin-api";
 import { ResourceManager, type FormSection } from "@/features/admin/resource-manager";
 
 type Tab = "projects" | "skills" | "career" | "certifications" | "recommendations" | "profile";
+/** Las que llegaron por invitación las escribió su autor: su nombre y su texto no se editan. */
+const byAuthor = (r: Record<string, unknown>) => r.origin === "INVITE" && "La escribió su autor desde una invitación: no se puede editar.";
 const es = (v: unknown) => ((v as Record<string, string>) ?? {}).es ?? "";
 
 type Category = { id: string; name: string; displayOrder: number };
@@ -199,15 +201,17 @@ function PortfolioTabs() {
       )}
       {tab === "recommendations" && (
         <ResourceManager key="r" path="recommendations" title="Recomendaciones" singular="Recomendación" icon={<MessageSquareQuote />} sections={RECOMMENDATION_SECTIONS}
-          describe={(r) => ({ primary: String(r.authorName), secondary: es(r.quote), badge: r.visible === false ? "Oculta" : RELATIONSHIPS.find((x) => x.value === r.relationship)?.label })}
+          describe={(r) => ({ primary: String(r.authorName), secondary: es(r.quote),
+            badge: r.status === "PENDING" ? "Por revisar" : r.visible === false ? "Oculta" : RELATIONSHIPS.find((x) => x.value === r.relationship)?.label })}
           defaults={{ authorName: "", quote: {}, relationship: "TEACHER", visible: true, displayOrder: 0 }}
           fields={[
-            { key: "authorName", section: "author", label: "Nombre", type: "text", required: true, maxLength: 120, placeholder: "Ana López" },
+            { key: "authorName", section: "author", label: "Nombre", type: "text", required: true, maxLength: 120, placeholder: "Ana López", locked: byAuthor },
             { key: "relationship", section: "author", half: true, label: "Relación contigo", type: "select", required: true, options: RELATIONSHIPS },
             { key: "givenOn", section: "author", half: true, label: "Fecha", type: "date" },
             { key: "authorTitle", section: "author", half: true, label: "Cargo", type: "text", maxLength: 160, placeholder: "Docente de Programación III", hint: "Se muestra bajo el nombre junto a la organización. Vacío = se muestra la relación." },
             { key: "authorOrg", section: "author", half: true, label: "Organización", type: "text", maxLength: 160, placeholder: "Universidad de El Salvador" },
-            { key: "quote", section: "quote", label: "Recomendación", type: "localized", required: true, multiline: true, rows: 5, hint: "Sus palabras, sin editarlas. 2–5 frases funcionan mejor. Publícala solo con su permiso." },
+            { key: "quote", section: "quote", label: "Recomendación", type: "localized", required: true, multiline: true, rows: 5, locked: byAuthor,
+              hint: "Sus palabras, sin editarlas. 2–5 frases funcionan mejor. Publícala solo con su permiso. Para que la escriban ellos, envía una invitación desde Bandeja." },
             { key: "avatarUrl", section: "author", label: "Foto", type: "upload", accept: "image", folder: "recommendations", hint: "Opcional, cuadrada. Sin foto se muestran sus iniciales." },
             { key: "sourceUrl", section: "author", label: "Enlace de verificación", type: "url", maxLength: 500, placeholder: "https://www.linkedin.com/in/…", hint: "Opcional: su perfil o la recomendación en LinkedIn. Da credibilidad." },
             { key: "displayOrder", section: "publish", label: "Orden", type: "number", hint: "0 o más. Menor = primero." },

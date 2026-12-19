@@ -20,6 +20,7 @@ import { EducationList } from "@/features/portfolio/education-list";
 import { RecommendationsSection } from "@/features/portfolio/recommendations-section";
 import { PostCard } from "@/features/blog/post-card";
 import { CopyEmailButton, CvButton } from "@/features/portfolio/contact-actions";
+import { ContactForm } from "@/features/contact/contact-form";
 import { HashScroll } from "@/components/layout/hash-scroll";
 import { CopyButton } from "@/components/ui/copy-button";
 
@@ -247,24 +248,29 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {order.map((k) => <Fragment key={k}>{blocks[k]()}</Fragment>)}
 
-      {/* CONTACTO */}
+      {/* CONTACTO: el formulario es el CTA; correo y redes quedan como alternativas */}
       <section id="contact" className="section" aria-labelledby="contact-title">
-        <div className="container-grid">
-          <div className="reveal col-span-full space-y-8 lg:col-span-8">
+        <div className="container-grid gap-y-10">
+          <div className="reveal col-span-4 space-y-8 md:col-span-8 lg:col-span-5">
             <div className="space-y-4">
               <p className="eyebrow">{eyebrow("contact", t("contact.eyebrow"))}</p>
-              <h2 id="contact-title" className="text-4xl font-semibold tracking-tight text-balance md:text-6xl">{text("contact", "title", t("contact.title"))}</h2>
+              <h2 id="contact-title" className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">{text("contact", "title", t("contact.title"))}</h2>
               <p className="max-w-xl text-lg leading-relaxed text-muted">{text("contact", "subtitle", t("contact.body"))}</p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div className="space-y-3">
               {profile?.contactEmail && (
                 <div className="flex items-center gap-1">
-                  <a href={`mailto:${profile.contactEmail}`} className={buttonStyles({ variant: "secondary", size: "lg", className: "mr-2 whitespace-nowrap" })}><Mail className="h-4 w-4" aria-hidden="true" />{t("contact.email")}</a>
+                  <a href={`mailto:${profile.contactEmail}`} className="inline-flex min-h-11 items-center gap-2 break-all text-muted transition-colors hover:text-fg">
+                    <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />{profile.contactEmail}
+                  </a>
                   <CopyEmailButton email={profile.contactEmail} label={t("contact.copy")} done={t("contact.copied")} />
                 </div>
               )}
               <SocialLinks socials={profile?.socials} className="-ml-3" />
             </div>
+          </div>
+          <div className="reveal col-span-4 md:col-span-8 lg:col-span-6 lg:col-start-7">
+            <ContactForm />
           </div>
         </div>
       </section>

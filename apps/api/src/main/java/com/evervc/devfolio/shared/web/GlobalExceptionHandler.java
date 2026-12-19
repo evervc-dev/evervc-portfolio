@@ -26,6 +26,11 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, "not-found", ex.getMessage());
     }
 
+    @ExceptionHandler(GoneException.class)
+    ProblemDetail gone(GoneException ex) {
+        return problem(HttpStatus.GONE, "gone", ex.getMessage());
+    }
+
     @ExceptionHandler(ConflictException.class)
     ProblemDetail conflict(ConflictException ex) {
         return problem(HttpStatus.CONFLICT, "conflict", ex.getMessage());

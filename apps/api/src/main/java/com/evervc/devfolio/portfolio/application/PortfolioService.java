@@ -21,6 +21,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -255,8 +256,14 @@ public class PortfolioService {
     public Recommendation saveRecommendation(UUID id, RecommendationCommand c) {
         Recommendation r = id == null ? new Recommendation(UUID.randomUUID())
                 : recommendations.findById(id).orElseThrow(() -> new NotFoundException("Recomendación no encontrada"));
-        r.update(c.authorName().strip(), c.authorTitle(), c.authorOrg(), c.relationship(), c.quote(), c.avatarUrl(), c.sourceUrl(),
-                c.givenOn(), c.visible(), c.displayOrder());
+        // Las palabras de quien la escribió desde una invitación no se editan: solo se publican o no
+        boolean authored = r.getOrigin() == Recommendation.Origin.INVITE;
+        if (authored && (!c.authorName().strip().equals(r.getAuthorName()) || !Objects.equals(es(c.quote()), es(r.getQuote()))))
+            throw FieldErrorsException.of("quote", "La escribió su autor: no puedes cambiar su nombre ni su texto");
+        // Pendiente: se guarda oculta hasta aprobarla desde la bandeja
+        boolean visible = c.visible() && r.getStatus() == Recommendation.Status.APPROVED;
+        r.update(c.authorName().strip(), c.authorTitle(), c.authorOrg(), c.relationship(), authored ? r.getQuote() : c.quote(), c.avatarUrl(), c.sourceUrl(),
+                c.givenOn(), visible, c.displayOrder());
         changed();
         return recommendations.save(r);
     }
@@ -308,9 +315,22 @@ public class PortfolioService {
     @Transactional(readOnly = true) public List<Certification> certifications() { return certifications.findAllByOrderByDisplayOrderAsc(); }
     @Transactional(readOnly = true) public List<Education> education() { return education.findAllByOrderByDisplayOrderAsc(); }
     @Transactional(readOnly = true) public List<Recommendation> recommendations() { return recommendations.findAllByOrderByDisplayOrderAsc(); }
-    @Transactional(readOnly = true) public List<Recommendation> visibleRecommendations() { return recommendations.findByVisibleTrueOrderByDisplayOrderAsc(); }
+    @Transactional(readOnly = true) public List<Recommendation> visibleRecommendations() {
+        return recommendations.findByVisibleTrueAndStatusOrderByDisplayOrderAsc(Recommendation.Status.APPROVED);
+    }
     @Transactional(readOnly = true) public Profile profile() {
         return profiles.findById((short) 1).orElseThrow(() -> new NotFoundException("Perfil no inicializado"));
+    }
+
+    private static String es(Map<String, String> m) {
+        return m == null ? null : m.get("es");
+    }
+
+    public Recommendation approveRecommendation(UUID id) {
+        Recommendation r = recommendations.findById(id).orElseThrow(() -> new NotFoundException("Recomendación no encontrada"));
+        r.approve();
+        changed();
+        return r;
     }
 
     private void changed() {

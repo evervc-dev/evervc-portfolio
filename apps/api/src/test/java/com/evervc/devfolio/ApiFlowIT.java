@@ -327,6 +327,90 @@ class ApiFlowIT {
                 .andExpect(status().isOk());
     }
 
+    @Test @Order(24)
+    void contactMessagesReachTheInbox() throws Exception {
+        String json = """
+                {"name":"Ana Recruiter","email":"Ana@Empresa.com","reason":"JOB","message":"Hola, tenemos una vacante para ti.","locale":"es"}""";
+        mvc.perform(post("/api/v1/public/contact").contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isAccepted());
+        // Bot: el campo trampa viene relleno → responde igual, pero no se guarda
+        mvc.perform(post("/api/v1/public/contact").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name":"Bot","email":"bot@spam.io","message":"Compra seguidores baratos ya","website":"http://spam.io"}"""))
+                .andExpect(status().isAccepted());
+        mvc.perform(post("/api/v1/public/contact").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name":"","email":"no-es-correo","message":"corto"}"""))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors.name").exists()).andExpect(jsonPath("$.errors.email").exists()).andExpect(jsonPath("$.errors.message").exists());
+
+        String list = mvc.perform(get("/api/v1/admin/contact").cookie(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].email").value("ana@empresa.com"))
+                .andExpect(jsonPath("$[0].readAt").doesNotExist())
+                .andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/v1/admin/contact/unread").cookie(session)).andExpect(jsonPath("$.unread").value(1));
+        String id = field(list, "id");
+        mvc.perform(put("/api/v1/admin/contact/" + id + "/read").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("{\"read\":true}"))
+                .andExpect(jsonPath("$.readAt").exists());
+        mvc.perform(get("/api/v1/admin/contact/unread").cookie(session)).andExpect(jsonPath("$.unread").value(0));
+        mvc.perform(get("/api/v1/admin/contact")).andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/v1/admin/contact/" + id).cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNoContent());
+    }
+
+    @Test @Order(25)
+    void recommendationInviteIsSingleUseAndNeedsApproval() throws Exception {
+        String admin = "/api/v1/admin/portfolio/";
+        String created = mvc.perform(post(admin + "recommendation-invites").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"recipientName\":\"Prof. Marta\",\"message\":\"¿Me ayudas con una recomendación?\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.invite.state").value("ACTIVE"))
+                .andReturn().getResponse().getContentAsString();
+        String token = field(created, "token");
+        assertThat(token).hasSizeGreaterThanOrEqualTo(40);
+        // El token nunca vuelve a salir en el listado
+        mvc.perform(get(admin + "recommendation-invites").cookie(session))
+                .andExpect(jsonPath("$[0].recipientName").value("Prof. Marta"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(token))));
+
+        String pub = "/api/v1/public/recommendation-invites/";
+        mvc.perform(get(pub + "no-existe")).andExpect(status().isNotFound());
+        mvc.perform(get(pub + token)).andExpect(status().isOk()).andExpect(jsonPath("$.recipientName").value("Prof. Marta"));
+
+        String body = """
+                {"authorName":"Marta López","authorTitle":"Docente","authorOrg":"Universidad","relationship":"TEACHER",
+                 "quote":"Fue un estudiante constante y curioso, siempre dispuesto a ayudar al equipo.","authorEmail":"marta@uni.edu","consent":%s}""";
+        mvc.perform(post(pub + token).contentType(MediaType.APPLICATION_JSON).content(body.formatted("false")))
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.errors.consent").exists());
+        mvc.perform(post(pub + token).contentType(MediaType.APPLICATION_JSON).content(body.formatted("true"))).andExpect(status().isAccepted());
+        // Un solo uso
+        mvc.perform(post(pub + token).contentType(MediaType.APPLICATION_JSON).content(body.formatted("true"))).andExpect(status().isGone());
+        mvc.perform(get(pub + token)).andExpect(status().isGone());
+
+        // Pendiente: no es pública hasta aprobarla
+        mvc.perform(get("/api/v1/public/portfolio?locale=es"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Marta López"))));
+        String recs = mvc.perform(get(admin + "recommendations").cookie(session)).andReturn().getResponse().getContentAsString();
+        String q = "$[?(@.authorName == 'Marta López')]";
+        java.util.List<String> statuses = com.jayway.jsonpath.JsonPath.read(recs, q + ".status");
+        java.util.List<String> origins = com.jayway.jsonpath.JsonPath.read(recs, q + ".origin");
+        java.util.List<String> emails = com.jayway.jsonpath.JsonPath.read(recs, q + ".authorEmail");
+        assertThat(statuses).containsExactly("PENDING");
+        assertThat(origins).containsExactly("INVITE");
+        assertThat(emails).containsExactly("marta@uni.edu");
+        String recId = com.jayway.jsonpath.JsonPath.<java.util.List<String>>read(recs, q + ".id").getFirst();
+
+        // El dueño no puede cambiar su texto
+        mvc.perform(put(admin + "recommendations/" + recId).cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"authorName":"Marta López","relationship":"TEACHER","quote":{"es":"Texto cambiado por el dueño"},"visible":true,"displayOrder":0}"""))
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.errors.quote").exists());
+
+        mvc.perform(post(admin + "recommendations/" + recId + "/approve").cookie(session).header("X-Evervc-Admin", "1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED")).andExpect(jsonPath("$.visible").value(true));
+        mvc.perform(get("/api/v1/public/portfolio?locale=es"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Marta López")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("marta@uni.edu"))));
+        mvc.perform(delete(admin + "recommendations/" + recId).cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNoContent());
+    }
+
     private static String field(String json, String name) {
         Matcher m = Pattern.compile("\"" + name + "\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
         assertThat(m.find()).as("campo %s en %s", name, json).isTrue();

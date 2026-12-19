@@ -293,7 +293,16 @@ export function ListInput({ a11y, label, placeholder, value, onChange }: { a11y?
 }
 
 /** Un campo completo (etiqueta, ayuda, control y error). Los toggles llevan su propia etiqueta. */
-export function FieldView({ field: f, value, error, set }: { field: Field; value: unknown; error?: string; set: (v: unknown) => void }) {
+export function FieldView({ field: f, value, error, set, row }: { field: Field; value: unknown; error?: string; set: (v: unknown) => void; row?: Row }) {
+  const locked = row && f.locked?.(row);
+  if (locked) {
+    const text = value && typeof value === "object" ? Object.values(value as Record<string, string>).filter(Boolean).join("\n\n") : String(value ?? "");
+    return (
+      <FormField label={f.label} hint={locked} error={error}>
+        {(a) => <div {...a} tabIndex={0} className="whitespace-pre-line rounded-[var(--radius-md)] border border-line bg-surface-2 px-3 py-2.5 text-sm text-muted">{text || "—"}</div>}
+      </FormField>
+    );
+  }
   if (f.type === "toggle") return <Toggle label={f.label} description={typeof f.hint === "string" ? f.hint : undefined} checked={!!value} onChange={set} />;
   return (
     <FormField label={f.label} required={f.required} hint={f.hint} error={error}
