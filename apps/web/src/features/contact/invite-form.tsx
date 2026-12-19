@@ -1,6 +1,6 @@
 "use client";
 import { CheckCircle2, LinkIcon, Send } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +17,7 @@ const EMPTY: Form = { authorName: "", authorTitle: "", authorOrg: "", relationsh
 export function InviteForm({ token }: { token: string }) {
   const t = useTranslations("invite");
   const format = useFormatter();
+  const locale = useLocale();
   const url = `${env.publicApiUrl}/api/v1/public/recommendation-invites/${encodeURIComponent(token)}`;
   const [invite, setInvite] = useState<Invite | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -140,7 +141,7 @@ export function InviteForm({ token }: { token: string }) {
             <input id="rf-consent" type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[var(--primary)]" checked={form.consent}
               aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? "rf-consent-error" : undefined}
               onChange={(e) => set("consent", e.target.checked)} />
-            <span>{t("consent", { owner: invite.ownerName })}</span>
+            <span>{t.rich("consent", { owner: invite.ownerName, link: (c) => <a href={`/${locale}/privacy`} target="_blank" rel="noopener" className="underline underline-offset-2 text-primary">{c}</a> })}</span>
           </label>
           {errors.consent && <p id="rf-consent-error" role="alert" className="text-xs text-danger">{errors.consent}</p>}
         </div>

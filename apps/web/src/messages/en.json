@@ -203,7 +203,8 @@
     "navigation": "Navigation",
     "contact": "Contact",
     "rights": "© {year} {name}. All rights reserved.",
-    "rss": "Blog RSS"
+    "rss": "Blog RSS",
+    "privacy": "Privacy notice"
   },
   "notFound": {
     "title": "This page doesn't exist",
@@ -248,7 +249,7 @@
     "messagePlaceholder": "Tell me how I can help…",
     "send": "Send message",
     "sending": "Sending…",
-    "privacy": "I only use your details to reply; the message is deleted after one year.",
+    "privacy": "I only use your details to reply; the message is deleted after one year. <link>Privacy notice</link>.",
     "sentTitle": "Message sent!",
     "sentBody": "Thanks, {name}. I'll reply to {email} as soon as possible.",
     "another": "Send another",
@@ -286,7 +287,7 @@
     "authorEmail": "Your email",
     "authorEmailHint": "Not published: only used to confirm with you if needed.",
     "sourceUrl": "Your LinkedIn profile (optional)",
-    "consent": "I agree that this recommendation, my name, title and organization will be published on {owner}'s portfolio. I can ask for it to be removed at any time.",
+    "consent": "I agree that this recommendation, my name, title and organization will be published on {owner}'s portfolio. I can ask for it to be removed at any time. <link>Privacy notice</link>.",
     "send": "Send recommendation",
     "sending": "Sending…",
     "expires": "This link is personal and single-use; it expires on {date}.",
@@ -303,5 +304,11 @@
       "consent": "We need your permission to publish it",
       "relationship": "Choose an option"
     }
+  },
+  "privacy": {
+    "eyebrow": "Legal",
+    "title": "Privacy notice",
+    "description": "What data is stored, why and for how long. No tracking cookies.",
+    "link": "Privacy notice"
   }
 }

@@ -203,7 +203,8 @@
     "navigation": "Navegación",
     "contact": "Contacto",
     "rights": "© {year} {name}. Todos los derechos reservados.",
-    "rss": "RSS del blog"
+    "rss": "RSS del blog",
+    "privacy": "Aviso de privacidad"
   },
   "notFound": {
     "title": "Esta ruta no existe",
@@ -248,7 +249,7 @@
     "messagePlaceholder": "Cuéntame en qué puedo ayudarte…",
     "send": "Enviar mensaje",
     "sending": "Enviando…",
-    "privacy": "Solo uso tus datos para responderte; el mensaje se borra al cumplir un año.",
+    "privacy": "Solo uso tus datos para responderte; el mensaje se borra al cumplir un año. <link>Aviso de privacidad</link>.",
     "sentTitle": "¡Mensaje enviado!",
     "sentBody": "Gracias, {name}. Te responderé a {email} lo antes posible.",
     "another": "Enviar otro",
@@ -286,7 +287,7 @@
     "authorEmail": "Tu correo",
     "authorEmailHint": "No se publica: solo sirve para confirmar contigo si hace falta.",
     "sourceUrl": "Tu perfil de LinkedIn (opcional)",
-    "consent": "Acepto que esta recomendación, mi nombre, cargo y organización se publiquen en el portafolio de {owner}. Puedo pedir que se retire en cualquier momento.",
+    "consent": "Acepto que esta recomendación, mi nombre, cargo y organización se publiquen en el portafolio de {owner}. Puedo pedir que se retire en cualquier momento. <link>Aviso de privacidad</link>.",
     "send": "Enviar recomendación",
     "sending": "Enviando…",
     "expires": "Este enlace es personal y de un solo uso; caduca el {date}.",
@@ -303,5 +304,11 @@
       "consent": "Necesitamos tu permiso para publicarla",
       "relationship": "Elige una opción"
     }
+  },
+  "privacy": {
+    "eyebrow": "Legal",
+    "title": "Aviso de privacidad",
+    "description": "Qué datos se guardan, para qué y por cuánto tiempo. Sin cookies de seguimiento.",
+    "link": "Aviso de privacidad"
   }
 }

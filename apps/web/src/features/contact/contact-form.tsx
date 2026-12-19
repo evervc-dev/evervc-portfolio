@@ -83,7 +83,8 @@ export function ContactForm() {
       <Honeypot value={form.website} onChange={(v) => set("website", v)} />
       {errors._ && <p role="alert" className="text-sm text-danger">{errors._}</p>}
       <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted sm:max-w-xs">{t("privacy")}</p>
+        {/* En otra pestaña: el mensaje a medio escribir no se pierde */}
+        <p className="text-xs text-muted sm:max-w-xs">{t.rich("privacy", { link: (c) => <a href={`/${locale}/privacy`} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-fg">{c}</a> })}</p>
         <Button type="submit" variant="primary" size="lg" disabled={busy} className="shrink-0">
           <Send className="h-4 w-4" aria-hidden="true" />{busy ? t("sending") : t("send")}
         </Button>

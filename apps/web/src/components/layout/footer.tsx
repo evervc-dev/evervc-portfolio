@@ -59,6 +59,7 @@ export async function Footer() {
           <p>{t("rights", { year: new Date().getFullYear(), name })}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span>{site?.footerBuilt || t("built")}</span>
+            <Link href="/privacy" className="hover:text-fg">{t("privacy")}</Link>
             <a href={site?.sourceUrl || DEFAULT_SOURCE_URL} className="inline-flex items-center gap-1.5 hover:text-fg" target="_blank" rel="noreferrer">
               <GithubIcon className="h-3.5 w-3.5" aria-hidden="true" />{t("source")}
             </a>
