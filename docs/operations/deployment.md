@@ -76,6 +76,11 @@ reinicia la web (unos segundos).
 
 Las migraciones Flyway se aplican al arrancar la API. Son **solo hacia delante**: nunca edites una migración aplicada.
 
+Límites de descarga en CI: con los secretos de repositorio `DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN` (token de solo
+lectura) los workflows inician sesión en Docker Hub antes de bajar imágenes (bases, buildkit, Testcontainers) y evitan el
+`429` de los runners compartidos. Sin ellos el paso se salta. La distribución de Maven que baja `./mvnw` se guarda en
+caché (`~/.m2/wrapper`) para no pedirla a Maven Central en cada ejecución.
+
 ## Rollback
 
 En Coolify cambia `API_VERSION` o `WEB_VERSION` a la versión anterior (p. ej. `0.1.4`) y redespliega. Si la versión nueva

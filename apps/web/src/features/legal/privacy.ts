@@ -33,6 +33,7 @@ Este sitio **no usa cookies de seguimiento, analítica de terceros ni publicidad
 
 - tu preferencia de tema claro u oscuro (almacenamiento local);
 - el identificador de la conversación con el asistente y si ya se contó tu visita a un artículo (almacenamiento de sesión: se borra al cerrar la pestaña).
+- si el sitio está en varios idiomas, el idioma que elegiste (una cookie de preferencia).
 
 Cloudflare, que protege y entrega el sitio, puede usar cookies técnicas de seguridad necesarias para su funcionamiento.
 
@@ -74,6 +75,7 @@ This site **does not use tracking cookies, third-party analytics or advertising*
 
 - your light or dark theme preference (local storage);
 - the assistant conversation identifier and whether your visit to an article was already counted (session storage: cleared when you close the tab).
+- if the site is available in several languages, the language you chose (a preference cookie).
 
 Cloudflare, which protects and delivers the site, may use technical security cookies required for it to work.
 
