@@ -40,7 +40,10 @@ class ApiFlowIT {
         mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@evervc.dev\",\"password\":\"nope-nope-nope\"}"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("Credenciales inválidas"));
+                .andExpect(jsonPath("$.error").value("Credenciales inválidas"))
+                // Cabeceras de seguridad también sobre http (detrás del túnel la API nunca ve https)
+                .andExpect(header().string("Strict-Transport-Security", "max-age=31536000"))
+                .andExpect(header().string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"));
     }
 
     @Test @Order(2)

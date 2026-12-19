@@ -12,6 +12,8 @@ export const routing = defineRouting({
   localePrefix: "always",
   // Con la traducción en pausa no se detecta el idioma del navegador: todos llegan a /es.
   localeDetection: i18nEnabled,
+  // Con un solo idioma la cookie NEXT_LOCALE no aporta nada: no se pone (el aviso de privacidad dice que no hay cookies)
+  localeCookie: i18nEnabled,
 });
 
 /** Idiomas publicados ahora mismo (para rutas estáticas, sitemap y metadatos). */
