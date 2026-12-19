@@ -4,6 +4,34 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.2.0] · 2026-12-18 (web 0.2.0 · api 0.2.0)
+
+### Añadido
+- **Formulario de contacto** en la sección Contacto (nombre, correo, motivo y mensaje), con verificación anti-bots (Turnstile), campo trampa y límite de 3 mensajes por hora por visitante. No guarda la IP y los mensajes se borran solos al cumplir un año.
+- **Recomendaciones:** nueva sección en la portada y pestaña en el panel.
+  - **Invitaciones privadas:** en *Bandeja › Recomendaciones › Nueva invitación* se genera un enlace de un solo uso que caduca a los 30 días. La persona escribe su recomendación en `/recommend/…` con consentimiento explícito. Llega «Por revisar» y solo se publica al aprobarla. Ni el nombre ni el texto del autor se pueden editar.
+  - También se pueden seguir agregando a mano.
+- **Panel › Bandeja:** mensajes de contacto (leído/no leído, responder por correo, eliminar), recomendaciones por revisar e invitaciones. El menú muestra un contador de pendientes.
+- **Panel › Ajustes del sitio:** textos y orden/visibilidad de las secciones de la portada, insignia de disponibilidad, textos de contacto, título y descripción para buscadores, frase y enlace del pie, tono e indicaciones extra del asistente IA, y aviso de privacidad. Lo que se deja vacío usa el texto por defecto.
+- **Aviso de privacidad** en `/privacy`, enlazado desde el pie y los formularios. Explica qué datos se guardan, para qué y cuánto tiempo, incluido el uso de cookies: no hay cookies de seguimiento, así que no hace falta banner.
+- **Datos para reclutadores:** tipo de experiencia (prácticas, freelance, académica, voluntariado), formación, idiomas y, en cada proyecto, tu rol, tamaño del equipo, periodo, estado y la sección «Mi aporte».
+- **Asistente IA:** conoce todo el perfil (Sobre mí, trayectoria, formación, certificaciones, stack y recomendaciones visibles), no solo proyectos y artículos. Nombre, puesto y correo salen del perfil. Solo vuelve a calcular los embeddings de lo que cambió.
+- **Seguridad:** cabecera HSTS en la web y la API, y una Content-Security-Policy de la web en modo *report-only*: avisa en la consola, sin bloquear todavía.
+
+### Cambiado
+- **Formularios del panel:** los largos (proyecto, experiencia, recomendación, perfil, ajustes) se abren a pantalla completa con secciones. En escritorio tienen un índice lateral; en móvil van por pasos con una barra de progreso. Avisan si hay cambios sin guardar al cerrar, con Esc o con «Atrás», y piden confirmación al cerrar sesión.
+- **Tarjetas de proyecto:** el título va debajo de la portada (antes se perdía sobre la imagen en móvil) y todas tienen el mismo tamaño.
+- **Espaciado uniforme** entre el título de cada sección y su contenido, y menos hueco entre el inicio y «Sobre mí» en móvil.
+- **Campos del panel alineados:** la ayuda va debajo del campo, así dos campos de la misma fila empiezan a la misma altura.
+- La web ya no pone la cookie de idioma `NEXT_LOCALE` mientras haya un solo idioma.
+- CI: inicio de sesión opcional en Docker Hub y caché de la descarga de Maven, para evitar los fallos por límite de descargas (429).
+
+### Eliminado
+- `projects.repo_url`, sin uso desde la 0.1.9 (migración `V12`). `skills.level` deja de usarse y se eliminará más adelante.
+
+### Migraciones
+- `V12` (datos para reclutadores y recomendaciones), `V13` (ajustes del sitio) y `V14` (mensajes de contacto e invitaciones). Se aplican solas al arrancar la API.
+
 ## [0.1.9] · 2026-12-18 (web 0.1.9 · api 0.1.6)
 
 ### Añadido
