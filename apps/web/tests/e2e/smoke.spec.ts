@@ -12,7 +12,7 @@ test("la landing tiene un único CTA primario y se publica solo en español", as
   await open(page, "/es");
   await expect(page.locator("h1")).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver proyectos/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Idioma|Language/ })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: /Idioma|Language/ })).toHaveCount(0);
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
   await page.goto("/en/projects");
   await expect(page).toHaveURL(/\/es\/projects$/);

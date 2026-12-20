@@ -4,6 +4,12 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.3.1] · 2026-12-19 (web 0.3.1)
+
+### Corregido
+- **Selector de idioma:** muestra «ES | EN» con el idioma actual resaltado. Antes enseñaba solo el idioma de destino y parecía al revés.
+- **Panel › Inglés:** «Traducir pendientes» y «Volver a traducir» mostraban un error de JSON aunque la traducción sí se había puesto en marcha.
+
 ## [0.3.0] · 2026-12-19 (web 0.3.0 · api 0.3.0)
 
 ### Añadido
