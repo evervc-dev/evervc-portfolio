@@ -4,12 +4,13 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.3.0] · 2026-12-19 (web 0.3.0 · api 0.3.0)
+
 ### Añadido
 - **Inglés generado con IA:** se escribe solo en español y la API traduce al guardar los textos publicados del portafolio y de Ajustes. En **Panel › Inglés** se revisa, se corrige o se vuelve a traducir. Si el español cambia, se traduce de nuevo; mientras tanto se muestra el español. Migración `V16`.
 - **Artículos:** «Traducir al inglés» abre un borrador ya traducido (título, resumen, descripción y texto). La lista avisa si el español cambió después.
 - El modo terminal, los mensajes de error y los textos para lectores de pantalla también están en inglés, y las etiquetas de un artículo se traducen con él.
 - Las recomendaciones en inglés indican que están traducidas, y su texto no se puede reescribir.
-
 - **Efecto de temporada** (*Panel › Ajustes › Portada*): nieve detrás del contenido, fija o automática del 1 de diciembre al 6 de enero. El visitante puede pausarla desde el pie, y no aparece con «reducir movimiento» ni en los artículos. Guía para crear otros en `docs/design/seasonal-effects.md`.
 
 ### Cambiado
@@ -22,6 +23,9 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ### Eliminado
 - `skills.level` (migración `V15`), sin uso desde la 0.2.0. Ya no se puede volver a la 0.1.x.
+
+### Migraciones
+- `V15` (elimina `skills.level`) y `V16` (traducciones). Se aplican solas al arrancar la API.
 
 ## [0.2.0] · 2026-12-18 (web 0.2.0 · api 0.2.0)
 
