@@ -100,7 +100,9 @@
   ::selection { background: color-mix(in oklab, var(--primary) 30%, transparent); }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    /* transition: none, y no una duración mínima: con 0.01ms cada cambio de estilo se anima y quien mide justo después
+       lee el valor anterior (Mermaid calculaba mal el tamaño de los nodos y deformaba los diagramas) */
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; scroll-behavior: auto !important; }
   }
 }
 

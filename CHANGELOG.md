@@ -4,6 +4,12 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+### Corregido
+- **Diagramas de los artículos:** se deformaban para quien tiene activado «reducir movimiento».
+- **Editor de artículos:** salir por el menú, con «Volver» o con «Atrás» pide confirmación si hay cambios sin guardar.
+- **Ayudas del panel:** decían que algunos datos (ubicación y tecnologías de una experiencia, botón «Escríbeme»…) se veían en la web y no era así.
+- **Primeras subidas en una instalación nueva:** varias a la vez podían fallar al crear el almacén.
+
 ## [0.4.0] · 2026-12-20 (web 0.4.0 · api 0.4.0)
 
 ### Añadido
