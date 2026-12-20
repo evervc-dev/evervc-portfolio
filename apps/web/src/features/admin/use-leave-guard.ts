@@ -20,6 +20,8 @@ export function useLeaveGuard(dirty: boolean, confirmLeave: () => Promise<boolea
   const router = useRouter();
   const armed = useRef(false);
   const ignorePop = useRef(false);
+  /** Ya se confirmó la salida: si Next recarga la página entera (otra versión en el servidor), no hay que frenarla. */
+  const leaving = useRef(false);
   const confirm = useRef(confirmLeave);
   useEffect(() => { confirm.current = confirmLeave; });
 
@@ -41,9 +43,9 @@ export function useLeaveGuard(dirty: boolean, confirmLeave: () => Promise<boolea
       asking = true;
       const ok = await confirm.current();
       asking = false;
-      if (ok) leave();
+      if (ok) { leaving.current = true; leave(); }
     };
-    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    const onUnload = (e: BeforeUnloadEvent) => { if (!leaving.current) e.preventDefault(); };
     const onClick = (e: MouseEvent) => {
       const href = leavingTo(e, window.location);
       if (!href) return;

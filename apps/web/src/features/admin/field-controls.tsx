@@ -25,9 +25,14 @@ export function Control({ field: f, value: v, a11y, set }: { field: Field; value
       if (f.localized) {
         const map = (v as Record<string, string>) ?? {};
         return (
-          <div className="space-y-2">
-            {FILE_LOCALES.map((l, i) => <UploadInput key={l} a11y={i === 0 ? a11y : undefined} label={FILE_LOCALES.length > 1 ? `${f.label} (${l.toUpperCase()})` : f.label}
-              accept={f.accept} folder={f.folder} value={map[l] ?? ""} onChange={(url) => set({ ...map, [l]: url })} />)}
+          <div className="space-y-3">
+            {FILE_LOCALES.map((l, i) => (
+              <div key={l} className="space-y-1.5">
+                {FILE_LOCALES.length > 1 && <p className="text-xs text-muted">{l === "es" ? "En español" : "En inglés (opcional)"}</p>}
+                <UploadInput a11y={i === 0 ? a11y : undefined} label={FILE_LOCALES.length > 1 ? `${f.label} (${l.toUpperCase()})` : f.label}
+                  accept={f.accept} folder={f.folder} value={map[l] ?? ""} onChange={(url) => set({ ...map, [l]: url })} />
+              </div>
+            ))}
           </div>
         );
       }
