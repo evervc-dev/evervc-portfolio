@@ -8,30 +8,25 @@ import { SOCIAL_NETWORKS } from "@/components/brand/social-links";
 import { adminFetch } from "./admin-api";
 import { FormField, isHttpUrl, type ControlProps } from "./form-field";
 import { Toggle } from "@/components/ui/toggle";
-import { EDIT_LOCALES, type Field, type Link, type OrderItem, type Pair, type Picture, type Row } from "./fields";
+import { FILE_LOCALES, type Field, type Link, type OrderItem, type Pair, type Picture, type Row } from "./fields";
 
 /** El control de cada tipo de campo. a11y (id, aria-*) va al primer input: el que enfoca la etiqueta. */
 export function Control({ field: f, value: v, a11y, set }: { field: Field; value: unknown; a11y: ControlProps; set: (v: unknown) => void }) {
   switch (f.type) {
-    case "localized":
-      return (
-        <div className={EDIT_LOCALES.length > 1 ? "grid gap-2 md:grid-cols-2" : "grid gap-2"}>
-          {EDIT_LOCALES.map((l, i) => {
-            const map = (v as Record<string, string>) ?? {};
-            const ph = f.placeholder ?? (EDIT_LOCALES.length > 1 ? l.toUpperCase() : "");
-            const props = { ...(i === 0 ? a11y : { "aria-label": `${f.label} (${l.toUpperCase()})` }), className: "input text-sm", placeholder: ph, value: map[l] ?? "" };
-            return f.multiline
-              ? <textarea key={l} rows={f.rows ?? 5} {...props} onChange={(e) => set({ ...map, [l]: e.target.value })} />
-              : <input key={l} {...props} onChange={(e) => set({ ...map, [l]: e.target.value })} />;
-          })}
-        </div>
-      );
+    // Se escribe en español; el inglés lo genera la API al guardar
+    case "localized": {
+      const map = (v as Record<string, string>) ?? {};
+      const props = { ...a11y, className: "input text-sm", placeholder: f.placeholder ?? "", value: map.es ?? "" };
+      return f.multiline
+        ? <textarea rows={f.rows ?? 5} {...props} onChange={(e) => set({ ...map, es: e.target.value })} />
+        : <input {...props} onChange={(e) => set({ ...map, es: e.target.value })} />;
+    }
     case "upload":
       if (f.localized) {
         const map = (v as Record<string, string>) ?? {};
         return (
           <div className="space-y-2">
-            {EDIT_LOCALES.map((l, i) => <UploadInput key={l} a11y={i === 0 ? a11y : undefined} label={EDIT_LOCALES.length > 1 ? `${f.label} (${l.toUpperCase()})` : f.label}
+            {FILE_LOCALES.map((l, i) => <UploadInput key={l} a11y={i === 0 ? a11y : undefined} label={FILE_LOCALES.length > 1 ? `${f.label} (${l.toUpperCase()})` : f.label}
               accept={f.accept} folder={f.folder} value={map[l] ?? ""} onChange={(url) => set({ ...map, [l]: url })} />)}
           </div>
         );

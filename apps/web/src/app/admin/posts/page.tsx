@@ -27,6 +27,10 @@ export default function PostsPage() {
   const posts = useQuery({ queryKey: ["posts"], queryFn: () => adminFetch<AdminPost[]>("/admin/posts") });
   const shown = useMemo(() => (posts.data ?? []).filter((p) => filter === "ALL" || p.status === filter), [posts.data, filter]);
 
+  /** La otra versión del mismo artículo. */
+  const sibling = (p: AdminPost) => posts.data?.find((o) => o.translationKey === p.translationKey && o.id !== p.id);
+  const outdated = (p: AdminPost) => p.locale === "en" && (sibling(p)?.updatedAt ?? "") > p.updatedAt;
+
   const status = useMutation({
     mutationFn: ({ id, s }: { id: string; s: PostStatus }) => adminFetch<AdminPost>(`/admin/posts/${id}/status`, { method: "POST", body: json({ status: s }) }),
     onSuccess: (p) => { qc.invalidateQueries({ queryKey: ["posts"] }); toast.success(`"${p.title}" → ${label[p.status]}`); },
@@ -58,6 +62,7 @@ export default function PostsPage() {
                 <Link href={`/admin/posts/${p.id}`} className="block truncate font-medium hover:text-primary">{p.title}</Link>
                 <p className="truncate font-mono text-xs text-muted">/{p.locale}/blog/{p.slug} · {p.readingTimeMin} min · {new Date(p.updatedAt).toLocaleDateString("es")}</p>
               </div>
+              {outdated(p) && <Badge tone="warning" className="hidden sm:inline-flex">El español cambió</Badge>}
               {i18nEnabled && <Badge className="hidden sm:inline-flex">{p.locale.toUpperCase()}</Badge>}
               <Badge tone={tone[p.status]} dot>{label[p.status]}</Badge>
               {/* Kebab (⋮): acciones por fila, cómodo en móvil */}
@@ -69,7 +74,7 @@ export default function PostsPage() {
                   : p.status === "DRAFT"
                     ? [{ label: "Publicar", icon: <Rocket className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "PUBLISHED" }) }]
                     : [{ label: "Volver a borrador", icon: <Undo2 className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "DRAFT" }) }]),
-                ...(i18nEnabled ? [{ label: p.locale === "es" ? "Crear versión EN" : "Crear versión ES", icon: <Languages className="h-4 w-4" />, onSelect: () => router.push(`/admin/posts/new?from=${p.id}`) }] : []),
+                ...(i18nEnabled && p.locale === "es" ? [{ label: sibling(p) ? "Abrir versión en inglés" : "Traducir al inglés", icon: <Languages className="h-4 w-4" />, onSelect: () => router.push(`/admin/posts/${sibling(p)?.id ?? `new?from=${p.id}`}`) }] : []),
                 ...(p.status !== "ARCHIVED" ? [{ label: "Archivar", icon: <Archive className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "ARCHIVED" }) }] : []),
                 { label: "Eliminar", icon: <Trash2 className="h-4 w-4" />, danger: true, onSelect: () => setToDelete(p) },
               ]} trigger={(t) => (

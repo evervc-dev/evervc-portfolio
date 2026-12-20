@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { env } from "@/lib/env";
 import { getTurnstileToken } from "@/lib/turnstile";
-import { describedBy, Honeypot, isEmail, postPublic, PublicField } from "./public-form";
+import { describedBy, Honeypot, isEmail, localizeErrors, postPublic, PublicField } from "./public-form";
 
 const REASONS = ["JOB", "FREELANCE", "COLLAB", "OTHER"] as const;
 type Form = { name: string; email: string; reason: (typeof REASONS)[number]; message: string; website: string };
@@ -39,7 +39,7 @@ export function ContactForm() {
     try {
       const r = await postPublic(`${env.publicApiUrl}/api/v1/public/contact`, { ...form, locale }, await getTurnstileToken());
       if (r.ok) { setSent({ name: form.name.trim().split(/\s+/)[0]!, email: form.email.trim() }); setForm(EMPTY); return; }
-      setErrors(r.status === 422 ? r.errors : { _: r.status === 429 ? t("errors.rateLimited") : t("errors.generic") });
+      setErrors(r.status === 422 ? localizeErrors(r.errors, locale, (k) => (t.has(`errors.${k}`) ? t(`errors.${k}`) : null)) : { _: r.status === 429 ? t("errors.rateLimited") : t("errors.generic") });
     } catch {
       setErrors({ _: t("errors.generic") });
     } finally {

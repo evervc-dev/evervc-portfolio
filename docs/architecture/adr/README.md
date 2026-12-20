@@ -16,3 +16,4 @@ se reemplaza con uno nuevo que lo marque como *Superseded*.
 | [0009](0009-java25-boot4-next16.md) | Java 25 + Spring Boot 4 + Next.js 16 | Aceptado |
 | [0010](0010-monorepo.md) | Monorepo con dos apps y pipelines independientes | Aceptado |
 | [0011](0011-pause-translation.md) | Traducción en pausa: solo español, reactivable con `NEXT_PUBLIC_I18N_ENABLED` | Aceptado |
+| [0012](0012-ai-english-translation-memory.md) | Inglés generado con IA: memoria de traducción por huella del texto | Aceptado |

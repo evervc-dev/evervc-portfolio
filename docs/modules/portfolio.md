@@ -38,7 +38,7 @@ Perfil, proyectos, skills, experiencia y certificaciones, en dos idiomas; con es
 
 ## Datos (V3)
 `profile` (id=1), `projects` (slug, `title`/`summary`/`body` JSONB, `stack` text[], urls, `featured`, `sort_order`,
-`status`), `skills` (categoría, nivel 1–5), `experiences`, `certifications`. Semilla en V7 con marcadores `[EDITAR]`.
+`status`), `skills` (categoría), `experiences`, `certifications`. Semilla en V7 con marcadores `[EDITAR]`.
 
 **V8 · Sobre mí.** `profile.role`, `profile.about` y `profile.highlights` (JSONB `{es,en}`). `about` separa párrafos con una
 línea en blanco; `highlights` guarda una línea por dato con el formato `valor | etiqueta` y la API lo entrega como

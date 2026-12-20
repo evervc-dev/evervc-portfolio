@@ -23,7 +23,7 @@ flowchart TB
 | Unit | `JwtAndTotpTest` | Ida y vuelta de sesión, challenge ≠ sesión, expiración a 5 min, tokens basura, TOTP |
 | Unit | `PostLifecycleTest` | `publishedAt` en la 1.ª publicación, tiempo de lectura al editar |
 | Unit | `AutoExcerptTest` | Resumen automático sin restos de Markdown, corte en palabra |
-| Unit | `CopilotMaskingTest` | La traducción no altera bloques de código |
+| Unit | `GeminiTranslatorTest` | La traducción no altera código, enlaces ni marcadores, y descarta respuestas dañadas o cortadas |
 | Unit | `FileSniffingTest` | Tipo real por *magic bytes* aunque el cliente mienta |
 | Integración | `ApiFlowIT` (9 pasos ordenados) | Login 2FA y cookie · anti-CSRF · publicar → indexar · vistas/reacciones idempotentes · chat SSE + 429 · dashboard · despublicar borra embeddings · portafolio localizado |
 

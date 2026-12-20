@@ -3,7 +3,7 @@ import { authorLine, initials } from "./recommendations";
 import type { Recommendation } from "@/lib/types";
 
 const rec = (p: Partial<Recommendation>): Recommendation => ({
-  authorName: "Ana López", authorTitle: null, authorOrg: null, relationship: "TEACHER", quote: "x", avatarUrl: null, sourceUrl: null, givenOn: null, ...p,
+  authorName: "Ana López", authorTitle: null, authorOrg: null, relationship: "TEACHER", quote: "x", avatarUrl: null, sourceUrl: null, givenOn: null, translated: false, ...p,
 });
 
 describe("recomendaciones", () => {

@@ -43,5 +43,5 @@ export type Picture = { url: string; caption: string };
 export type Pair = { name: string; level: string };
 export type OrderItem = { key: string; visible: boolean };
 
-/** Idiomas que se editan: con la traducción en pausa solo español (los valores en inglés se conservan). */
-export const EDIT_LOCALES = i18nEnabled ? (["es", "en"] as const) : (["es"] as const);
+/** Los archivos por idioma (el CV) sí se suben dos veces; los textos se escriben solo en español (ver Panel › Inglés). */
+export const FILE_LOCALES = i18nEnabled ? (["es", "en"] as const) : (["es"] as const);

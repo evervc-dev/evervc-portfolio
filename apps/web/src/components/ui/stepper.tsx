@@ -4,12 +4,12 @@ import { cn } from "@/lib/cn";
 export interface Step { title: string; description?: string; meta?: string }
 
 /** Stepper horizontal (flujos: login 2FA) o vertical (línea de tiempo de experiencia). */
-export function Stepper({ steps, current, orientation = "horizontal", className }: {
-  steps: Step[]; current: number; orientation?: "horizontal" | "vertical"; className?: string;
+export function Stepper({ steps, current, orientation = "horizontal", label = "Progreso", className }: {
+  steps: Step[]; current: number; orientation?: "horizontal" | "vertical"; label?: string; className?: string;
 }) {
   const vertical = orientation === "vertical";
   return (
-    <ol className={cn(vertical ? "space-y-0" : "flex items-start gap-2", className)} aria-label="Progreso">
+    <ol className={cn(vertical ? "space-y-0" : "flex items-start gap-2", className)} aria-label={label}>
       {steps.map((s, i) => {
         const state = i < current ? "done" : i === current ? "current" : "todo";
         return (

@@ -46,7 +46,7 @@ export function useChat(locale: string, getTurnstileToken?: () => Promise<string
       for await (const ev of readSse(res)) {
         if (ev.event === "sources") patch(botId, (m) => ({ ...m, sources: JSON.parse(ev.data || "[]") as ChatSource[] }));
         else if (ev.event === "token") patch(botId, (m) => ({ ...m, pending: false, content: m.content + ev.data }));
-        else if (ev.event === "error") patch(botId, (m) => ({ ...m, pending: false, error: true, content: ev.data }));
+        else if (ev.event === "error") patch(botId, (m) => ({ ...m, pending: false, error: true, content: locale === "es" && ev.data ? ev.data : errors.generic }));
       }
       patch(botId, (m) => ({ ...m, pending: false }));
     } catch (e) {

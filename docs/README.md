@@ -11,7 +11,7 @@
 | [ADRs](architecture/adr/README.md) | Por qué se decidió cada cosa importante |
 | **Módulos** | Requisitos, API, datos, eventos y pruebas de cada uno |
 | ↳ [auth](modules/auth.md) · [portfolio](modules/portfolio.md) · [blog](modules/blog.md) · [ai](modules/ai.md) | |
-| ↳ [media](modules/media.md) · [analytics](modules/analytics.md) · [revalidation](modules/revalidation.md) · [shared](modules/shared.md) | |
+| ↳ [media](modules/media.md) · [analytics](modules/analytics.md) · [revalidation](modules/revalidation.md) · [shared](modules/shared.md) · [translation](modules/translation.md) | |
 | ↳ [web (Next.js)](modules/web.md) · [admin](modules/admin.md) | |
 | [Estrategia de pruebas](testing/strategy.md) | Pirámide, qué se prueba dónde, cómo correrlo |
 | [Diseño y marca](design/brand.md) | Logo "Prompt", paleta Mist, tipografía, componentes, principios de UX |

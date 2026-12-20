@@ -75,7 +75,6 @@ Las reglas completas (foco, 60-30-10, escala tipográfica, checklist) están en 
 | Componente | Dónde se usa |
 |---|---|
 | **Button** (primary · secondary · ghost · danger; sm/md/lg/icon) | Todo el sitio; `buttonStyles()` para enlaces con forma de botón |
-| **Split button** | Contacto: "Descargar CV" + menú (ES / EN) |
 | **Segmented control** | Filtro de tags (escritorio), periodos del dashboard, pestañas del admin |
 | **Toggle** | Vista previa del editor, "destacado" en proyectos |
 | **Stepper** | Trayectoria profesional, login en dos pasos |

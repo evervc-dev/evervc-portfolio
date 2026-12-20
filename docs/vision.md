@@ -8,7 +8,7 @@
 1. **Convencer en 30 segundos** a un reclutador o cliente: titular claro, un CTA principal, proyectos reales con su estado en vivo.
 2. **Demostrar profundidad técnica** a un par: blog técnico bilingüe, arquitectura documentada, código abierto, CI/CD visible.
 3. **Responder preguntas 24/7** con un asistente RAG que solo habla de lo que está publicado y cita sus fuentes.
-4. **Publicar sin fricción**: editor Markdown con copiloto IA, traducción ES↔EN e imágenes por drag & drop.
+4. **Publicar sin fricción**: editor Markdown con copiloto IA, traducción al inglés e imágenes por drag & drop.
 5. **Costar casi nada**: corre en un i5 de 3.ª gen con 12 GB compartidos con otros proyectos (ver [NFR de recursos](requirements/README.md)).
 
 ## Usuarios

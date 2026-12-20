@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { i18nEnabled } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import { Markdown } from "@/features/blog/markdown";
 import { defaultPrivacyMd, fillPrivacy } from "@/features/legal/privacy";
@@ -11,7 +12,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "privacy" });
-  return { title: t("title"), description: t("description"), alternates: { canonical: `/${locale}/privacy` } };
+  return { title: t("title"), description: t("description"), alternates: { canonical: `/${locale}/privacy`, ...(i18nEnabled && { languages: { es: "/es/privacy", en: "/en/privacy" } }) } };
 }
 
 /** Aviso de privacidad: el texto del panel (Ajustes del sitio) o, si está vacío, el aviso por defecto. */

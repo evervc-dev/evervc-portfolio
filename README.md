@@ -24,7 +24,7 @@
 |---|---|
 | 🧱 **Monolito modular** | 7 módulos con fronteras verificadas en cada build y comunicados por eventos persistidos. Listo para extraer servicios sin reescribir. |
 | 🤖 **Asistente RAG** | Responde sobre proyectos y artículos con streaming SSE, citas `[n]`, guardarraíles y topes de coste. |
-| ✍️ **Editor con copiloto** | Markdown con vista previa idéntica a la pública, imágenes por drag & drop, SEO, tags, revisión y traducción ES↔EN que no toca el código. |
+| ✍️ **Editor con copiloto** | Markdown con vista previa idéntica a la pública, imágenes por drag & drop, SEO, tags, revisión y traducción al inglés que no toca el código. |
 | 🔐 **Seguridad seria** | JWT en cookie HttpOnly + TOTP obligatorio, anti-CSRF, rate limiting, Turnstile, secretos cifrados AES-GCM. |
 | ⚡ **Rápido y barato** | ISR por tags invalidado por eventos; todo el stack en ≈ 1.9 GB de RAM. |
 | ⌘ **Para teclado** | Paleta ⌘K y un modo terminal (`` ` ``) con `ls`, `cat`, `open`, `ask`… |

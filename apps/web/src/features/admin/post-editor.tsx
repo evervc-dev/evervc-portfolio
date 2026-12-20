@@ -13,14 +13,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Menu } from "@/components/ui/menu";
 import { Modal } from "@/components/ui/modal";
-import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { adminFetch, json, type AdminPost } from "./admin-api";
 import { apiFieldErrors, focusFirstError, FormField, isHttpUrl, RequiredNote, type FieldErrors } from "./form-field";
-import { i18nEnabled } from "@/i18n/routing";
 import "@uiw/react-md-editor/markdown-editor.css";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false, loading: () => <Skeleton className="h-[620px] w-full" /> });
@@ -61,19 +59,9 @@ export function PostEditor({ id }: { id: string | null }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const existing = useQuery({ queryKey: ["post", id], queryFn: () => adminFetch<AdminPost>(`/admin/posts/${id}`), enabled: !!id });
+  // Versión en inglés ya guardada: su original está en la lista, con la misma translationKey
+  const all = useQuery({ queryKey: ["posts"], queryFn: () => adminFetch<AdminPost[]>("/admin/posts"), enabled: existing.data?.locale === "en" });
   const source = useQuery({ queryKey: ["post", fromId], queryFn: () => adminFetch<AdminPost>(`/admin/posts/${fromId}`), enabled: !id && !!fromId });
-
-  useEffect(() => {
-    if (loaded.current) return;
-    const s = source.data;
-    const next = existing.data ? toDraft(existing.data)
-      : s ? { ...toDraft(s), slug: "", locale: (s.locale === "es" ? "en" : "es") as Draft["locale"], translationKey: s.translationKey, title: `[${s.locale === "es" ? "EN" : "ES"}] ${s.title}` }
-      : null;
-    if (!next) return;
-    loaded.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial desde el servidor (o del original a traducir)
-    setDraft(next);
-  }, [existing.data, source.data]);
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
@@ -117,13 +105,13 @@ export function PostEditor({ id }: { id: string | null }) {
 
   const copilot = useMutation({
     mutationFn: async (action: "seo" | "tags" | "review" | "translate") => {
-      if (draft.contentMd.trim().length < 50) throw new Error("Escribe un poco más antes de pedir ayuda a la IA");
       if (action === "translate") {
-        const target = draft.locale;
-        const md = `# ${draft.title.replace(/^\[(EN|ES)\]\s*/, "")}\n\n${draft.excerpt}\n\n---\n\n${draft.contentMd}`;
-        const r = await adminFetch<{ markdown: string }>("/admin/ai/translate", { method: "POST", body: json({ markdown: md, targetLocale: target }) });
-        return { action, data: r };
+        const es = source.data ?? all.data?.find((p) => p.translationKey === draft.translationKey && p.locale === "es");
+        if (!es) throw new Error("No encuentro el artículo original en español");
+        const { title, excerpt, seoDescription, contentMd, tags } = es;
+        return { action, data: await adminFetch<unknown>("/admin/ai/translate", { method: "POST", body: json({ title, excerpt, seoDescription, contentMd, tags }) }) };
       }
+      if (draft.contentMd.trim().length < 50) throw new Error("Escribe un poco más antes de pedir ayuda a la IA");
       const r = await adminFetch<unknown>(`/admin/ai/${action}`, { method: "POST", body: json({ title: draft.title, markdown: draft.contentMd }) });
       return { action, data: r };
     },
@@ -137,17 +125,27 @@ export function PostEditor({ id }: { id: string | null }) {
       } else if (action === "review") {
         setReview((data as { markdown: string }).markdown);
       } else {
-        const md = (data as { markdown: string }).markdown;
-        const [head, ...rest] = md.split(/\n-{3,}\n/);
-        const lines = (head ?? "").trim().split("\n");
-        const title = (lines[0] ?? "").replace(/^#\s*/, "");
-        const excerpt = lines.slice(1).join(" ").trim();
-        setDraft((x) => ({ ...x, title, excerpt, contentMd: rest.join("\n---\n").trim() })); setDirty(true);
+        const d = data as Pick<Draft, "title" | "excerpt" | "seoDescription" | "contentMd"> & { tags: string[] };
+        setDraft((x) => ({ ...x, ...d, tags: d.tags.join(", ") })); setDirty(true); setErrors({});
         toast.success("Traducido. El código quedó intacto; revisa el texto antes de publicar.");
       }
     },
     onError: (e) => toast.error(e.message),
   });
+
+  useEffect(() => {
+    if (loaded.current) return;
+    const s = source.data;
+    const next = existing.data ? toDraft(existing.data)
+      : s ? { ...empty, locale: "en" as const, translationKey: s.translationKey, coverImageUrl: s.coverImageUrl ?? "", tags: s.tags.join(", ") }
+      : null;
+    if (!next) return;
+    loaded.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial desde el servidor (o del original a traducir)
+    setDraft(next);
+    if (!existing.data) copilot.mutate("translate");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una sola vez, al cargar
+  }, [existing.data, source.data]);
 
   const upload = async (file: File, target: "content" | "cover") => {
     setUploading(true);
@@ -174,6 +172,7 @@ export function PostEditor({ id }: { id: string | null }) {
         <div className="flex items-center gap-3">
           <Link href="/admin/posts" aria-label="Volver" className={buttonStyles({ variant: "ghost", size: "icon" })}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></Link>
           <h1 className="text-2xl font-semibold">{id ? "Editar artículo" : fromId ? "Nueva traducción" : "Nuevo artículo"}</h1>
+          {draft.locale === "en" && <Badge>EN</Badge>}
           {status && <Badge tone={status === "PUBLISHED" ? "success" : "neutral"} dot>{status}</Badge>}
           {dirty && <Badge tone="warning">sin guardar</Badge>}
         </div>
@@ -184,6 +183,8 @@ export function PostEditor({ id }: { id: string | null }) {
             trigger={(p) => <button type="button" {...p} aria-label="Más opciones" className={cn(buttonStyles({ variant: "primary", size: "icon" }), "w-10 rounded-l-none border-l border-black/20")}><ChevronDown className="h-4 w-4" aria-hidden="true" /></button>} />
         </div>
       </div>
+
+      {copilot.isPending && copilot.variables === "translate" && <p role="status" className="text-sm text-muted">Traduciendo el artículo desde el español… Puede tardar un minuto.</p>}
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <div className="space-y-4">
@@ -213,7 +214,7 @@ export function PostEditor({ id }: { id: string | null }) {
               <CopilotButton icon={<SearchCheck />} label="SEO" hint="Resumen + meta-descripción" busy={copilot.isPending && copilot.variables === "seo"} onClick={() => copilot.mutate("seo")} />
               <CopilotButton icon={<Tags />} label="Etiquetas" hint="Etiquetas y títulos alternativos" busy={copilot.isPending && copilot.variables === "tags"} onClick={() => copilot.mutate("tags")} />
               <CopilotButton icon={<ListChecks />} label="Revisar" hint="Redacción técnica y claridad" busy={copilot.isPending && copilot.variables === "review"} onClick={() => copilot.mutate("review")} />
-              {i18nEnabled && <CopilotButton icon={<Languages />} label={`→ ${draft.locale.toUpperCase()}`} hint={`Traducir el texto a ${draft.locale === "es" ? "español" : "inglés"} sin tocar el código`} busy={copilot.isPending && copilot.variables === "translate"} onClick={() => copilot.mutate("translate")} />}
+              {draft.locale === "en" && <CopilotButton icon={<Languages />} label={id || draft.contentMd ? "Traducir de nuevo" : "Traducir"} hint="Vuelve a traducir desde el artículo en español y reemplaza lo que hay. El código no se toca" busy={copilot.isPending && copilot.variables === "translate"} onClick={() => copilot.mutate("translate")} />}
             </div>
             {suggestions && (
               <div className="space-y-3 rounded-[var(--radius-sm)] bg-surface-2 p-3 text-sm">
@@ -225,12 +226,6 @@ export function PostEditor({ id }: { id: string | null }) {
 
           <section className="card space-y-4 p-5">
             <h2 className="font-semibold">Publicación</h2>
-            {i18nEnabled && (
-              <div className="space-y-1.5">
-                <span className="text-sm font-medium">Idioma</span>
-                <Segmented label="Idioma" size="sm" value={draft.locale} onChange={(v) => !id && set("locale", v)} options={[{ value: "es", label: "Español" }, { value: "en", label: "English" }]} />
-              </div>
-            )}
             <RequiredNote />
             <FormField label="Slug" error={errors.slug} hint="Parte final de la URL (/blog/mi-articulo). Vacío = se genera del título; se normaliza a minúsculas, números y guiones.">
               {(a) => <input {...a} value={draft.slug} onChange={(e) => set("slug", e.target.value)} className="input font-mono text-sm" placeholder="mi-articulo" />}
