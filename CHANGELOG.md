@@ -10,6 +10,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 - El modo terminal, los mensajes de error y los textos para lectores de pantalla también están en inglés, y las etiquetas de un artículo se traducen con él.
 - Las recomendaciones en inglés indican que están traducidas, y su texto no se puede reescribir.
 
+- **Efecto de temporada** (*Panel › Ajustes › Portada*): nieve detrás del contenido, fija o automática del 1 de diciembre al 6 de enero. El visitante puede pausarla desde el pie, y no aparece con «reducir movimiento» ni en los artículos. Guía para crear otros en `docs/design/seasonal-effects.md`.
+
 ### Cambiado
 - Los formularios del panel piden los textos solo en español, también con el inglés activo. El CV sí admite un archivo por idioma.
 - El selector de idioma lleva a la versión traducida del artículo o, si no existe, al listado del blog (antes daba 404).

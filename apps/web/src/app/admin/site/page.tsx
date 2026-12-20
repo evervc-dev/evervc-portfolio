@@ -3,6 +3,8 @@ import { Settings2 } from "lucide-react";
 import { Suspense } from "react";
 import { PageTitle } from "@/features/admin/admin-shell";
 import { ResourceManager, type Field, type FormSection } from "@/features/admin/resource-manager";
+import { EFFECTS } from "@/features/seasonal/effects";
+import { AUTO } from "@/features/seasonal/resolve";
 import m from "@/messages/es.json";
 
 const SECTIONS: FormSection[] = [
@@ -22,11 +24,17 @@ const title = (k: keyof typeof LABELS & keyof typeof m, hint?: string): Field =>
   key: `${k}Title`, section: "texts", label: LABELS[k], type: "localized", maxLength: 120, placeholder: (m[k] as { title: string }).title, hint,
 });
 
+/** "12-01" → "1 dic" */
+const dayMonth = (d: string) => new Date(`2026-${d}T12:00:00`).toLocaleDateString("es", { day: "numeric", month: "short" });
+
 const FIELDS: Field[] = [
   { key: "sections", section: "home", label: "Secciones", type: "order", labels: LABELS, hint: "Usa las flechas para ordenarlas y el interruptor para ocultarlas. Contacto va siempre al final." },
   { key: "availableLabel", section: "home", label: "Insignia «disponible»", type: "localized", maxLength: 60, placeholder: m.hero.available,
     hint: "Se ve junto a tu nombre si en Perfil está activado «Disponible». Ej.: «Abierto a empleo en San Salvador»." },
   { key: "unavailableLabel", section: "home", label: "Insignia «no disponible»", type: "localized", maxLength: 60, placeholder: m.hero.unavailable },
+  { key: "seasonalEffect", section: "home", label: "Efecto de temporada", type: "select",
+    options: [{ value: "", label: "Ninguno" }, { value: AUTO, label: "Automático, según la fecha" }, ...EFFECTS.map((e) => ({ value: e.id, label: `${e.label}, siempre` }))],
+    hint: <>Cae detrás del contenido en todo el sitio, salvo en artículos. Automático: {EFFECTS.map((e) => `${e.label.toLowerCase()} del ${dayMonth(e.from)} al ${dayMonth(e.to)}`).join(" · ")}. El visitante puede pausarlo desde el pie.</> },
 
   title("about", "Escribe {name} donde quieras tu nombre."),
   title("projects"),

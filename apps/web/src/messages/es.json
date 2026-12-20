@@ -328,5 +328,9 @@
   "lightbox": {
     "open": "Ver imagen completa",
     "close": "Cerrar imagen"
+  },
+  "seasonal": {
+    "pause": "Pausar animación",
+    "resume": "Reanudar animación"
   }
 }
