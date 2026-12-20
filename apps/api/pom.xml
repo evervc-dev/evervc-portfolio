@@ -14,7 +14,7 @@
     <groupId>com.evervc</groupId>
     <artifactId>devfolio-api</artifactId>
     <!-- SemVer X.Y.Z: la fuente de verdad de la versión del backend (ver docs/workflow/versioning.md) -->
-    <version>0.3.0</version>
+    <version>0.4.0</version>
     <name>devfolio-api</name>
     <description>evervc.dev — API del portafolio, blog y asistente RAG</description>
 
