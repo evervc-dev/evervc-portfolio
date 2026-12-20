@@ -20,6 +20,7 @@ export async function RecommendationsSection({ items }: { items: Recommendation[
           <figure key={`${r.authorName}-${i}`} className={cn("reveal card col-span-4 flex flex-col justify-between gap-6 p-6", cols)}>
             <blockquote className="text-base leading-relaxed text-fg md:text-lg">
               <p className="whitespace-pre-line">“{r.quote.trim()}”</p>
+              {r.translated && <footer className="mt-3 text-sm text-muted">{t("translated")}</footer>}
             </blockquote>
             <figcaption className="flex items-center gap-3">
               {avatar ? (

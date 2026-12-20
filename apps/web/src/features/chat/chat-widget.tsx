@@ -13,6 +13,7 @@ import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { getTurnstileToken } from "@/lib/turnstile";
 import type { ChatSource } from "@/lib/types";
+import { sourceHref } from "./source-link";
 import { useChat, type ChatMessage } from "./use-chat";
 
 /** En páginas de una sola tarea (escribir una recomendación) el asistente no se muestra: no compite con el formulario. */
@@ -143,6 +144,8 @@ function ChatWidgetInner() {
 }
 
 function Bubble({ m, thinking, sourcesLabel }: { m: ChatMessage; thinking: string; sourcesLabel: string }) {
+  const locale = useLocale();
+  const t = useTranslations("chat.sourceTitles");
   if (m.role === "user") {
     return <div className="ml-auto w-fit max-w-[85%] rounded-[var(--radius-md)] rounded-br-sm bg-primary px-3.5 py-2 text-sm text-primary-fg">{m.content}</div>;
   }
@@ -166,10 +169,10 @@ function Bubble({ m, thinking, sourcesLabel }: { m: ChatMessage; thinking: strin
           <ol className="flex flex-wrap gap-1.5">
             {m.sources.map((s, i) => (
               <li key={`${i}-${s.url}`}>
-                <a href={s.url} className="inline-flex max-w-[260px] items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs hover:border-primary/50">
+                <a href={sourceHref(s, locale)} className="inline-flex max-w-[260px] items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs hover:border-primary/50">
                   <Badge tone="brand" className="px-1.5 py-0 font-mono">{i + 1}</Badge>
                   <SourceIcon type={s.type} />
-                  <span className="truncate">{s.title}</span>
+                  <span className="truncate">{locale === "es" || s.type === "POST" || s.type === "PROJECT" ? s.title : t(s.type)}</span>
                 </a>
               </li>
             ))}

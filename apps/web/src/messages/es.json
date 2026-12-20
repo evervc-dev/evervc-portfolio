@@ -21,7 +21,10 @@
     "source": "Código",
     "contact": "Contacto",
     "top": "Volver al inicio",
-    "about": "Sobre mí"
+    "about": "Sobre mí",
+    "home": "inicio",
+    "main": "Principal",
+    "mobile": "Móvil"
   },
   "hero": {
     "available": "Disponible para nuevos proyectos",
@@ -29,8 +32,6 @@
     "cta": "Ver proyectos",
     "ask": "Pregúntale a mi IA",
     "cv": "Descargar CV",
-    "cvEs": "CV en español",
-    "cvEn": "CV in English",
     "terminalHint": "o abre el modo terminal"
   },
   "stack": {
@@ -149,7 +150,8 @@
     "back": "Volver al blog",
     "react": "¿Qué te pareció?",
     "undoReaction": "Quitar «{label}»",
-    "shareHint": "Compartir o copiar el enlace"
+    "shareHint": "Compartir o copiar el enlace",
+    "pagination": "Paginación"
   },
   "contact": {
     "eyebrow": "Contacto",
@@ -176,7 +178,15 @@
       "¿Cómo despliega sus proyectos?",
       "¿Qué stack usó en evervc.dev?"
     ],
-    "clear": "Nueva conversación"
+    "clear": "Nueva conversación",
+    "sourceTitles": {
+      "PROFILE": "Sobre mí",
+      "EXPERIENCE": "Experiencia",
+      "EDUCATION": "Formación",
+      "RECOMMENDATION": "Recomendaciones",
+      "CERTIFICATION": "Certificaciones",
+      "SKILLS": "Stack"
+    }
   },
   "command": {
     "placeholder": "Busca páginas, proyectos, artículos… o haz una pregunta",
@@ -232,7 +242,8 @@
       "CLASSMATE": "Compañero de estudios",
       "CLIENT": "Cliente",
       "OTHER": ""
-    }
+    },
+    "translated": "Traducida del español"
   },
   "contactForm": {
     "title": "Envíame un mensaje",
@@ -258,7 +269,8 @@
       "rateLimited": "Ya enviaste varios mensajes. Intenta de nuevo en un rato.",
       "required": "Este campo es obligatorio",
       "email": "Escribe un correo válido",
-      "short": "Escribe al menos 10 caracteres"
+      "short": "Escribe al menos 10 caracteres",
+      "invalid": "Revisa este campo"
     }
   },
   "invite": {
@@ -287,7 +299,7 @@
     "authorEmail": "Tu correo",
     "authorEmailHint": "No se publica: solo sirve para confirmar contigo si hace falta.",
     "sourceUrl": "Tu perfil de LinkedIn (opcional)",
-    "consent": "Acepto que esta recomendación, mi nombre, cargo y organización se publiquen en el portafolio de {owner}. Puedo pedir que se retire en cualquier momento. <link>Aviso de privacidad</link>.",
+    "consent": "Acepto que esta recomendación, mi nombre, cargo y organización se publiquen en el portafolio de {owner}, también traducidos al inglés. Puedo pedir que se retire en cualquier momento. <link>Aviso de privacidad</link>.",
     "send": "Enviar recomendación",
     "sending": "Enviando…",
     "expires": "Este enlace es personal y de un solo uso; caduca el {date}.",
@@ -302,7 +314,9 @@
       "quote": "Escribe entre 40 y 1500 caracteres",
       "url": "Debe ser una URL completa que empiece por https://",
       "consent": "Necesitamos tu permiso para publicarla",
-      "relationship": "Elige una opción"
+      "relationship": "Elige una opción",
+      "invalid": "Revisa este campo",
+      "unavailable": "Este enlace no existe, ya se usó o caducó. Pide uno nuevo a quien te lo envió."
     }
   },
   "privacy": {
@@ -310,5 +324,13 @@
     "title": "Aviso de privacidad",
     "description": "Qué datos se guardan, para qué y por cuánto tiempo. Sin cookies de seguimiento.",
     "link": "Aviso de privacidad"
+  },
+  "lightbox": {
+    "open": "Ver imagen completa",
+    "close": "Cerrar imagen"
+  },
+  "seasonal": {
+    "pause": "Pausar animación",
+    "resume": "Reanudar animación"
   }
 }

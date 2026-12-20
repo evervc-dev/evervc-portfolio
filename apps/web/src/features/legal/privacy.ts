@@ -31,7 +31,7 @@ Este sitio es el portafolio personal de {name}. Para cualquier duda sobre tus da
 
 Este sitio **no usa cookies de seguimiento, analítica de terceros ni publicidad**, por eso no verás un aviso de cookies. Solo guarda en tu navegador:
 
-- tu preferencia de tema claro u oscuro (almacenamiento local);
+- tu preferencia de tema claro u oscuro y si pausaste la animación de temporada (almacenamiento local);
 - el identificador de la conversación con el asistente y si ya se contó tu visita a un artículo (almacenamiento de sesión: se borra al cerrar la pestaña).
 - si el sitio está en varios idiomas, el idioma que elegiste (una cookie de preferencia).
 
@@ -42,7 +42,7 @@ Cloudflare, que protege y entrega el sitio, puede usar cookies técnicas de segu
 Tus datos no se venden ni se ceden. El sitio está autoalojado en un servidor propio y usa estos proveedores:
 
 - **Cloudflare**: red, seguridad (Turnstile) y copias de seguridad, que se conservan 30 días.
-- **Google (Gemini)**: genera las respuestas del asistente a partir de tus preguntas.
+- **Google (Gemini)**: genera las respuestas del asistente a partir de tus preguntas y traduce al inglés los textos publicados, incluidas las recomendaciones.
 
 ## Tus derechos
 
@@ -73,7 +73,7 @@ This site is the personal portfolio of {name}. For any question about your data 
 
 This site **does not use tracking cookies, third-party analytics or advertising**, which is why there is no cookie banner. It only stores in your browser:
 
-- your light or dark theme preference (local storage);
+- your light or dark theme preference and whether you paused the seasonal animation (local storage);
 - the assistant conversation identifier and whether your visit to an article was already counted (session storage: cleared when you close the tab).
 - if the site is available in several languages, the language you chose (a preference cookie).
 
@@ -84,7 +84,7 @@ Cloudflare, which protects and delivers the site, may use technical security coo
 Your data is not sold or transferred. The site is self-hosted on its own server and uses these providers:
 
 - **Cloudflare**: network, security (Turnstile) and backups, kept for 30 days.
-- **Google (Gemini)**: generates the assistant's answers from your questions.
+- **Google (Gemini)**: generates the assistant's answers from your questions and translates the published texts into English, including recommendations.
 
 ## Your rights
 

@@ -5,7 +5,7 @@ import { OG, OG_SIZE, OgChip, OgFrame, OgLogo } from "@/lib/og";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "Proyecto · evervc.dev";
+export const alt = "evervc.dev";
 export const revalidate = 3600;
 
 /** Vista previa de un proyecto: categoría, título, resumen y stack. */

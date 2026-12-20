@@ -15,6 +15,7 @@ Lo que se deja vacío usa el texto por defecto de la web (`messages/*.json`).
 | SITE-FR-03 | La vista pública devuelve `null` en lo no personalizado (la web usa su texto por defecto) y nunca expone las indicaciones del asistente | `ApiFlowIT` |
 | SITE-FR-04 | El tono y las indicaciones extra se añaden al prompt del asistente, siempre por debajo de sus reglas | `RagChatService#promptParams` |
 | SITE-FR-05 | Guardar revalida todas las páginas de la web (etiqueta `site`) | `SiteSettingsChanged` → `revalidation` |
+| SITE-FR-06 | Efecto de temporada: ninguno, automático por fecha o uno fijo. La API valida solo el formato; el catálogo está en la web ([guía](../design/seasonal-effects.md)) | `ApiFlowIT` · `features/seasonal/resolve.test.ts` |
 
 ## Diseño
 - Fila única (`site_settings.id = 1`, V13) con un documento `jsonb`: añadir un ajuste no necesita migración; en los

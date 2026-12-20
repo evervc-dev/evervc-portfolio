@@ -43,6 +43,7 @@ Pocas animaciones y todas con propósito; `prefers-reduced-motion` las desactiva
 | `.reveal` | Aparece y sube 24 px al entrar en pantalla (CSS *scroll-driven*, sin JS; sin soporte se ve estático) | Encabezados de sección, tarjetas, grupos del stack, contacto |
 | `.lift` | La tarjeta sube 4 px, el borde toma el teal y proyecta una sombra suave | Tarjetas de proyecto y blog |
 | `.cursor` | El `_` del logo parpadea | Final del titular |
+| Efecto de temporada | Nieve u otras partículas detrás del contenido, opcional ([guía](seasonal-effects.md)) | Todo el sitio salvo artículos |
 
 ## Stack: `stack.json` + íconos
 
@@ -75,7 +76,6 @@ Las reglas completas (foco, 60-30-10, escala tipográfica, checklist) están en 
 | Componente | Dónde se usa |
 |---|---|
 | **Button** (primary · secondary · ghost · danger; sm/md/lg/icon) | Todo el sitio; `buttonStyles()` para enlaces con forma de botón |
-| **Split button** | Contacto: "Descargar CV" + menú (ES / EN) |
 | **Segmented control** | Filtro de tags (escritorio), periodos del dashboard, pestañas del admin |
 | **Toggle** | Vista previa del editor, "destacado" en proyectos |
 | **Stepper** | Trayectoria profesional, login en dos pasos |

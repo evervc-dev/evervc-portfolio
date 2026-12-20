@@ -181,7 +181,8 @@ class ApiFlowIT {
         mvc.perform(get("/api/v1/public/portfolio?locale=en"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.featuredProjects[0].slug").value("evervc-dev"))
-                .andExpect(jsonPath("$.featuredProjects[0].title").value("evervc.dev — Portfolio with a RAG assistant"));
+                // Sin traducir todavía o ya traducido, pero nunca el «en» escrito a mano en los datos de ejemplo
+                .andExpect(jsonPath("$.featuredProjects[0].title").value(org.hamcrest.Matchers.endsWith("evervc.dev — Portafolio con asistente RAG")));
         mvc.perform(get("/api/v1/admin/portfolio/projects")).andExpect(status().isUnauthorized());
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }
@@ -303,15 +304,16 @@ class ApiFlowIT {
                 .andExpect(jsonPath("$.availableLabel").doesNotExist());
 
         mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"sourceUrl":"github.com/sin-esquema","projectsTitle":{"es":"%s"}}""".formatted("x".repeat(121))))
+                        {"seasonalEffect":"<b>","sourceUrl":"github.com/sin-esquema","projectsTitle":{"es":"%s"}}""".formatted("x".repeat(121))))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.errors.sourceUrl").exists())
+                .andExpect(jsonPath("$.errors.seasonalEffect").exists())
                 .andExpect(jsonPath("$.errors.projectsTitle").value("Máximo 120 caracteres"));
 
         mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
                         {"availableLabel":{"es":"Abierto a oportunidades laborales"},"projectsTitle":{"es":"Lo que he construido"},
                          "sections":[{"key":"blog","visible":false},{"key":"projects","visible":true},{"key":"inventada","visible":true},{"key":"blog","visible":true}],
-                         "assistantTone":"FORMAL","assistantInstructions":"Menciona que busca empleo en San Salvador.","siteName":"  evervc.dev  "}"""))
+                         "assistantTone":"FORMAL","assistantInstructions":"Menciona que busca empleo en San Salvador.","siteName":"  evervc.dev  ","seasonalEffect":"auto"}"""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.siteName").value("evervc.dev"))
                 .andExpect(jsonPath("$.sections.length()").value(6))
@@ -323,6 +325,7 @@ class ApiFlowIT {
         mvc.perform(get("/api/v1/public/site?locale=en"))
                 .andExpect(jsonPath("$.availableLabel").value("Abierto a oportunidades laborales"))
                 .andExpect(jsonPath("$.texts.projects.title").value("Lo que he construido"))
+                .andExpect(jsonPath("$.seasonalEffect").value("auto"))
                 .andExpect(jsonPath("$.assistantInstructions").doesNotExist());
 
         // Volver a los valores por defecto para no afectar a otras pruebas
@@ -412,6 +415,73 @@ class ApiFlowIT {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Marta López")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("marta@uni.edu"))));
         mvc.perform(delete(admin + "recommendations/" + recId).cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNoContent());
+    }
+
+    @Test @Order(26)
+    void spanishContentIsTranslatedToEnglish() throws Exception {
+        String admin = "/api/v1/admin/portfolio/";
+        String api = "/api/v1/admin/translations";
+        mvc.perform(get(api)).andExpect(status().isUnauthorized());
+
+        String exp = mvc.perform(post(admin + "experiences").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"company":"Traducciones SA","role":{"es":"Desarrollador de pruebas","en":"Stale role"},"startDate":"2024-01-01","displayOrder":50}"""))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String id = field(exp, "id");
+        String role = "$.experience[?(@.company == 'Traducciones SA')].role";
+        // Guardar basta: se traduce solo, y el «en» antiguo del formulario no se usa
+        waitForEnglish(role, "[en] Desarrollador de pruebas");
+        mvc.perform(get("/api/v1/public/portfolio?locale=es")).andExpect(jsonPath(role).value("Desarrollador de pruebas"));
+
+        // Corrección a mano: se conserva aunque se vuelva a traducir lo pendiente
+        String list = mvc.perform(get(api).cookie(session)).andReturn().getResponse().getContentAsString();
+        String hash = com.jayway.jsonpath.JsonPath.<java.util.List<String>>read(list, "$.items[?(@.source == 'Desarrollador de pruebas')].id").getFirst();
+        mvc.perform(put(api + "/" + hash).cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"QA Developer\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(post(api + "/run").cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isAccepted());
+        waitForEnglish(role, "QA Developer");
+        mvc.perform(post(api + "/" + hash + "/redo").cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isAccepted());
+        waitForEnglish(role, "[en] Desarrollador de pruebas");
+        mvc.perform(post(api + "/no-existe/redo").cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNotFound());
+
+        // Si cambia el español, nunca se sirve la traducción anterior
+        mvc.perform(put(admin + "experiences/" + id).cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"company":"Traducciones SA","role":{"es":"Otro rol"},"startDate":"2024-01-01","displayOrder":50}"""))
+                .andExpect(status().isOk());
+        waitForEnglish(role, "[en] Otro rol");
+
+        // Las palabras de otra persona se traducen pero no se reescriben; al retirarla se borra su traducción
+        String rec = mvc.perform(post(admin + "recommendations").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"authorName":"Luz Traducida","relationship":"TEACHER","quote":{"es":"Cita para traducir"},"visible":true,"displayOrder":9}"""))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        waitForEnglish("$.recommendations[?(@.authorName == 'Luz Traducida')].quote", "[en] Cita para traducir");
+        mvc.perform(get("/api/v1/public/portfolio?locale=en")).andExpect(jsonPath("$.recommendations[?(@.authorName == 'Luz Traducida')].translated").value(true));
+        list = mvc.perform(get(api).cookie(session)).andReturn().getResponse().getContentAsString();
+        String quote = com.jayway.jsonpath.JsonPath.<java.util.List<String>>read(list, "$.items[?(@.source == 'Cita para traducir')].id").getFirst();
+        mvc.perform(put(api + "/" + quote).cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"The best ever\"}"))
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.errors.text").exists());
+        mvc.perform(delete(admin + "recommendations/" + field(rec, "id")).cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNoContent());
+        mvc.perform(delete(admin + "experiences/" + id).cookie(session).header("X-Evervc-Admin", "1")).andExpect(status().isNoContent());
+        for (int i = 0; i < 50 && count(quote) > 0; i++) Thread.sleep(100);
+        assertThat(count(quote)).isZero();
+
+        // Artículo completo: el código vuelve intacto
+        mvc.perform(post("/api/v1/admin/ai/translate").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Hola\",\"excerpt\":\"\",\"contentMd\":\"Usa `mvn verify`.\",\"tags\":[\"Seguridad\"]}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("[en] Hola")).andExpect(jsonPath("$.excerpt").value(""))
+                .andExpect(jsonPath("$.contentMd").value("[en] Usa `mvn verify`.")).andExpect(jsonPath("$.tags[0]").value("[en] Seguridad"));
+    }
+
+    private long count(String hash) {
+        return jdbc.sql("select count(*) from translations where source_hash = ?").param(hash).query(Long.class).single();
+    }
+
+    private void waitForEnglish(String path, String expected) throws Exception {
+        java.util.List<String> got = java.util.List.of();
+        for (int i = 0; i < 100 && !got.equals(java.util.List.of(expected)); i++) {
+            if (i > 0) Thread.sleep(100);
+            got = com.jayway.jsonpath.JsonPath.read(mvc.perform(get("/api/v1/public/portfolio?locale=en")).andReturn().getResponse().getContentAsString(), path);
+        }
+        assertThat(got).containsExactly(expected);
     }
 
     private static String field(String json, String name) {

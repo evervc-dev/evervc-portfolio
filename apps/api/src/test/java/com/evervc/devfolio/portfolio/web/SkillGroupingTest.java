@@ -24,7 +24,7 @@ class SkillGroupingTest {
                 new Skill("Python", lenguajes.getId(), null, 2),
                 new Skill("Java", lenguajes.getId(), null, 1));
 
-        var views = PortfolioViews.skills(List.of(lenguajes, frameworks), skills);
+        var views = PortfolioViews.skills(List.of(lenguajes, frameworks), skills, s -> s);
 
         assertThat(views).extracting(PortfolioViews.SkillView::name).containsExactly("Java", "Python", "Spring Boot");
         assertThat(views).extracting(PortfolioViews.SkillView::category).containsExactly("lenguajes", "lenguajes", "frameworks");
@@ -32,7 +32,7 @@ class SkillGroupingTest {
 
     @Test
     void omiteSkillsDeCategoriasInexistentes() {
-        var views = PortfolioViews.skills(List.of(), List.of(new Skill("Go", UUID.randomUUID(), null, 0)));
+        var views = PortfolioViews.skills(List.of(), List.of(new Skill("Go", UUID.randomUUID(), null, 0)), s -> s);
         assertThat(views).isEmpty();
     }
 }

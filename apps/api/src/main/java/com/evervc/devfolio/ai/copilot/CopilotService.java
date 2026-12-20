@@ -1,23 +1,33 @@
 package com.evervc.devfolio.ai.copilot;
 
+import com.evervc.devfolio.shared.web.BadRequestException;
+import com.evervc.devfolio.translation.TextTranslator;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
-/** Asistencia IA para el editor del admin. Respuestas estructuradas (records) salvo revisión y traducción. */
+/** Asistencia IA para el editor del admin. Respuestas estructuradas (records) salvo la revisión. */
 @Service
 public class CopilotService {
 
     public record SeoSuggestion(String excerpt, String metaDescription) {}
     public record TagSuggestion(List<String> tags, List<String> alternativeTitles) {}
 
-    private static final Pattern CODE_BLOCK = Pattern.compile("(?s)```.*?```|`[^`\\n]+`");
-    private final ChatClient chat;
+    public record Article(@NotBlank(message = "El artículo no tiene título") @Size(max = 200) String title,
+                          @Size(max = 400) String excerpt, @Size(max = 170) String seoDescription, @Size(max = 60_000) String contentMd,
+                          @Size(max = 20) List<@Size(max = 60) String> tags) {
+        public Article { tags = tags == null ? List.of() : tags; }
+    }
 
-    public CopilotService(ChatClient.Builder builder) {
+    private final ChatClient chat;
+    private final TextTranslator translator;
+
+    public CopilotService(ChatClient.Builder builder, TextTranslator translator) {
+        this.translator = translator;
         this.chat = builder.defaultSystem("""
                 Eres el copiloto editorial del blog técnico de evervc.dev (backend, cloud, DevOps, seguridad).
                 Escribes con precisión técnica, sin relleno ni clichés de marketing. Nunca inventes hechos.""").build();
@@ -56,34 +66,25 @@ public class CopilotService {
                 {body}""").param("body", cap(markdown))).call().content();
     }
 
-    /**
-     * Traduce manteniendo el código INTACTO: los bloques se sustituyen por marcadores antes de enviar
-     * al modelo y se restauran al final, así ni siquiera el modelo puede alterarlos.
-     */
-    public String translate(String markdown, String targetLocale) {
-        List<String> blocks = new ArrayList<>();
-        Matcher m = CODE_BLOCK.matcher(markdown);
-        StringBuilder masked = new StringBuilder();
-        while (m.find()) {
-            blocks.add(m.group());
-            m.appendReplacement(masked, Matcher.quoteReplacement("⟦CODE_" + (blocks.size() - 1) + "⟧"));
-        }
-        m.appendTail(masked);
-
-        String target = "en".equals(targetLocale) ? "inglés" : "español";
-        String translated = chat.prompt().user(u -> u.text("""
-                Traduce este artículo Markdown al {target} técnico natural (no literal).
-                Conserva EXACTAMENTE los marcadores ⟦CODE_n⟧, la estructura Markdown, enlaces y nombres de tecnologías.
-                Devuelve solo el Markdown traducido.
-
-                {body}""").param("target", target).param("body", masked.toString())).call().content();
-        return restore(translated == null ? "" : translated, blocks);
+    /** Traduce un artículo entero. Todo o nada: si una parte vuelve dañada no se devuelve un artículo a medias. */
+    public Article translate(Article a) {
+        List<String> parts = new ArrayList<>(List.of(a.title(), nullToEmpty(a.excerpt()), nullToEmpty(a.seoDescription()), nullToEmpty(a.contentMd())));
+        parts.addAll(a.tags());
+        List<String> filled = parts.stream().filter(p -> !p.isBlank()).toList();
+        Iterator<String> out = translator.toEnglish(filled).iterator();
+        List<String> en = parts.stream().map(p -> p.isBlank() ? "" : out.next()).toList();
+        if (en.contains(null)) throw new BadRequestException("La IA no devolvió una traducción completa. Inténtalo de nuevo.");
+        return new Article(cut(en.get(0), 200), cut(en.get(1), 400), cut(en.get(2), 170), en.get(3),
+                en.subList(4, en.size()).stream().map(t -> cut(t, 60)).distinct().toList());
     }
 
-    static String restore(String text, List<String> blocks) {
-        String out = text;
-        for (int i = 0; i < blocks.size(); i++) out = out.replace("⟦CODE_" + i + "⟧", blocks.get(i));
-        return out;
+    private static String nullToEmpty(String s) { return s == null ? "" : s; }
+
+    /** El inglés puede pasarse del límite de la columna: se corta en una palabra. */
+    static String cut(String s, int max) {
+        if (s.length() <= max) return s;
+        int space = s.lastIndexOf(' ', max - 1);
+        return s.substring(0, space > 0 ? space : max - 1) + "…";
     }
 
     private static String cap(String s) {

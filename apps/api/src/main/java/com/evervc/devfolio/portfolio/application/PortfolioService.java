@@ -6,6 +6,7 @@ import com.evervc.devfolio.portfolio.ProjectPublished;
 import com.evervc.devfolio.portfolio.ProjectUnpublished;
 import com.evervc.devfolio.portfolio.domain.*;
 import com.evervc.devfolio.shared.text.Slugs;
+import com.evervc.devfolio.translation.SourceTextChanged;
 import com.evervc.devfolio.shared.web.Constraints;
 import com.evervc.devfolio.shared.web.FieldErrorsException;
 import com.evervc.devfolio.shared.web.LocalizedRequired;
@@ -185,7 +186,7 @@ public class PortfolioService {
         Project p = projects.findById(id).orElseThrow(() -> new NotFoundException("Proyecto no encontrado"));
         projects.delete(p);
         events.publishEvent(new ProjectUnpublished(p.getId(), p.getSlug()));
-        events.publishEvent(new PortfolioChanged("/projects/" + p.getSlug()));
+        changed("/projects/" + p.getSlug());
     }
 
     private void apply(Project p, ProjectCommand c, String slug, ContentStatus before) {
@@ -199,7 +200,7 @@ public class PortfolioService {
         } else if (before == ContentStatus.PUBLISHED) {
             events.publishEvent(new ProjectUnpublished(p.getId(), slug));
         }
-        events.publishEvent(new PortfolioChanged("/projects/" + slug));
+        changed("/projects/" + slug);
     }
 
     private static String slugFor(ProjectCommand c) {
@@ -334,6 +335,11 @@ public class PortfolioService {
     }
 
     private void changed() {
-        events.publishEvent(new PortfolioChanged("/"));
+        changed("/");
+    }
+
+    private void changed(String path) {
+        events.publishEvent(new PortfolioChanged(path));
+        events.publishEvent(new SourceTextChanged());
     }
 }

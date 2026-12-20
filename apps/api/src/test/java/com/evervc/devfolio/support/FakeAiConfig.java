@@ -3,6 +3,8 @@ package com.evervc.devfolio.support;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -25,6 +27,9 @@ import reactor.core.publisher.Flux;
 public class FakeAiConfig {
 
     public static final String CHAT_ANSWER = "Ever usa Spring Security con JWT en cookies [1].";
+
+    /** Petición de GeminiTranslator: el modelo falso "traduce" anteponiendo [en] a cada texto. */
+    private static final Pattern TRANSLATION = Pattern.compile("(?s)TEXTOS:\\s*(\\[.*])\\s*FIN");
 
     @Bean
     EmbeddingModel fakeEmbeddingModel() {
@@ -55,7 +60,8 @@ public class FakeAiConfig {
         return new ChatModel() {
             @Override
             public ChatResponse call(Prompt prompt) {
-                return response(CHAT_ANSWER);
+                Matcher texts = TRANSLATION.matcher(prompt.getContents());
+                return response(texts.find() ? "{\"items\":" + texts.group(1).replace("\"text\":\"", "\"text\":\"[en] ") + "}" : CHAT_ANSWER);
             }
 
             @Override

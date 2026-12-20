@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { env } from "@/lib/env";
 import { getTurnstileToken } from "@/lib/turnstile";
-import { describedBy, Honeypot, isEmail, postPublic, PublicField } from "./public-form";
+import { describedBy, Honeypot, isEmail, localizeErrors, postPublic, PublicField } from "./public-form";
 
 const RELATIONSHIPS = ["TEACHER", "MANAGER", "COLLEAGUE", "CLASSMATE", "CLIENT", "OTHER"] as const;
 type Invite = { recipientName: string; message: string | null; ownerName: string; ownerRole: string | null; expiresAt: string };
@@ -32,11 +32,11 @@ export function InviteForm({ token }: { token: string }) {
       .then(async (r) => {
         const data = await r.json().catch(() => ({}));
         if (!alive) return;
-        if (r.ok) setInvite(data as Invite); else setProblem((data as { detail?: string }).detail ?? t("errors.generic"));
+        if (r.ok) setInvite(data as Invite); else setProblem((locale === "es" && (data as { detail?: string }).detail) || t("errors.unavailable"));
       })
       .catch(() => alive && setProblem(t("errors.generic")));
     return () => { alive = false; };
-  }, [url, t]);
+  }, [url, t, locale]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); };
 
@@ -62,8 +62,8 @@ export function InviteForm({ token }: { token: string }) {
     try {
       const r = await postPublic(url, form, await getTurnstileToken());
       if (r.ok) { setSent(true); window.scrollTo({ top: 0 }); return; }
-      if (r.status === 410 || r.status === 404) { setProblem(r.errors._ ?? t("errors.generic")); return; }
-      setErrors(r.status === 422 ? r.errors : { _: r.errors._ ?? t("errors.generic") });
+      if (r.status === 410 || r.status === 404) { setProblem(locale === "es" && r.errors._ ? r.errors._ : t("errors.unavailable")); return; }
+      setErrors(localizeErrors(r.status === 422 ? r.errors : { _: r.errors._ ?? t("errors.generic") }, locale, (k) => (t.has(`errors.${k}`) ? t(`errors.${k}`) : null)));
     } catch {
       setErrors({ _: t("errors.generic") });
     } finally {

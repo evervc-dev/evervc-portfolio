@@ -14,6 +14,7 @@ import { Footer } from "@/components/layout/footer";
 import { ChatWidget } from "@/features/chat/chat-widget";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { CommandPalette } from "@/features/command/command-palette";
+import { Seasonal } from "@/features/seasonal/seasonal";
 import { Terminal } from "@/features/terminal/terminal";
 import "../globals.css";
 
@@ -63,6 +64,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body>
         <NextIntlClientProvider>
           <Providers>
+            <Seasonal setting={site?.seasonalEffect} />
             <Header sourceUrl={site?.sourceUrl || DEFAULT_SOURCE_URL} />
             <main id="main" tabIndex={-1} className="outline-none">{children}</main>
             <Footer />

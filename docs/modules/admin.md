@@ -19,7 +19,7 @@ se renderiza en cliente contra la API con la cookie de sesión. Si una llamada d
 |---|---|---|
 | ADM-FR-01 | Arrastrar una imagen en el editor la sube a MinIO e inserta `![](url)` en el cursor | `post-editor.tsx` (`onDrop`) · `MEDIA-*` |
 | ADM-FR-02 | Copiloto: **SEO** (excerpt + meta), **Etiquetas** (tags y títulos alternativos; cada tag sugerido se añade con un clic), **Revisar**, **Traducir** ES↔EN preservando el código | `AI-FR-08..10` |
-| ADM-FR-03 | "Traducir" desde el listado crea un borrador en el otro idioma con el mismo `translationKey` (`?from=id`) | `ADR-0008` |
+| ADM-FR-03 | "Traducir al inglés" desde el listado abre un borrador en inglés ya traducido con IA y el mismo `translationKey` (`?from=id`); si la versión existe, la abre | `ADR-0008` |
 | ADM-FR-04 | Cambios de estado con transición validada; borrar pide confirmación en modal | `BLOG-FR-01` |
 | ADM-FR-05 | Aviso al salir con cambios sin guardar | `beforeunload` |
 | ADM-NFR-01 | Toda mutación envía `X-Evervc-Admin: 1` y `credentials: include` | `admin-api.ts` |

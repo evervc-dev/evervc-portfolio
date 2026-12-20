@@ -72,6 +72,7 @@ Flechas continuas = **eventos** (asíncronos, después del commit, con reintento
 | `portfolio` | Perfil, proyectos (con salud en vivo), skills, experiencia, certificaciones | [portfolio.md](../modules/portfolio.md) |
 | `blog` | Artículos bilingües, estados, tags, vistas y reacciones anónimas | [blog.md](../modules/blog.md) |
 | `ai` | Ingesta de embeddings, chat RAG con guardarraíles, copiloto editorial | [ai.md](../modules/ai.md) |
+| `translation` | Inglés generado con IA: memoria de traducción y revisión | [translation.md](../modules/translation.md) |
 | `media` | Subida validada a MinIO | [media.md](../modules/media.md) |
 | `analytics` | Auditoría de logins y preguntas, dashboard, retención | [analytics.md](../modules/analytics.md) |
 | `revalidation` | Avisar a la web qué *tags* invalidar | [revalidation.md](../modules/revalidation.md) |

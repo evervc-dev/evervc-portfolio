@@ -58,9 +58,9 @@ export function Header({ sourceUrl }: { sourceUrl: string }) {
     <header className={cn("sticky top-0 z-40 border-b border-line bg-chrome/90 backdrop-blur-xl transition-shadow", (scrolled || open) && "shadow-[0_8px_24px_-16px_rgb(0_0_0/0.6)]")}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg">{t("skip")}</a>
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-5 md:px-8">
-        <Link href="/" aria-label="evervc.dev — inicio" className="rounded-md"><Logo /></Link>
+        <Link href="/" aria-label={`evervc.dev — ${t("home")}`} className="rounded-md"><Logo /></Link>
 
-        <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label={t("main")} className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="rounded-[var(--radius-sm)] px-3 py-2 text-[15px] text-muted transition-colors hover:text-fg">{l.label}</Link>
           ))}
@@ -85,7 +85,7 @@ export function Header({ sourceUrl }: { sourceUrl: string }) {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Móvil" className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-chrome px-5 pt-6 pb-10 lg:hidden">
+        <nav id="mobile-nav" aria-label={t("mobile")} className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-chrome px-5 pt-6 pb-10 lg:hidden">
           <ul className="space-y-1">
             {links.map((l, i) => (
               <li key={l.href} className="animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
