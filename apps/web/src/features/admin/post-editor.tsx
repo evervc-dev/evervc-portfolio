@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useTheme } from "next-themes";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { LEAVE_UNSAVED, useConfirm } from "@/components/ui/confirm-dialog";
 import { Menu } from "@/components/ui/menu";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,6 +21,7 @@ import { cn } from "@/lib/cn";
 import { CopyButton } from "@/components/ui/copy-button";
 import { adminFetch, json, type AdminPost } from "./admin-api";
 import { useAi } from "./use-ai";
+import { useLeaveGuard } from "./use-leave-guard";
 import { apiFieldErrors, focusFirstError, FormField, isHttpUrl, RequiredNote, type FieldErrors } from "./form-field";
 import "@uiw/react-md-editor/markdown-editor.css";
 
@@ -66,11 +68,8 @@ export function PostEditor({ id }: { id: string | null }) {
   const ai = useAi();
   const source = useQuery({ queryKey: ["post", fromId], queryFn: () => adminFetch<AdminPost>(`/admin/posts/${fromId}`), enabled: !id && !!fromId });
 
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  const [ask, confirmDialog] = useConfirm();
+  const releaseGuard = useLeaveGuard(dirty, () => ask({ ...LEAVE_UNSAVED, body: "Los cambios que hiciste en este artículo se perderán." }));
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setDraft((d) => ({ ...d, [k]: v })); setDirty(true);
@@ -96,8 +95,9 @@ export function PostEditor({ id }: { id: string | null }) {
       if (publish && post.status !== "PUBLISHED") post = await adminFetch<AdminPost>(`/admin/posts/${post.id}/status`, { method: "POST", body: json({ status: "PUBLISHED" }) });
       return post;
     },
-    onSuccess: (post, publish) => {
+    onSuccess: async (post, publish) => {
       setDirty(false);
+      await releaseGuard();
       qc.invalidateQueries({ queryKey: ["posts"] });
       qc.setQueryData(["post", post.id], post);
       toast.success(!publish ? "Guardado" : ai ? "Publicado. Indexando para la IA…" : "Publicado");
@@ -173,6 +173,7 @@ export function PostEditor({ id }: { id: string | null }) {
   const status = existing.data?.status;
   return (
     <div ref={rootRef} className="space-y-6">
+      {confirmDialog}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link href="/admin/posts" aria-label="Volver" className={buttonStyles({ variant: "ghost", size: "icon" })}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></Link>

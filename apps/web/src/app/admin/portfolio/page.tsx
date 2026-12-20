@@ -95,11 +95,11 @@ function CareerAdmin() {
             { key: "company", section: "job", label: "Empresa u organización", type: "text", required: true, maxLength: 120 },
             { key: "role", section: "job", label: "Rol", type: "localized", required: true, maxLength: 120, placeholder: "Desarrollador Backend" },
             { key: "kind", section: "job", half: true, label: "Tipo", type: "select", required: true, options: KINDS, hint: "Si no es un empleo, la web lo indica junto a las fechas (p. ej. «Prácticas · ene 2025 — Actualidad»)." },
-            { key: "location", section: "job", half: true, label: "Ubicación", type: "text", maxLength: 120, placeholder: "San Salvador · Remoto" },
+            { key: "location", section: "job", half: true, label: "Ubicación", type: "text", maxLength: 120, placeholder: "San Salvador · Remoto", hint: "No se ve en la web: la usa el asistente IA para responder." },
             { key: "description", section: "detail", label: "Descripción", type: "localized", multiline: true, rows: 4, hint: "Qué hiciste y qué lograste, en 2–4 frases. Se muestra bajo el puesto." },
             { key: "startDate", section: "job", half: true, label: "Inicio", type: "date", required: true },
             { key: "endDate", section: "job", half: true, label: "Fin", type: "date", after: "startDate", hint: "Vacío = trabajo actual (se muestra «Actualidad»)." },
-            { key: "tech", section: "detail", label: "Tecnologías", type: "list" },
+            { key: "tech", section: "detail", label: "Tecnologías", type: "list", hint: "Separadas por comas. No se ven en la web: las usa el asistente IA para responder." },
             { key: "displayOrder", section: "detail", label: "Orden", type: "number", hint: "0 o más. Menor = más arriba (pon 0 en la más reciente)." },
           ]} />
       </section>
@@ -117,7 +117,7 @@ function CareerAdmin() {
             { key: "institution", label: "Institución", type: "text", required: true, maxLength: 160, placeholder: "Universidad de El Salvador" },
             { key: "startDate", half: true, label: "Inicio", type: "date", required: true },
             { key: "endDate", half: true, label: "Fin", type: "date", after: "startDate", hint: "Vacío = en curso." },
-            { key: "location", label: "Ubicación", type: "text", maxLength: 120 },
+            { key: "location", label: "Ubicación", type: "text", maxLength: 120, hint: "No se ve en la web: la usa el asistente IA para responder." },
             { key: "description", label: "Descripción", type: "localized", multiline: true, rows: 3, hint: "Opcional: especialidad, promedio, tesis o logros. 1–2 frases." },
             { key: "displayOrder", label: "Orden", type: "number", hint: "0 o más. Menor = más arriba." },
           ]} />
@@ -170,7 +170,7 @@ function PortfolioTabs() {
             { key: "architectureMd", section: "content", label: "Arquitectura", type: "localized", multiline: true, hint: "Markdown: ## subtítulos, - listas, `código` y ```bloques```. Cómo está construido y por qué." },
             { key: "challengesMd", section: "content", label: "Retos resueltos", type: "localized", multiline: true, hint: "Markdown. Problemas concretos y cómo los resolviste." },
             { key: "techStack", section: "basic", label: "Stack", type: "list", placeholder: "Java, Spring Boot, PostgreSQL", hint: "Separado por comas. Se muestran como etiquetas en este orden." },
-            { key: "category", section: "basic", label: "Categoría", type: "text", required: true, maxLength: 40, placeholder: "Backend", hint: "Agrupa los proyectos en la página /projects (p. ej. Backend, Full Stack, DevOps)." },
+            { key: "category", section: "basic", label: "Categoría", type: "text", required: true, maxLength: 40, placeholder: "Backend", hint: "Se ve como etiqueta sobre el título (p. ej. Backend, Full Stack, DevOps)." },
             { key: "repositories", section: "links", label: "Repositorios", type: "links", max: 6, labelPlaceholder: "Repositorio Backend", addLabel: "Añadir repositorio",
               hint: "Uno o varios (p. ej. «Repositorio Backend», «Repositorio Frontend», «Documentación»). Nombre vacío = «Código». Con varios, la web muestra un botón «Repositorios» con la lista. Usa las flechas para ordenarlos." },
             { key: "liveUrl", section: "links", label: "Demo", type: "url", maxLength: 500 },
@@ -207,7 +207,7 @@ function PortfolioTabs() {
           fields={[
             { key: "authorName", section: "author", label: "Nombre", type: "text", required: true, maxLength: 120, placeholder: "Ana López", locked: byAuthor },
             { key: "relationship", section: "author", half: true, label: "Relación contigo", type: "select", required: true, options: RELATIONSHIPS },
-            { key: "givenOn", section: "author", half: true, label: "Fecha", type: "date" },
+            { key: "givenOn", section: "author", half: true, label: "Fecha", type: "date", hint: "Solo para tu control: no se ve en la web." },
             { key: "authorTitle", section: "author", half: true, label: "Cargo", type: "text", maxLength: 160, placeholder: "Docente de Programación III", hint: "Se muestra bajo el nombre junto a la organización. Vacío = se muestra la relación." },
             { key: "authorOrg", section: "author", half: true, label: "Organización", type: "text", maxLength: 160, placeholder: "Universidad de El Salvador" },
             { key: "quote", section: "quote", label: "Recomendación", type: "localized", required: true, multiline: true, rows: 5, locked: byAuthor,
@@ -233,10 +233,10 @@ function PortfolioTabs() {
             { key: "location", section: "identity", label: "Ubicación", type: "text", maxLength: 120 },
             { key: "languages", section: "identity", label: "Idiomas", type: "pairs", max: 8, nameMax: 40, levelMax: 60, namePlaceholder: "Inglés", levelPlaceholder: "B1 · Intermedio", addLabel: "Añadir idioma",
               hint: "Se muestran en «Sobre mí». Nivel opcional: Nativo, B1, Intermedio… Usa las flechas para ordenarlos." },
-            { key: "contactEmail", section: "contact", label: "Correo de contacto", type: "text", format: "email", maxLength: 254, hint: "Público: se usa en el botón «Escríbeme» de Contacto." },
-            { key: "cvUrls", section: "contact", label: "CV (PDF)", type: "upload", accept: "pdf", folder: "cv", localized: true, hint: "Se descarga desde «Sobre mí» y Contacto. Revisa que no tenga datos de terceros (p. ej. referencias)." },
+            { key: "contactEmail", section: "contact", label: "Correo de contacto", type: "text", format: "email", maxLength: 254, hint: "Público: se ve en Contacto, en el pie y en el aviso de privacidad." },
+            { key: "cvUrls", section: "contact", label: "CV (PDF)", type: "upload", accept: "pdf", folder: "cv", localized: true, hint: "Se descarga desde «Sobre mí». Revisa que no tenga datos de terceros (p. ej. referencias)." },
             { key: "socials", section: "contact", label: "Redes", type: "socials", hint: "URL completa del perfil (https://…). Deja vacías las que no uses." },
-            { key: "availableForWork", section: "hero", label: "Disponible para proyectos", type: "toggle", hint: "Muestra la insignia verde en la portada." },
+            { key: "availableForWork", section: "hero", label: "Disponible para proyectos", type: "toggle", hint: "Elige qué insignia se ve en la portada. Sus textos se cambian en Ajustes." },
           ]} />
       )}
     </>
