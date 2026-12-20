@@ -105,6 +105,11 @@ class MinioMediaStorage implements MediaStorage {
     }
 
     private void ensureBucket() {
+        if (!bucketReady) createBucket();
+    }
+
+    /** De una en una: en una instalación nueva, varias subidas a la vez intentaban crear el bucket y todas menos una fallaban. */
+    private synchronized void createBucket() {
         if (bucketReady) return;
         try {
             if (!client.bucketExists(BucketExistsArgs.builder().bucket(cfg.bucket()).build())) {
