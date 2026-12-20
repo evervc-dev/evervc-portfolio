@@ -4,6 +4,12 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.4.2] · 2026-12-20 (web 0.4.2)
+
+### Corregido
+- **Formularios del panel que no se cerraban:** si el sitio se actualizaba con un formulario abierto, al guardar se quedaba en pantalla y no se podía salir, aunque los cambios sí se guardaban. Cerrar ya no depende del servidor.
+- **CV:** los dos apartados para subirlo indican su idioma.
+
 ## [0.4.1] · 2026-12-20 (web 0.4.1 · api 0.4.1)
 
 ### Corregido
