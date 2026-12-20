@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EllipsisVertical, Pencil, Plus, Trash2 } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,15 @@ export { validate } from "./validation";
 export { ListInput, parseList } from "./field-controls";
 
 /**
+ * Cambia ?edit= sin pedir nada al servidor (Next sincroniza useSearchParams con el historial). Con router.push/replace, si
+ * el sitio se había desplegado con el formulario abierto, Next recargaba la página entera, el aviso de cambios sin guardar
+ * lo impedía y el formulario no se podía cerrar.
+ */
+function showUrl(how: "push" | "replace", url: string) {
+  if (how === "push") window.history.pushState(null, "", url); else window.history.replaceState(null, "", url);
+}
+
+/**
  * CRUD declarativo: cada recurso del portafolio se describe con una lista de campos y este componente pinta la lista,
  * el formulario y las mutaciones.
  * - Formularios cortos (sin sections): modal.
@@ -39,7 +48,6 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
 }) {
   const qc = useQueryClient();
   const [ask, confirmDialog] = useConfirm();
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const full = !!sections?.length;
@@ -57,6 +65,8 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
   const draft = useRef<Draft | null>(null);
   const [draftView, setDraftView] = useState<Draft | null>(null);
   const closing = useRef(false);
+  /** Destino ya cerrado: el formulario se quita al momento, sin esperar a que cambie la URL. */
+  const [closed, setClosed] = useState<string | null>(null);
 
   const urlWith = useCallback((edit: string | null) => {
     const next = new URLSearchParams(params.toString());
@@ -70,7 +80,8 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
     draft.current = { target: t, row: r, dirty: false };
     setDraftView(draft.current);
     pushed.current = true;
-    router.push(urlWith(`${path}:${t}`), { scroll: false });
+    setClosed(null);
+    showUrl("push", urlWith(`${path}:${t}`));
   };
 
   const closeFull = useCallback(async (dirty: boolean) => {
@@ -79,8 +90,9 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
     draft.current = null;
     setDraftView(null);
     setServerErrors({});
-    if (pushed.current) { pushed.current = false; router.back(); } else router.replace(urlWith(null), { scroll: false });
-  }, [ask, router, urlWith]);
+    setClosed(target);
+    if (pushed.current) { pushed.current = false; window.history.back(); } else showUrl("replace", urlWith(null));
+  }, [ask, target, urlWith]);
 
   // «Atrás» con cambios sin guardar: se reabre al instante con lo escrito y se pregunta; si se confirma, se sale
   const lastTarget = useRef(target);
@@ -91,12 +103,12 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
       // eslint-disable-next-line react-hooks/set-state-in-effect -- al reabrir se pinta con lo que se había escrito
       setDraftView(draft.current);
       pushed.current = true;
-      router.push(urlWith(`${path}:${prev}`), { scroll: false });
+      showUrl("push", urlWith(`${path}:${prev}`));
       void ask(LEAVE_UNSAVED).then((leave) => { if (leave) void closeFull(false); });
       return;
     }
-    if (!target) closing.current = false;
-  }, [target, path, router, urlWith, ask, closeFull]);
+    if (!target) { closing.current = false; setClosed(null); }
+  }, [target, path, urlWith, ask, closeFull]);
 
   const onDraft = useCallback((row: Row, dirty: boolean) => {
     if (!target) return;
@@ -161,7 +173,7 @@ export function ResourceManager({ path, fields, title, describe, icon, defaults,
       {confirmDialog}
       {!full && editing && <FormModal fields={fields} initial={editing} title={heading(editing)} busy={save.isPending} serverErrors={serverErrors} ask={ask}
         onClose={() => { setEditing(null); setServerErrors({}); }} onSave={(r) => { setServerErrors({}); save.mutate(r); }} />}
-      {full && target && (fullInitial
+      {full && target && target !== closed && (fullInitial
         ? <FormPage key={target} fields={fields} sections={sections!} initial={fullInitial} baseline={saved ?? fullInitial} heading={heading(fullInitial)} backLabel={title}
             isNew={!single && target === "new"} busy={save.isPending} serverErrors={serverErrors} onChange={onDraft}
             onClose={closeFull} onSave={(r) => { setServerErrors({}); save.mutate(r); }} />

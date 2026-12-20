@@ -234,7 +234,7 @@ function PortfolioTabs() {
             { key: "languages", section: "identity", label: "Idiomas", type: "pairs", max: 8, nameMax: 40, levelMax: 60, namePlaceholder: "Inglés", levelPlaceholder: "B1 · Intermedio", addLabel: "Añadir idioma",
               hint: "Se muestran en «Sobre mí». Nivel opcional: Nativo, B1, Intermedio… Usa las flechas para ordenarlos." },
             { key: "contactEmail", section: "contact", label: "Correo de contacto", type: "text", format: "email", maxLength: 254, hint: "Público: se ve en Contacto, en el pie y en el aviso de privacidad." },
-            { key: "cvUrls", section: "contact", label: "CV (PDF)", type: "upload", accept: "pdf", folder: "cv", localized: true, hint: "Se descarga desde «Sobre mí». Revisa que no tenga datos de terceros (p. ej. referencias)." },
+            { key: "cvUrls", section: "contact", label: "CV (PDF)", type: "upload", accept: "pdf", folder: "cv", localized: true, hint: "Se descarga desde «Sobre mí», según el idioma de la página. Sin CV en inglés se ofrece el de español. Revisa que no tenga datos de terceros (p. ej. referencias)." },
             { key: "socials", section: "contact", label: "Redes", type: "socials", hint: "URL completa del perfil (https://…). Deja vacías las que no uses." },
             { key: "availableForWork", section: "hero", label: "Disponible para proyectos", type: "toggle", hint: "Elige qué insignia se ve en la portada. Sus textos se cambian en Ajustes." },
           ]} />
