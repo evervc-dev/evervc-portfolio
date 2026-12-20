@@ -4,6 +4,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 
 ## [Sin publicar]
 
+## [0.4.0] · 2026-12-20 (web 0.4.0 · api 0.4.0)
+
 ### Añadido
 - **`AI_ENABLED`**: con `false`, la API funciona sin IA y sin clave de Gemini. La web deja de ofrecer el chat y de mencionarlo en sus textos por defecto y en el aviso de privacidad, sin recompilar. Las traducciones hechas se conservan y el inglés nuevo se escribe en *Panel › Inglés*, también el de las recomendaciones.
 - **Original en español** junto al editor al trabajar un artículo en inglés, con o sin IA.
