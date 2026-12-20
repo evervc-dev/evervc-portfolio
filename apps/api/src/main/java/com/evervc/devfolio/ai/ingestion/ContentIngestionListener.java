@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Component;
  * Pipeline de embeddings. Los listeners de Modulith corren asíncronos y DESPUÉS del commit;
  * el registro de publicaciones (tabla event_publication) reintenta los que fallen (p. ej. Gemini caído).
  */
+@ConditionalOnBooleanProperty("app.ai.enabled")
 @Component
 class ContentIngestionListener {
 

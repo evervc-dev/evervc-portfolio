@@ -49,6 +49,23 @@ Espera 15 min o `UPDATE admin_users SET failed_attempts = 0, locked_until = NULL
 ### La API se reinicia por memoria (OOMKilled)
 Sube `mem_limit` a 1 GB; el heap se ajusta solo (`MaxRAMPercentage=75`). Revisa antes si hay un pico de chat.
 
+## Apagar o encender la IA
+
+`AI_ENABLED=false` en la API y reiniciarla. No hay que recompilar la web: se entera por `/api/v1/public/site` en unos 5 minutos.
+
+| Parte | Con `false` |
+|---|---|
+| Google | No se crea ningún cliente: nada sale hacia fuera y `GEMINI_API_KEY` se puede borrar |
+| Chat | Responde 404 y la web deja de ofrecerlo (botón, portada, ⌘K, terminal, 404, blog vacío) |
+| Textos por defecto y aviso de privacidad | Dejan de mencionarlo. **Lo que escribiste tú no cambia**: revisa Contacto, SEO y tus proyectos |
+| Traducciones hechas | Se conservan y se siguen mostrando |
+| Textos nuevos o editados | Salen en español hasta que escribas el inglés en *Panel › Inglés*, también las recomendaciones |
+| Artículos | «Escribir en inglés» abre el editor con el original en español al lado |
+| Índice del asistente | Se vacía al arrancar, para no citar después algo retirado |
+
+Al volver a `true` (con la clave), el índice se reconstruye solo al arrancar y *Panel › Inglés* vuelve a traducir lo pendiente.
+Otro valor (`no`, `0`…) impide arrancar, a propósito: mejor un error claro que creerla apagada.
+
 ## Backups
 
 Script diario en el host (cron), fuera del repositorio:

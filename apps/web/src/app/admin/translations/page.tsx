@@ -14,12 +14,12 @@ import { PageTitle } from "@/features/admin/admin-shell";
 import { apiFieldErrors, FormField } from "@/features/admin/form-field";
 import { i18nEnabled } from "@/i18n/routing";
 
-type Item = { id: string; group: string; label: string; source: string; text: string | null; edited: boolean; locked: boolean };
-type Overview = { running: boolean; error: string | null; items: Item[] };
+type Item = { id: string; group: string; label: string; source: string; text: string | null; edited: boolean; authored: boolean };
+type Overview = { auto: boolean; running: boolean; error: string | null; items: Item[] };
 
 const KEY = ["admin", "translations"];
 
-/** Inglés generado con IA: se escribe solo en español; aquí se revisa y, si hace falta, se corrige. */
+/** Inglés del sitio. Con IA se traduce solo y aquí se corrige; sin ella (AI_ENABLED=false), se escribe aquí. */
 export default function TranslationsPage() {
   const qc = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -37,20 +37,21 @@ export default function TranslationsPage() {
     return [...out];
   }, [items]);
   const pending = items.filter((i) => i.text === null).length;
+  const auto = q.data?.auto !== false;
   const running = !!q.data?.running || run.isPending;
   const current = items.find((i) => i.id === openId);
 
   return (
     <>
-      <PageTitle title="Inglés" subtitle="Escribes en español y la IA lo traduce al guardar. Aquí lo revisas y lo corriges."
-        action={pending > 0 && (
+      <PageTitle title="Inglés" subtitle={auto ? "Escribes en español y la IA lo traduce al guardar. Aquí lo revisas y lo corriges." : "Cada texto que publicas en español espera aquí su versión en inglés. Ábrelo y escríbela."}
+        action={auto && pending > 0 && (
           <Button variant="primary" disabled={running} onClick={() => run.mutate()}>
             <Languages className="h-4 w-4" aria-hidden="true" />{running ? "Traduciendo…" : pending === 1 ? "Traducir 1 pendiente" : `Traducir ${pending} pendientes`}
           </Button>
         )} />
 
       {!i18nEnabled && <p className="mb-6 max-w-2xl text-sm text-muted">El sitio todavía se publica solo en español: puedes dejar el inglés revisado antes de activarlo.</p>}
-      {q.data?.error && !running && <p role="alert" className="mb-6 text-sm text-danger">{q.data.error}. Lo pendiente se sigue viendo en español; puedes volver a intentarlo.</p>}
+      {auto && q.data?.error && !running && <p role="alert" className="mb-6 text-sm text-danger">{q.data.error}. Lo pendiente se sigue viendo en español; puedes volver a intentarlo.</p>}
 
       {q.isPending ? (
         <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
@@ -64,7 +65,7 @@ export default function TranslationsPage() {
         </div>
       )}
 
-      {current && <Editor key={current.id} item={current} onClose={() => setOpenId(null)} />}
+      {current && <Editor key={current.id} item={current} auto={auto} onClose={() => setOpenId(null)} />}
     </>
   );
 }
@@ -95,11 +96,12 @@ function Group({ title, items, onOpen }: { title: string; items: Item[]; onOpen:
   );
 }
 
-function Editor({ item, onClose }: { item: Item; onClose: () => void }) {
+function Editor({ item, auto, onClose }: { item: Item; auto: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const [ask, confirmDialog] = useConfirm();
   const [text, setText] = useState(item.text ?? "");
   const [error, setError] = useState<string>();
+  const locked = auto && item.authored;
   const dirty = text !== (item.text ?? "");
   const done = (msg: string) => { qc.invalidateQueries({ queryKey: KEY }); toast.success(msg); onClose(); };
 
@@ -125,22 +127,22 @@ function Editor({ item, onClose }: { item: Item; onClose: () => void }) {
     <>
       <Modal open onClose={close} title={item.label} className="w-[min(94vw,720px)]"
         footer={<>
-          <Button variant="ghost" className="mr-auto" disabled={busy} onClick={again}><RotateCcw className="h-4 w-4" aria-hidden="true" />{item.text === null ? "Traducir" : "Volver a traducir"}</Button>
-          {!item.locked && <Button variant="primary" disabled={busy || !dirty || !text.trim()} onClick={() => save.mutate()}>Guardar</Button>}
+          {auto && <Button variant="ghost" className="mr-auto" disabled={busy} onClick={again}><RotateCcw className="h-4 w-4" aria-hidden="true" />{item.text === null ? "Traducir" : "Volver a traducir"}</Button>}
+          {!locked && <Button variant="primary" disabled={busy || !dirty || !text.trim()} onClick={() => save.mutate()}>Guardar</Button>}
         </>}>
         <div className="space-y-6">
           <div className="space-y-1.5">
             <p className="text-sm font-medium">Español</p>
             <p lang="es" className="max-h-60 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">{item.source}</p>
           </div>
-          {item.locked ? (
+          {locked ? (
             <div className="space-y-1.5">
               <p className="text-sm font-medium">Inglés</p>
               <p lang="en" className="whitespace-pre-wrap break-words text-sm leading-relaxed">{item.text ?? "Pendiente"}</p>
               <p className="flex items-center gap-1.5 pt-2 text-xs text-muted"><Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />Son palabras de otra persona: puedes volver a traducirlas, pero no reescribirlas.</p>
             </div>
           ) : (
-            <FormField label="Inglés" error={error} hint="Si después cambias el texto en español, se traduce de nuevo y esta corrección deja de usarse.">
+            <FormField label="Inglés" error={error} hint={!auto && item.authored ? "Son palabras de otra persona: tradúcelas tal cual, sin añadir ni suavizar nada." : auto ? "Si después cambias el texto en español, se traduce de nuevo y esta corrección deja de usarse." : "Si después cambias el texto en español, tendrás que volver a escribirlo. Mientras tanto se muestra el español."}>
               {(a) => <textarea {...a} lang="en" rows={rows} maxLength={40000} className="input text-sm leading-relaxed" value={text} onChange={(e) => { setText(e.target.value); setError(undefined); }} />}
             </FormField>
           )}

@@ -1,9 +1,11 @@
 package com.evervc.devfolio.translation.application;
 
 import com.evervc.devfolio.shared.security.SecretCipher;
+import com.evervc.devfolio.shared.web.ConflictException;
 import com.evervc.devfolio.shared.web.FieldErrorsException;
 import com.evervc.devfolio.shared.web.NotFoundException;
 import com.evervc.devfolio.translation.SourceTextChanged;
+import com.evervc.devfolio.translation.TextTranslator;
 import com.evervc.devfolio.translation.TranslationSource;
 import com.evervc.devfolio.translation.TranslationSource.Segment;
 import com.evervc.devfolio.translation.Translations;
@@ -17,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,15 +28,21 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class TranslationService implements Translations {
 
-    /** Un texto publicado con su traducción ({@code text} null = pendiente). */
-    public record Item(String id, String group, String label, String source, String text, boolean edited, boolean locked) {}
+    /**
+     * Un texto publicado con su traducción ({@code text} null = pendiente).
+     * {@code authored}: palabras de otra persona; con IA el dueño no puede reescribirlas, sin IA las traduce él.
+     */
+    public record Item(String id, String group, String label, String source, String text, boolean edited, boolean authored) {}
 
     private final TranslationRepository repo;
     private final List<TranslationSource> sources;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final boolean auto;
 
-    public TranslationService(TranslationRepository repo, List<TranslationSource> sources, ApplicationEventPublisher events, Clock clock) {
+    public TranslationService(TranslationRepository repo, List<TranslationSource> sources, ApplicationEventPublisher events, Clock clock,
+                              ObjectProvider<TextTranslator> translator) {
+        this.auto = translator.getIfAvailable() != null;
         this.repo = repo;
         this.sources = sources;
         this.events = events;
@@ -62,14 +71,17 @@ public class TranslationService implements Translations {
             String id = hash(s.text());
             Translation t = all.get(id);
             out.merge(id, new Item(id, s.group(), s.label(), s.text(), t == null ? null : t.text(), t != null && t.edited(), s.locked()),
-                    (a, b) -> b.locked() && !a.locked() ? new Item(a.id(), a.group(), a.label(), a.source(), a.text(), a.edited(), true) : a);
+                    (a, b) -> b.authored() && !a.authored() ? new Item(a.id(), a.group(), a.label(), a.source(), a.text(), a.edited(), true) : a);
         }
         return List.copyOf(out.values());
     }
 
+    /** ¿Traduce la IA? Si no, lo pendiente se escribe a mano. */
+    public boolean auto() { return auto; }
+
     public void edit(String id, String text) {
         Item item = find(id);
-        if (item.locked()) throw FieldErrorsException.of("text", "Son palabras de otra persona: puedes volver a traducirlas, pero no reescribirlas");
+        if (auto && item.authored()) throw FieldErrorsException.of("text", "Son palabras de otra persona: puedes volver a traducirlas, pero no reescribirlas");
         for (String mark : List.of("{name}", "{email}")) {
             if (item.source().contains(mark) && !text.contains(mark)) throw FieldErrorsException.of("text", "Falta " + mark + ", que está en el original");
         }
@@ -79,12 +91,14 @@ public class TranslationService implements Translations {
 
     /** Descarta la traducción actual y pide otra. */
     public void redo(String id) {
+        requireAuto();
         find(id);
         repo.delete(List.of(id));
         events.publishEvent(new SourceTextChanged());
     }
 
     public void request() {
+        requireAuto();
         events.publishEvent(new SourceTextChanged());
     }
 
@@ -99,6 +113,10 @@ public class TranslationService implements Translations {
     void saveGenerated(Map<String, String> bySource) {
         bySource.forEach((source, text) -> repo.saveGenerated(hash(source), text.strip(), clock.instant()));
         events.publishEvent(new TranslationsChanged());
+    }
+
+    private void requireAuto() {
+        if (!auto) throw new ConflictException("La IA está desactivada: escribe la traducción a mano");
     }
 
     private Item find(String id) {

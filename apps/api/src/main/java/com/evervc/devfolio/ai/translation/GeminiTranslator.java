@@ -7,6 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Component;
@@ -17,6 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Traduce lotes de textos (también Markdown). El código, los destinos de los enlaces y los marcadores {name}/{email}
  * se cambian por fichas antes de enviar el texto y se restauran al volver: el modelo no puede alterarlos.
  */
+@ConditionalOnBooleanProperty("app.ai.enabled")
 @Component
 public class GeminiTranslator implements TextTranslator {
 

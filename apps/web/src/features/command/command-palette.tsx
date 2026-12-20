@@ -17,7 +17,7 @@ export function CommandPalette() {
   const locale = useLocale();
   const router = useRouter();
   const switchLocale = useSwitchLocale();
-  const { panel, openCommand, openChat, openTerminal, close } = useUi();
+  const { ai, panel, openCommand, openChat, openTerminal, close } = useUi();
   const { resolvedTheme, setTheme } = useTheme();
   const open = panel === "command";
   const [query, setQuery] = useState("");
@@ -38,13 +38,13 @@ export function CommandPalette() {
     <Command.Dialog open={open} onOpenChange={(o) => (o ? openCommand() : close())} label={nav("search")}
       overlayClassName="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
       contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(94vw,640px)] -translate-x-1/2 overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface text-fg shadow-2xl animate-fade-up">
-      <Command.Input value={query} onValueChange={setQuery} placeholder={t("placeholder")}
-        onKeyDown={(e) => { if (e.key === "Enter" && query.trim() && !document.querySelector("[cmdk-item][data-selected=true]")) run(() => openChat(query)); }}
+      <Command.Input value={query} onValueChange={setQuery} placeholder={t(ai ? "placeholder" : "placeholderNoAi")}
+        onKeyDown={(e) => { if (ai && e.key === "Enter" && query.trim() && !document.querySelector("[cmdk-item][data-selected=true]")) run(() => openChat(query)); }}
         className="h-14 w-full border-b border-line bg-transparent px-5 text-base outline-none placeholder:text-muted" />
       <Command.List className="max-h-[60vh] overflow-y-auto p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-muted">
-        <Command.Empty className="px-4 py-8 text-center text-sm text-muted">{t("empty")}</Command.Empty>
+        <Command.Empty className="px-4 py-8 text-center text-sm text-muted">{t(ai ? "empty" : "emptyNoAi")}</Command.Empty>
 
-        {query.trim().length > 2 && (
+        {ai && query.trim().length > 2 && (
           <Command.Group heading="IA">
             <Item onSelect={() => run(() => openChat(query))} icon={<Sparkles />} value={`ask ${query}`}>{t("ask", { query })}</Item>
           </Command.Group>

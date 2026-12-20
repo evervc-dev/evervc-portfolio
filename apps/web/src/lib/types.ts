@@ -63,4 +63,6 @@ export interface SiteSettings {
   privacyMd: string | null;
   /** "auto", el id de un efecto o null = ninguno. */
   seasonalEffect: string | null;
+  /** Hay asistente de IA (AI_ENABLED en la API). */
+  ai: boolean;
 }

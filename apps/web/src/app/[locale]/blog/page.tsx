@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { hasAi } from "@/lib/site";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PostCard } from "@/features/blog/post-card";
@@ -54,7 +55,7 @@ export default async function BlogPage({ params, searchParams }: Props) {
             )}
           </>
         ) : (
-          <EmptyState className="col-span-full" icon={<Newspaper />} title={t("emptyTitle")} body={t("emptyBody")} action={<AskAiButton label={t("emptyCta")} />} />
+          <EmptyState className="col-span-full" icon={<Newspaper />} title={t("emptyTitle")} body={t(hasAi(site) ? "emptyBody" : "emptyBodyNoAi")} action={<AskAiButton label={t("emptyCta")} />} />
         )}
       </div>
     </section>

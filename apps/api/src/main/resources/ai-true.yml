@@ -1,0 +1,4 @@
+# AI_ENABLED=true (por defecto): chat, traducción y copiloto activos. Ver application.yml → spring.config.import
+app:
+  ai:
+    enabled: true

@@ -36,7 +36,9 @@ services:
       APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
       APP_CORS_ORIGINS: https://evervc.dev
-      GEMINI_API_KEY: ${GEMINI_API_KEY:?}
+      # false = sin chat, traducción automática ni copiloto; la clave de Gemini deja de hacer falta
+      AI_ENABLED: ${AI_ENABLED:-true}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       # Vacío = chat sin Turnstile. Si se define, la web debe construirse con NEXT_PUBLIC_TURNSTILE_SITE_KEY
       TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
       MINIO_ENDPOINT: http://minio:9000

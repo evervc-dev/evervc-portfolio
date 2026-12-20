@@ -33,6 +33,8 @@ public record AppProperties(
     public record Storage(String endpoint, String accessKey, String secretKey, String bucket, String publicUrl) {}
 
     public record Ai(
+            /** AI_ENABLED: apagado, no hay chat, traducción automática, copiloto ni índice. */
+            @DefaultValue("true") boolean enabled,
             int chatRequestsPerMinute,
             int chatRequestsPerDay,
             int topK,

@@ -1,6 +1,9 @@
 spring:
   application:
     name: devfolio-api
+  config:
+    # Interruptor de toda la IA. Solo valen true o false: con otro valor la API no arranca (mejor que creerla apagada)
+    import: "classpath:ai-${AI_ENABLED:true}.yml"
   autoconfigure:
     exclude:
       # La autenticación es propia (JWT + TOTP): sin usuario "user" con contraseña generada

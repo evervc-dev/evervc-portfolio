@@ -4,7 +4,7 @@ import { SmartImage } from "@/components/ui/smart-image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { sectionOrder, type SectionKey } from "@/lib/site";
+import { hasAi, sectionOrder, type SectionKey } from "@/lib/site";
 import { env } from "@/lib/env";
 import { cn } from "@/lib/cn";
 import { formatMonthYear } from "@/lib/format";
@@ -258,7 +258,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <div className="space-y-4">
               <p className="eyebrow">{eyebrow("contact", t("contact.eyebrow"))}</p>
               <h2 id="contact-title" className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">{text("contact", "title", t("contact.title"))}</h2>
-              <p className="max-w-xl text-lg leading-relaxed text-muted">{text("contact", "subtitle", t("contact.body"))}</p>
+              <p className="max-w-xl text-lg leading-relaxed text-muted">{text("contact", "subtitle", t(hasAi(site) ? "contact.body" : "contact.bodyNoAi"))}</p>
             </div>
             <div className="space-y-3">
               {profile?.contactEmail && (

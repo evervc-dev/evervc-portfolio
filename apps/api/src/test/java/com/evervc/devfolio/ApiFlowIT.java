@@ -299,6 +299,7 @@ class ApiFlowIT {
     void siteSettingsAreEditableAndPublicFallsBackToNull() throws Exception {
         mvc.perform(get("/api/v1/public/site?locale=es"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ai").value(true))
                 .andExpect(jsonPath("$.sections.length()").value(6))
                 .andExpect(jsonPath("$.texts.projects.title").doesNotExist())
                 .andExpect(jsonPath("$.availableLabel").doesNotExist());

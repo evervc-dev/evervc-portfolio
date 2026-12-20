@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { i18nEnabled } from "@/i18n/routing";
 import { api } from "@/lib/api";
+import { hasAi } from "@/lib/site";
 import { Markdown } from "@/features/blog/markdown";
 import { defaultPrivacyMd, fillPrivacy } from "@/features/legal/privacy";
 
@@ -23,7 +24,7 @@ export default async function PrivacyPage({ params }: Props) {
   const t = await getTranslations("privacy");
   const profile = data?.profile;
   const name = profile?.fullName || site?.siteName || "evervc.dev";
-  const source = fillPrivacy(site?.privacyMd?.trim() || defaultPrivacyMd(locale), { name, email: profile?.contactEmail }, locale);
+  const source = fillPrivacy(site?.privacyMd?.trim() || defaultPrivacyMd(locale, hasAi(site)), { name, email: profile?.contactEmail }, locale);
 
   return (
     <article className="section">

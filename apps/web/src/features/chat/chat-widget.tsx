@@ -21,7 +21,8 @@ const HIDDEN_ON = ["/recommend/"];
 
 export function ChatWidget() {
   const pathname = usePathname();
-  if (HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
+  const { ai } = useUi();
+  if (!ai || HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
   return <ChatWidgetInner />;
 }
 

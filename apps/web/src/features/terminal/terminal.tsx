@@ -12,7 +12,7 @@ import { complete, run, terminalText, type Line } from "./commands";
 
 /** Modo terminal: el portafolio entero navegable con comandos. Tab autocompleta, ↑/↓ historial. */
 export function Terminal() {
-  const { panel, close, openChat, openTerminal } = useUi();
+  const { ai, panel, close, openChat, openTerminal } = useUi();
   const open = panel === "terminal";
   const locale = useLocale();
   const router = useRouter();
@@ -40,7 +40,7 @@ export function Terminal() {
   }, [panel, close, openTerminal]);
 
   const ctx = () => ({
-    locale, index,
+    locale, ai, index,
     navigate: (href: string) => router.push(href),
     setTheme: (t: "light" | "dark") => setTheme(t),
     setLocale: switchLocale,
@@ -66,7 +66,7 @@ export function Terminal() {
       setInput("");
     } else if (e.key === "Tab") {
       e.preventDefault();
-      setInput((v) => complete(v, index));
+      setInput((v) => complete(v, index, ai));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       const n = Math.min(cursor + 1, history.length - 1);
