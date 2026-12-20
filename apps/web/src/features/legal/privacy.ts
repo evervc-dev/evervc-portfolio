@@ -42,7 +42,7 @@ Cloudflare, que protege y entrega el sitio, puede usar cookies técnicas de segu
 Tus datos no se venden ni se ceden. El sitio está autoalojado en un servidor propio y usa estos proveedores:
 
 - **Cloudflare**: red, seguridad (Turnstile) y copias de seguridad, que se conservan 30 días.
-- **Google (Gemini)**: genera las respuestas del asistente a partir de tus preguntas.
+- **Google (Gemini)**: genera las respuestas del asistente a partir de tus preguntas y traduce al inglés los textos publicados, incluidas las recomendaciones.
 
 ## Tus derechos
 
@@ -84,7 +84,7 @@ Cloudflare, which protects and delivers the site, may use technical security coo
 Your data is not sold or transferred. The site is self-hosted on its own server and uses these providers:
 
 - **Cloudflare**: network, security (Turnstile) and backups, kept for 30 days.
-- **Google (Gemini)**: generates the assistant's answers from your questions.
+- **Google (Gemini)**: generates the assistant's answers from your questions and translates the published texts into English, including recommendations.
 
 ## Your rights
 

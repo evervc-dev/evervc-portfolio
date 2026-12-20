@@ -24,7 +24,7 @@ src/
 | ID | Requisito | Verificado por |
 |---|---|---|
 | WEB-FR-01 | Landing con un foco por sección y un solo CTA primario ("Ver proyectos"): hero (identidad + titular + bio + 2 acciones), **Sobre mí** (foto, historia, destacados, CV, redes), proyectos, stack como `stack.json` + muro de íconos, trayectoria, blog y contacto. Las secciones sin contenido no se muestran y su numeración se recalcula. Todo el texto del perfil se edita en el panel | smoke · capturas |
-| WEB-FR-02 | **Traducción en pausa** (`NEXT_PUBLIC_I18N_ENABLED`): se publica solo `/es/*`, `/en/*` redirige (307) a `/es` y no se emite `hreflang`. Con el flag en `true`: rutas `/es` y `/en`, `hreflang` y detección por `Accept-Language`. El código bilingüe se conserva | `proxy.ts` · smoke |
+| WEB-FR-02 | **Traducción en pausa** (`NEXT_PUBLIC_I18N_ENABLED`): se publica solo `/es/*`, `/en/*` redirige (307) a `/es` y no se emite `hreflang`. Con el flag en `true`: rutas `/es` y `/en`, `hreflang` y detección por `Accept-Language`. El inglés lo genera la API ([translation](translation.md)) | `proxy.ts` · smoke |
 | WEB-FR-03 | Tema claro/oscuro con toggle, respetando la preferencia del sistema | `theme-toggle` |
 | WEB-FR-04 | Paleta **⌘K / Ctrl+K**: busca proyectos, artículos y acciones; si no hay resultado ofrece "Preguntar a la IA" | `command-palette` |
 | WEB-FR-05 | **Modo terminal** (tecla `` ` `` o `~` fuera de campos de texto): `help, whoami, neofetch, ls, cat, open, stack, ask, theme, lang, contact, clear, exit` con autocompletado (Tab) e historial (↑↓) | `commands.test.ts` (5 tests) |

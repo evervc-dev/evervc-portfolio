@@ -6,6 +6,7 @@ import com.evervc.devfolio.site.domain.SiteSettings;
 import com.evervc.devfolio.site.domain.SiteSettingsData;
 import com.evervc.devfolio.site.domain.SiteSettingsRepository;
 import com.evervc.devfolio.shared.web.NotFoundException;
+import com.evervc.devfolio.translation.SourceTextChanged;
 import java.time.Clock;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ public class SiteSettingsService implements AssistantSettings {
         SiteSettings s = repo.findById((short) 1).orElseThrow(() -> new NotFoundException("Ajustes no inicializados"));
         s.update(data, clock.instant());
         events.publishEvent(new SiteSettingsChanged());
+        events.publishEvent(new SourceTextChanged());
         return s.getData();
     }
 

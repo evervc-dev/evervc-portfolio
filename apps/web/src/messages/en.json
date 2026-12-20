@@ -29,8 +29,6 @@
     "cta": "See projects",
     "ask": "Ask my AI",
     "cv": "Download CV",
-    "cvEs": "CV en español",
-    "cvEn": "CV in English",
     "terminalHint": "or open terminal mode"
   },
   "stack": {
@@ -176,7 +174,15 @@
       "How does he deploy his projects?",
       "What stack powers evervc.dev?"
     ],
-    "clear": "New conversation"
+    "clear": "New conversation",
+    "sourceTitles": {
+      "PROFILE": "About",
+      "EXPERIENCE": "Experience",
+      "EDUCATION": "Education",
+      "RECOMMENDATION": "Recommendations",
+      "CERTIFICATION": "Certifications",
+      "SKILLS": "Stack"
+    }
   },
   "command": {
     "placeholder": "Search pages, projects, posts… or ask a question",
@@ -232,7 +238,8 @@
       "CLASSMATE": "Classmate",
       "CLIENT": "Client",
       "OTHER": ""
-    }
+    },
+    "translated": "Translated from Spanish"
   },
   "contactForm": {
     "title": "Send me a message",
@@ -287,7 +294,7 @@
     "authorEmail": "Your email",
     "authorEmailHint": "Not published: only used to confirm with you if needed.",
     "sourceUrl": "Your LinkedIn profile (optional)",
-    "consent": "I agree that this recommendation, my name, title and organization will be published on {owner}'s portfolio. I can ask for it to be removed at any time. <link>Privacy notice</link>.",
+    "consent": "I agree that this recommendation, my name, title and organization will be published on {owner}'s portfolio, also translated into English. I can ask for it to be removed at any time. <link>Privacy notice</link>.",
     "send": "Send recommendation",
     "sending": "Sending…",
     "expires": "This link is personal and single-use; it expires on {date}.",

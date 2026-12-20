@@ -3,7 +3,8 @@ import { X } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useSwitchLocale } from "@/components/layout/use-switch-locale";
 import { useUi } from "@/components/layout/ui-store";
 import { useSearchIndex } from "@/features/command/use-search-index";
 import { cn } from "@/lib/cn";
@@ -15,7 +16,7 @@ export function Terminal() {
   const open = panel === "terminal";
   const locale = useLocale();
   const router = useRouter();
-  const pathname = usePathname();
+  const switchLocale = useSwitchLocale();
   const { setTheme } = useTheme();
   const index = useSearchIndex(locale, open);
   const [lines, setLines] = useState<Line[]>([]);
@@ -42,7 +43,7 @@ export function Terminal() {
     locale, index,
     navigate: (href: string) => router.push(href),
     setTheme: (t: "light" | "dark") => setTheme(t),
-    setLocale: (l: "es" | "en") => router.replace(pathname, { locale: l }),
+    setLocale: switchLocale,
     ask: (q: string) => openChat(q),
     exit: close,
   });

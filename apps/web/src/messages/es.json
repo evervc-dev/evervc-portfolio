@@ -29,8 +29,6 @@
     "cta": "Ver proyectos",
     "ask": "Pregúntale a mi IA",
     "cv": "Descargar CV",
-    "cvEs": "CV en español",
-    "cvEn": "CV in English",
     "terminalHint": "o abre el modo terminal"
   },
   "stack": {
@@ -176,7 +174,15 @@
       "¿Cómo despliega sus proyectos?",
       "¿Qué stack usó en evervc.dev?"
     ],
-    "clear": "Nueva conversación"
+    "clear": "Nueva conversación",
+    "sourceTitles": {
+      "PROFILE": "Sobre mí",
+      "EXPERIENCE": "Experiencia",
+      "EDUCATION": "Formación",
+      "RECOMMENDATION": "Recomendaciones",
+      "CERTIFICATION": "Certificaciones",
+      "SKILLS": "Stack"
+    }
   },
   "command": {
     "placeholder": "Busca páginas, proyectos, artículos… o haz una pregunta",
@@ -232,7 +238,8 @@
       "CLASSMATE": "Compañero de estudios",
       "CLIENT": "Cliente",
       "OTHER": ""
-    }
+    },
+    "translated": "Traducida del español"
   },
   "contactForm": {
     "title": "Envíame un mensaje",
@@ -287,7 +294,7 @@
     "authorEmail": "Tu correo",
     "authorEmailHint": "No se publica: solo sirve para confirmar contigo si hace falta.",
     "sourceUrl": "Tu perfil de LinkedIn (opcional)",
-    "consent": "Acepto que esta recomendación, mi nombre, cargo y organización se publiquen en el portafolio de {owner}. Puedo pedir que se retire en cualquier momento. <link>Aviso de privacidad</link>.",
+    "consent": "Acepto que esta recomendación, mi nombre, cargo y organización se publiquen en el portafolio de {owner}, también traducidos al inglés. Puedo pedir que se retire en cualquier momento. <link>Aviso de privacidad</link>.",
     "send": "Enviar recomendación",
     "sending": "Enviando…",
     "expires": "Este enlace es personal y de un solo uso; caduca el {date}.",

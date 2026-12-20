@@ -25,6 +25,8 @@ export type Relationship = "TEACHER" | "MANAGER" | "COLLEAGUE" | "CLASSMATE" | "
 export interface Recommendation {
   authorName: string; authorTitle: string | null; authorOrg: string | null; relationship: Relationship;
   quote: string; avatarUrl: string | null; sourceUrl: string | null; givenOn: string | null;
+  /** La cita se muestra traducida, no con las palabras exactas de su autor. */
+  translated: boolean;
 }
 export interface Certification { name: string; issuer: string; issuedOn: string | null; credentialUrl: string | null; credentialId?: string | null }
 export interface Profile {

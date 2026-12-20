@@ -40,7 +40,7 @@ Genera cada secreto con `openssl rand -base64 48`.
 | `NEXT_PUBLIC_SITE_URL` | **build** | `https://evervc.dev` (canonical, sitemap, OG) |
 | `NEXT_PUBLIC_MEDIA_HOST` | **build** | `media.evervc.dev` (dominio permitido para `next/image`) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | **build** | Clave pública de Turnstile (vacía = sin widget) |
-| `NEXT_PUBLIC_I18N_ENABLED` | **build** | `true` reactiva el inglés (selector, `/en`, `hreflang`, traducción con IA en el panel). Por defecto, **en pausa**: solo español y `/en/*` redirige (307) a `/es` |
+| `NEXT_PUBLIC_I18N_ENABLED` | **build** | `true` publica el inglés (selector, `/en`, `hreflang`, versión en inglés de los artículos). Revísalo antes en *Panel › Inglés*. Por defecto, **en pausa**: solo español y `/en/*` redirige (307) a `/es` |
 | `API_INTERNAL_URL` | runtime | API desde el servidor Next: `http://api:8080` |
 | `REVALIDATE_SECRET` | runtime | Secreto del webhook `/api/revalidate` |
 

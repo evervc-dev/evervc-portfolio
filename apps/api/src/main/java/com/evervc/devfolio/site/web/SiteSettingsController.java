@@ -4,6 +4,7 @@ import com.evervc.devfolio.site.application.SiteSettingsService;
 import com.evervc.devfolio.site.domain.SiteSettingsData;
 import com.evervc.devfolio.site.domain.SiteSettingsData.SectionSetting;
 import jakarta.validation.Valid;
+import com.evervc.devfolio.translation.Translations;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.*;
@@ -12,9 +13,11 @@ import org.springframework.web.bind.annotation.*;
 class SiteSettingsController {
 
     private final SiteSettingsService service;
+    private final Translations translations;
 
-    SiteSettingsController(SiteSettingsService service) {
+    SiteSettingsController(SiteSettingsService service, Translations translations) {
         this.service = service;
+        this.translations = translations;
     }
 
     @GetMapping("/api/v1/admin/site") SiteSettingsData get() { return service.get(); }
@@ -32,26 +35,24 @@ class SiteSettingsController {
 
     @GetMapping("/api/v1/public/site")
     PublicSite publicSite(@RequestParam(defaultValue = "es") String locale) {
-        String loc = "en".equalsIgnoreCase(locale) ? "en" : "es";
+        Translations.Reader tr = translations.reader("en".equalsIgnoreCase(locale) ? "en" : "es");
         SiteSettingsData d = service.get();
-        return new PublicSite(pick(d.availableLabel(), loc), pick(d.unavailableLabel(), loc), d.sections(),
+        return new PublicSite(pick(d.availableLabel(), tr), pick(d.unavailableLabel(), tr), d.sections(),
                 Map.of(
-                        "about", new Text(pick(d.aboutTitle(), loc), null),
-                        "projects", new Text(pick(d.projectsTitle(), loc), null),
-                        "stack", new Text(pick(d.stackTitle(), loc), null),
-                        "experience", new Text(pick(d.experienceTitle(), loc), null),
-                        "recommendations", new Text(pick(d.recommendationsTitle(), loc), null),
-                        "blog", new Text(pick(d.blogTitle(), loc), pick(d.blogSubtitle(), loc)),
-                        "contact", new Text(pick(d.contactTitle(), loc), pick(d.contactBody(), loc))),
-                d.siteName(), pick(d.seoTitle(), loc), pick(d.seoDescription(), loc), pick(d.footerBuilt(), loc), d.sourceUrl(),
-                pick(d.privacyMd(), loc));
+                        "about", new Text(pick(d.aboutTitle(), tr), null),
+                        "projects", new Text(pick(d.projectsTitle(), tr), null),
+                        "stack", new Text(pick(d.stackTitle(), tr), null),
+                        "experience", new Text(pick(d.experienceTitle(), tr), null),
+                        "recommendations", new Text(pick(d.recommendationsTitle(), tr), null),
+                        "blog", new Text(pick(d.blogTitle(), tr), pick(d.blogSubtitle(), tr)),
+                        "contact", new Text(pick(d.contactTitle(), tr), pick(d.contactBody(), tr))),
+                d.siteName(), pick(d.seoTitle(), tr), pick(d.seoDescription(), tr), pick(d.footerBuilt(), tr), d.sourceUrl(),
+                pick(d.privacyMd(), tr));
     }
 
-    /** El idioma pedido, si no el español; vacío → null. */
-    static String pick(Map<String, String> m, String loc) {
-        if (m == null) return null;
-        String v = m.get(loc);
-        if (v == null || v.isBlank()) v = m.get("es");
-        return v == null || v.isBlank() ? null : v.strip();
+    /** Vacío → null: la web usa su texto por defecto en ese idioma. */
+    static String pick(Map<String, String> m, Translations.Reader tr) {
+        String v = m == null ? null : m.get("es");
+        return v == null || v.isBlank() ? null : tr.text(v.strip());
     }
 }

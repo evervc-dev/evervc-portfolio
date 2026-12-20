@@ -1,6 +1,7 @@
 package com.evervc.devfolio.ai.copilot;
 
 import com.evervc.devfolio.shared.events.ReindexRequested;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.security.Principal;
 import java.util.Map;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/admin/ai")
 class CopilotController {
 
-    record DraftRequest(String title, @NotBlank String markdown, String targetLocale) {}
+    record DraftRequest(String title, @NotBlank String markdown) {}
 
     private final CopilotService copilot;
     private final ApplicationEventPublisher events;
@@ -27,9 +28,7 @@ class CopilotController {
     @PostMapping("/review") Map<String, String> review(@RequestBody DraftRequest r) { return Map.of("markdown", copilot.review(r.markdown())); }
 
     @PostMapping("/translate")
-    Map<String, String> translate(@RequestBody DraftRequest r) {
-        return Map.of("markdown", copilot.translate(r.markdown(), r.targetLocale()));
-    }
+    CopilotService.Article translate(@Valid @RequestBody CopilotService.Article a) { return copilot.translate(a); }
 
     @PostMapping("/reindex")
     @ResponseStatus(HttpStatus.ACCEPTED)

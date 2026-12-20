@@ -1,6 +1,6 @@
 "use client";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { BarChart3, FileText, FolderGit2, Images, Inbox, LogOut, Menu as MenuIcon, Settings2, X, ExternalLink } from "lucide-react";
+import { BarChart3, FileText, FolderGit2, Images, Inbox, Languages, LogOut, Menu as MenuIcon, Settings2, X, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -18,6 +18,7 @@ const nav = [
   { href: "/admin/inbox", label: "Bandeja", icon: Inbox },
   { href: "/admin/posts", label: "Artículos", icon: FileText },
   { href: "/admin/portfolio", label: "Portafolio", icon: FolderGit2 },
+  { href: "/admin/translations", label: "Inglés", icon: Languages },
   { href: "/admin/media", label: "Archivos", icon: Images },
   { href: "/admin/site", label: "Ajustes", icon: Settings2 },
 ];
