@@ -26,6 +26,7 @@ class PortfolioTexts implements TranslationSource {
         Profile p = portfolio.profile();
         add(out, "Perfil", "Puesto", p.getRole());
         add(out, "Perfil", "Titular", p.getHeadline());
+        out.add(new Segment("Perfil", "Ubicación", p.getLocation(), true, false));
         add(out, "Perfil", "Bio corta", p.getBio());
         add(out, "Perfil", "Sobre mí", p.getAbout());
         add(out, "Perfil", "Datos destacados", p.getHighlights());

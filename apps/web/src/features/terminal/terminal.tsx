@@ -8,7 +8,7 @@ import { useSwitchLocale } from "@/components/layout/use-switch-locale";
 import { useUi } from "@/components/layout/ui-store";
 import { useSearchIndex } from "@/features/command/use-search-index";
 import { cn } from "@/lib/cn";
-import { complete, run, type Line } from "./commands";
+import { complete, run, terminalText, type Line } from "./commands";
 
 /** Modo terminal: el portafolio entero navegable con comandos. Tab autocompleta, ↑/↓ historial. */
 export function Terminal() {
@@ -51,7 +51,7 @@ export function Terminal() {
   useEffect(() => {
     if (!open) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- pantalla de bienvenida al abrir
-    if (lines.length === 0) setLines([...run("neofetch", ctx()) as Line[], { kind: "out", text: "escribe 'help' para ver los comandos." }]);
+    if (lines.length === 0) setLines([...run("neofetch", ctx()) as Line[], { kind: "out", text: terminalText(locale).welcome }]);
     setTimeout(() => field.current?.focus(), 30);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -92,7 +92,7 @@ export function Terminal() {
         <div className="flex items-center gap-2 border-b border-[#233230] px-4 py-2.5">
           <span className="h-3 w-3 rounded-full bg-[#f87171]" /><span className="h-3 w-3 rounded-full bg-[#fbbf24]" /><span className="h-3 w-3 rounded-full bg-[#34d399]" />
           <span className="ml-3 text-xs text-[#93aaa5]">ever@evervc.dev: ~</span>
-          <button type="button" onClick={close} aria-label="Cerrar terminal" className="ml-auto grid h-7 w-7 place-items-center rounded text-[#93aaa5] hover:bg-white/10"><X className="h-4 w-4" aria-hidden="true" /></button>
+          <button type="button" onClick={close} aria-label={terminalText(locale).close} className="ml-auto grid h-7 w-7 place-items-center rounded text-[#93aaa5] hover:bg-white/10"><X className="h-4 w-4" aria-hidden="true" /></button>
         </div>
         <div ref={screen} className="flex-1 overflow-y-auto px-4 py-3 leading-relaxed" aria-live="polite">
           {lines.map((l, i) => (
@@ -116,7 +116,7 @@ export function Terminal() {
           ))}
           <div className="flex items-center gap-2">
             <span className="text-[#34d399]">➜</span><span className="text-[#a6f6e6]">~</span>
-            <label htmlFor="term-input" className="sr-only">Comando</label>
+            <label htmlFor="term-input" className="sr-only">{terminalText(locale).input}</label>
             <input id="term-input" aria-label="Terminal input" ref={field} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey}
               autoComplete="off" autoCapitalize="off" spellCheck={false}
               className="flex-1 bg-transparent caret-[#1fc9b5] outline-none" />

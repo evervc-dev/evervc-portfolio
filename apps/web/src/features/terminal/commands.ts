@@ -29,21 +29,38 @@ stack  java · spring · docker
 infra  coolify · cloudflare
 ai     spring-ai · pgvector`;
 
-export const HELP: [string, string][] = [
-  ["help", "lista de comandos"],
-  ["whoami", "quién soy"],
-  ["neofetch", "info del sistema (con estilo)"],
-  ["ls projects | ls posts", "listar proyectos o artículos"],
-  ["cat <slug>", "resumen de un proyecto"],
-  ["open <slug>", "abrir un proyecto o artículo"],
-  ["stack", "mi stack por categoría"],
-  ["ask <pregunta>", "pregúntale a la IA"],
-  ["theme dark|light", "cambiar tema"],
-  ...(i18nEnabled ? [["lang es|en", "cambiar idioma"] as [string, string]] : []),
-  ["contact", "cómo contactarme"],
-  ["clear", "limpiar pantalla"],
-  ["exit", "salir del modo terminal"],
-];
+const TEXT = {
+  es: {
+    help: {
+      help: "lista de comandos", whoami: "quién soy", neofetch: "info del sistema (con estilo)", ls: "listar proyectos o artículos",
+      cat: "resumen de un proyecto", open: "abrir un proyecto o artículo", stack: "mi stack", ask: "pregúntale a la IA", theme: "cambiar tema",
+      lang: "cambiar idioma", contact: "cómo contactarme", clear: "limpiar pantalla", exit: "salir del modo terminal",
+    },
+    question: "pregunta", welcome: "escribe 'help' para ver los comandos.", input: "Comando", close: "Cerrar terminal",
+    whoami: "ever — backend & cloud developer. construyo APIs seguras y las despliego yo mismo.",
+    empty: "(vacío)", missing: "no existe", opening: "abriendo", usage: "uso", assistant: "abriendo el asistente…", theme: "tema", lang: "idioma",
+    sudo: "buen intento. este incidente será reportado a /dev/null", rm: "permiso denegado. el portafolio se queda.",
+    unknown: "comando no encontrado. prueba 'help'.",
+  },
+  en: {
+    help: {
+      help: "list of commands", whoami: "who I am", neofetch: "system info (with style)", ls: "list projects or posts",
+      cat: "project summary", open: "open a project or post", stack: "my stack", ask: "ask the AI", theme: "switch theme",
+      lang: "switch language", contact: "how to reach me", clear: "clear the screen", exit: "leave terminal mode",
+    },
+    question: "question", welcome: "type 'help' to see the commands.", input: "Command", close: "Close terminal",
+    whoami: "ever — backend & cloud developer. I build secure APIs and deploy them myself.",
+    empty: "(empty)", missing: "not found", opening: "opening", usage: "usage", assistant: "opening the assistant…", theme: "theme", lang: "language",
+    sudo: "nice try. this incident will be reported to /dev/null", rm: "permission denied. the portfolio stays.",
+    unknown: "command not found. try 'help'.",
+  },
+} as const;
+
+export const terminalText = (locale: string) => (locale === "en" ? TEXT.en : TEXT.es);
+
+const COMMANDS = ["help", "whoami", "neofetch", "ls", "cat", "open", "stack", "ask", "theme", ...(i18nEnabled ? (["lang"] as const) : []), "contact", "clear", "exit"] as const;
+const usage = (c: (typeof COMMANDS)[number], question: string) =>
+  ({ ls: "ls projects | ls posts", cat: "cat <slug>", open: "open <slug>", ask: `ask <${question}>`, theme: "theme dark|light", lang: "lang es|en" } as Record<string, string>)[c] ?? c;
 
 /** Intérprete puro (sin React): recibe la línea y devuelve la salida. Fácil de testear. */
 export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
@@ -52,51 +69,52 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
   const out = (text: string): Line => ({ kind: "out", text });
   const projects = ctx.index?.projects ?? [];
   const posts = ctx.index?.posts ?? [];
+  const t = terminalText(ctx.locale);
 
   switch (cmd.toLowerCase()) {
     case "":
       return [];
     case "help":
-      return HELP.map(([c, d]) => ({ kind: "row", text: c, aside: d }));
+      return COMMANDS.map((c) => ({ kind: "row", text: usage(c, t.question), aside: t.help[c] }));
     case "whoami":
-      return [out("ever — backend & cloud developer. construyo APIs seguras y las despliego yo mismo.")];
+      return [out(t.whoami)];
     case "neofetch":
       return [{ kind: "ascii", text: LOGO, aside: INFO }];
     case "ls":
-      if (arg === "projects" || arg === "proyectos") return projects.length ? projects.map((p): Line => ({ kind: "row", text: p.slug, aside: p.health.state.toLowerCase() })) : [out("  (vacío)")];
-      if (arg === "posts" || arg === "blog") return posts.length ? posts.map((p) => out(`  ${p.slug}`)) : [out("  (vacío)")];
+      if (arg === "projects" || arg === "proyectos") return projects.length ? projects.map((p): Line => ({ kind: "row", text: p.slug, aside: p.health.state.toLowerCase() })) : [out(`  ${t.empty}`)];
+      if (arg === "posts" || arg === "blog") return posts.length ? posts.map((p) => out(`  ${p.slug}`)) : [out(`  ${t.empty}`)];
       return [out("projects/  posts/  cv.pdf")];
     case "cat": {
       const p = projects.find((x) => x.slug === arg);
-      if (!p) return [{ kind: "err", text: `cat: ${arg || "?"}: no existe` }];
+      if (!p) return [{ kind: "err", text: `cat: ${arg || "?"}: ${t.missing}` }];
       return [out(`# ${p.title}`), out(p.summary), out(`stack: ${p.techStack.join(", ")}`)];
     }
     case "open": {
       const p = projects.find((x) => x.slug === arg);
       const b = posts.find((x) => x.slug === arg);
-      if (!p && !b) return [{ kind: "err", text: `open: ${arg || "?"}: no existe` }];
+      if (!p && !b) return [{ kind: "err", text: `open: ${arg || "?"}: ${t.missing}` }];
       const href = p ? `/projects/${arg}` : `/blog/${arg}`;
       ctx.navigate(href);
       ctx.exit();
-      return [out(`abriendo ${href}…`)];
+      return [out(`${t.opening} ${href}…`)];
     }
     case "stack": {
       const all = [...new Set(projects.flatMap((p) => p.techStack))];
       return [out(all.length ? all.join(" · ") : "java · spring boot · postgresql · docker · next.js")];
     }
     case "ask":
-      if (!arg) return [{ kind: "err", text: "uso: ask <pregunta>" }];
+      if (!arg) return [{ kind: "err", text: `${t.usage}: ask <${t.question}>` }];
       ctx.ask(arg);
-      return [out("abriendo el asistente…")];
+      return [out(t.assistant)];
     case "theme":
-      if (arg !== "dark" && arg !== "light") return [{ kind: "err", text: "uso: theme dark|light" }];
+      if (arg !== "dark" && arg !== "light") return [{ kind: "err", text: `${t.usage}: theme dark|light` }];
       ctx.setTheme(arg);
-      return [out(`tema → ${arg}`)];
+      return [out(`${t.theme} → ${arg}`)];
     case "lang":
       if (!i18nEnabled) return [{ kind: "out", text: "por ahora el sitio está solo en español." }];
-      if (arg !== "es" && arg !== "en") return [{ kind: "err", text: "uso: lang es|en" }];
+      if (arg !== "es" && arg !== "en") return [{ kind: "err", text: `${t.usage}: lang es|en` }];
       ctx.setLocale(arg);
-      return [out(`idioma → ${arg}`)];
+      return [out(`${t.lang} → ${arg}`)];
     case "contact":
       return [{ kind: "link", text: "github.com/evervc-dev", href: "https://github.com/evervc-dev" }];
     case "clear":
@@ -106,11 +124,11 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
       ctx.exit();
       return [];
     case "sudo":
-      return [{ kind: "err", text: "buen intento. este incidente será reportado a /dev/null" }];
+      return [{ kind: "err", text: t.sudo }];
     case "rm":
-      return [{ kind: "err", text: "rm: permiso denegado. el portafolio se queda." }];
+      return [{ kind: "err", text: `rm: ${t.rm}` }];
     default:
-      return [{ kind: "err", text: `${cmd}: comando no encontrado. prueba 'help'.` }];
+      return [{ kind: "err", text: `${cmd}: ${t.unknown}` }];
   }
 }
 
@@ -118,7 +136,7 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
 export function complete(input: string, index: SearchIndex | null): string {
   const parts = input.split(" ");
   if (parts.length === 1) {
-    const m = HELP.map(([c]) => c.split(" ")[0]!).find((c) => c.startsWith(parts[0]!));
+    const m = COMMANDS.find((c) => c.startsWith(parts[0]!));
     return m ? m + " " : input;
   }
   const [cmd, partial = ""] = parts;

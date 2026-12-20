@@ -7,6 +7,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · versiones
 ### Añadido
 - **Inglés generado con IA:** se escribe solo en español y la API traduce al guardar los textos publicados del portafolio y de Ajustes. En **Panel › Inglés** se revisa, se corrige o se vuelve a traducir. Si el español cambia, se traduce de nuevo; mientras tanto se muestra el español. Migración `V16`.
 - **Artículos:** «Traducir al inglés» abre un borrador ya traducido (título, resumen, descripción y texto). La lista avisa si el español cambió después.
+- El modo terminal, los mensajes de error y los textos para lectores de pantalla también están en inglés, y las etiquetas de un artículo se traducen con él.
 - Las recomendaciones en inglés indican que están traducidas, y su texto no se puede reescribir.
 
 ### Cambiado

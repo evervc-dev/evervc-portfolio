@@ -153,7 +153,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             {(data.experience.length > 0 || education.length > 0) && (
               <div className="col-span-4 space-y-12 md:col-span-8 lg:col-span-7">
                 {data.experience.length > 0 && (
-                  <Stepper orientation="vertical" current={0} steps={data.experience.map((e) => ({
+                  <Stepper orientation="vertical" label={t("experience.title")} current={0} steps={data.experience.map((e) => ({
                     title: `${e.role} · ${e.company}`,
                     // El tipo solo se indica si no es un empleo (prácticas, freelance, voluntariado…): es el caso que necesita contexto
                     meta: [e.kind && e.kind !== "JOB" ? t(`experience.kinds.${e.kind}`) : "",

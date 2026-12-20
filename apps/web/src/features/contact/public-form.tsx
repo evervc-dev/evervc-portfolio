@@ -54,3 +54,9 @@ export async function postPublic(url: string, body: unknown, token: string | nul
   const data = (await res.json().catch(() => ({}))) as { errors?: Record<string, string>; detail?: string };
   return { ok: false, status: res.status, errors: data.errors ?? (data.detail ? { _: data.detail } : {}) };
 }
+
+/** La API responde sus mensajes en español. En inglés se usan los de la web: el del campo si existe, o uno general. */
+export function localizeErrors(errors: Record<string, string>, locale: string, message: (key: string) => string | null): Record<string, string> {
+  if (locale === "es") return errors;
+  return Object.fromEntries(Object.keys(errors).map((k) => [k, (k === "_" ? message("generic") : message(k)) ?? message("invalid") ?? ""]));
+}

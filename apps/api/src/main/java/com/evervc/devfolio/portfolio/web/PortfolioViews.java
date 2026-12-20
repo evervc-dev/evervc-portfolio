@@ -96,7 +96,7 @@ final class PortfolioViews {
 
     static ProfileView profile(Profile p, String loc, Reader tr) {
         return new ProfileView(p.getFullName(), es(p.getHeadline(), tr), es(p.getBio(), tr),
-                p.getLocation(), p.getContactEmail(), p.getAvatarUrl(), Localized.pick(p.getCvUrls(), loc), p.getSocials(),
+                tr.text(p.getLocation()), p.getContactEmail(), p.getAvatarUrl(), Localized.pick(p.getCvUrls(), loc), p.getSocials(),
                 p.isAvailableForWork(), es(p.getRole(), tr), es(p.getAbout(), tr),
                 highlights(es(p.getHighlights(), tr)), p.getLanguages().stream().map(l -> new Language(tr.text(l.name()), tr.text(l.level()))).toList());
     }

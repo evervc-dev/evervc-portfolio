@@ -21,7 +21,10 @@
     "source": "Código",
     "contact": "Contacto",
     "top": "Volver al inicio",
-    "about": "Sobre mí"
+    "about": "Sobre mí",
+    "home": "inicio",
+    "main": "Principal",
+    "mobile": "Móvil"
   },
   "hero": {
     "available": "Disponible para nuevos proyectos",
@@ -147,7 +150,8 @@
     "back": "Volver al blog",
     "react": "¿Qué te pareció?",
     "undoReaction": "Quitar «{label}»",
-    "shareHint": "Compartir o copiar el enlace"
+    "shareHint": "Compartir o copiar el enlace",
+    "pagination": "Paginación"
   },
   "contact": {
     "eyebrow": "Contacto",
@@ -265,7 +269,8 @@
       "rateLimited": "Ya enviaste varios mensajes. Intenta de nuevo en un rato.",
       "required": "Este campo es obligatorio",
       "email": "Escribe un correo válido",
-      "short": "Escribe al menos 10 caracteres"
+      "short": "Escribe al menos 10 caracteres",
+      "invalid": "Revisa este campo"
     }
   },
   "invite": {
@@ -309,7 +314,9 @@
       "quote": "Escribe entre 40 y 1500 caracteres",
       "url": "Debe ser una URL completa que empiece por https://",
       "consent": "Necesitamos tu permiso para publicarla",
-      "relationship": "Elige una opción"
+      "relationship": "Elige una opción",
+      "invalid": "Revisa este campo",
+      "unavailable": "Este enlace no existe, ya se usó o caducó. Pide uno nuevo a quien te lo envió."
     }
   },
   "privacy": {
@@ -317,5 +324,9 @@
     "title": "Aviso de privacidad",
     "description": "Qué datos se guardan, para qué y por cuánto tiempo. Sin cookies de seguimiento.",
     "link": "Aviso de privacidad"
+  },
+  "lightbox": {
+    "open": "Ver imagen completa",
+    "close": "Cerrar imagen"
   }
 }

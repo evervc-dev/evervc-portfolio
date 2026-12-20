@@ -19,6 +19,13 @@ describe("terminal", () => {
     expect(help.map((l) => l.text)).toContain("help");
   });
 
+  it("en inglés no queda texto en español", () => {
+    const en = (c: string) => JSON.stringify(run(c, ctx({ locale: "en" })));
+    const all = ["help", "whoami", "ls posts", "cat x", "open x", "ask", "ask hi", "theme", "theme dark", "sudo", "rm", "hack"].map(en).join(" ");
+    expect(all).not.toMatch(/[áéíóúñ¿¡]|\b(uso|abriendo|tema|comando|proyecto|permiso)\b/i);
+    expect(en("ask")).toContain("usage: ask <question>");
+  });
+
   it("open navega y cierra la terminal", () => {
     const c = ctx();
     run("open evervc-dev", c);

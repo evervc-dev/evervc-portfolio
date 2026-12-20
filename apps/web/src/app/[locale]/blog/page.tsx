@@ -46,7 +46,7 @@ export default async function BlogPage({ params, searchParams }: Props) {
           <>
             {posts.items.map((p) => <div key={p.slug} className="col-span-4 md:col-span-4 lg:col-span-4"><PostCard post={p} /></div>)}
             {posts.totalPages > 1 && (
-              <nav aria-label="Paginación" className="col-span-full mt-8 flex items-center justify-center gap-3">
+              <nav aria-label={t("pagination")} className="col-span-full mt-8 flex items-center justify-center gap-3">
                 {current > 0 && <Link href={qs(current - 1)} className={buttonStyles({ variant: "secondary", size: "sm" })}><ChevronLeft className="h-4 w-4" aria-hidden="true" />{t("prev")}</Link>}
                 <span className="font-mono text-xs text-muted">{t("page", { page: current + 1, total: posts.totalPages })}</span>
                 {current + 1 < posts.totalPages && <Link href={qs(current + 1)} className={buttonStyles({ variant: "secondary", size: "sm" })}>{t("next")}<ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>}

@@ -108,8 +108,8 @@ export function PostEditor({ id }: { id: string | null }) {
       if (action === "translate") {
         const es = source.data ?? all.data?.find((p) => p.translationKey === draft.translationKey && p.locale === "es");
         if (!es) throw new Error("No encuentro el artículo original en español");
-        const { title, excerpt, seoDescription, contentMd } = es;
-        return { action, data: await adminFetch<unknown>("/admin/ai/translate", { method: "POST", body: json({ title, excerpt, seoDescription, contentMd }) }) };
+        const { title, excerpt, seoDescription, contentMd, tags } = es;
+        return { action, data: await adminFetch<unknown>("/admin/ai/translate", { method: "POST", body: json({ title, excerpt, seoDescription, contentMd, tags }) }) };
       }
       if (draft.contentMd.trim().length < 50) throw new Error("Escribe un poco más antes de pedir ayuda a la IA");
       const r = await adminFetch<unknown>(`/admin/ai/${action}`, { method: "POST", body: json({ title: draft.title, markdown: draft.contentMd }) });
@@ -125,7 +125,8 @@ export function PostEditor({ id }: { id: string | null }) {
       } else if (action === "review") {
         setReview((data as { markdown: string }).markdown);
       } else {
-        setDraft((x) => ({ ...x, ...(data as Pick<Draft, "title" | "excerpt" | "seoDescription" | "contentMd">) })); setDirty(true); setErrors({});
+        const d = data as Pick<Draft, "title" | "excerpt" | "seoDescription" | "contentMd"> & { tags: string[] };
+        setDraft((x) => ({ ...x, ...d, tags: d.tags.join(", ") })); setDirty(true); setErrors({});
         toast.success("Traducido. El código quedó intacto; revisa el texto antes de publicar.");
       }
     },

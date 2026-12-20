@@ -4,6 +4,7 @@ import com.evervc.devfolio.shared.web.BadRequestException;
 import com.evervc.devfolio.translation.TextTranslator;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
@@ -17,7 +18,10 @@ public class CopilotService {
     public record TagSuggestion(List<String> tags, List<String> alternativeTitles) {}
 
     public record Article(@NotBlank(message = "El artículo no tiene título") @Size(max = 200) String title,
-                          @Size(max = 400) String excerpt, @Size(max = 170) String seoDescription, @Size(max = 60_000) String contentMd) {}
+                          @Size(max = 400) String excerpt, @Size(max = 170) String seoDescription, @Size(max = 60_000) String contentMd,
+                          @Size(max = 20) List<@Size(max = 60) String> tags) {
+        public Article { tags = tags == null ? List.of() : tags; }
+    }
 
     private final ChatClient chat;
     private final TextTranslator translator;
@@ -64,12 +68,14 @@ public class CopilotService {
 
     /** Traduce un artículo entero. Todo o nada: si una parte vuelve dañada no se devuelve un artículo a medias. */
     public Article translate(Article a) {
-        List<String> parts = List.of(a.title(), nullToEmpty(a.excerpt()), nullToEmpty(a.seoDescription()), nullToEmpty(a.contentMd()));
+        List<String> parts = new ArrayList<>(List.of(a.title(), nullToEmpty(a.excerpt()), nullToEmpty(a.seoDescription()), nullToEmpty(a.contentMd())));
+        parts.addAll(a.tags());
         List<String> filled = parts.stream().filter(p -> !p.isBlank()).toList();
         Iterator<String> out = translator.toEnglish(filled).iterator();
         List<String> en = parts.stream().map(p -> p.isBlank() ? "" : out.next()).toList();
         if (en.contains(null)) throw new BadRequestException("La IA no devolvió una traducción completa. Inténtalo de nuevo.");
-        return new Article(cut(en.get(0), 200), cut(en.get(1), 400), cut(en.get(2), 170), en.get(3));
+        return new Article(cut(en.get(0), 200), cut(en.get(1), 400), cut(en.get(2), 170), en.get(3),
+                en.subList(4, en.size()).stream().map(t -> cut(t, 60)).distinct().toList());
     }
 
     private static String nullToEmpty(String s) { return s == null ? "" : s; }

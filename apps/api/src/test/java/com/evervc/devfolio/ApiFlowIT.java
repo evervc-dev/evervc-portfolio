@@ -464,9 +464,9 @@ class ApiFlowIT {
 
         // Artículo completo: el código vuelve intacto
         mvc.perform(post("/api/v1/admin/ai/translate").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Hola\",\"excerpt\":\"\",\"contentMd\":\"Usa `mvn verify`.\"}"))
+                        .content("{\"title\":\"Hola\",\"excerpt\":\"\",\"contentMd\":\"Usa `mvn verify`.\",\"tags\":[\"Seguridad\"]}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("[en] Hola")).andExpect(jsonPath("$.excerpt").value(""))
-                .andExpect(jsonPath("$.contentMd").value("[en] Usa `mvn verify`."));
+                .andExpect(jsonPath("$.contentMd").value("[en] Usa `mvn verify`.")).andExpect(jsonPath("$.tags[0]").value("[en] Seguridad"));
     }
 
     private long count(String hash) {
