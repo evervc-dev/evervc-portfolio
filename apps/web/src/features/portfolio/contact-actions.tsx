@@ -7,7 +7,8 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useUi } from "@/components/layout/ui-store";
 
 export function AskAiButton({ label }: { label: string }) {
-  const { openChat } = useUi();
+  const { ai, openChat } = useUi();
+  if (!ai) return null;
   return (
     <button type="button" onClick={() => openChat()} className={buttonStyles({ variant: "ghost", size: "lg" })}>
       <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />{label}

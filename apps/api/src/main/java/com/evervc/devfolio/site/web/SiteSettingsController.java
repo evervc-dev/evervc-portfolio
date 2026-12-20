@@ -1,5 +1,6 @@
 package com.evervc.devfolio.site.web;
 
+import com.evervc.devfolio.shared.AppProperties;
 import com.evervc.devfolio.site.application.SiteSettingsService;
 import com.evervc.devfolio.site.domain.SiteSettingsData;
 import com.evervc.devfolio.site.domain.SiteSettingsData.SectionSetting;
@@ -14,8 +15,10 @@ class SiteSettingsController {
 
     private final SiteSettingsService service;
     private final Translations translations;
+    private final boolean ai;
 
-    SiteSettingsController(SiteSettingsService service, Translations translations) {
+    SiteSettingsController(SiteSettingsService service, Translations translations, AppProperties props) {
+        this.ai = props.ai().enabled();
         this.service = service;
         this.translations = translations;
     }
@@ -29,7 +32,8 @@ class SiteSettingsController {
      */
     record PublicSite(String availableLabel, String unavailableLabel, List<SectionSetting> sections,
                       Map<String, Text> texts, String siteName, String seoTitle, String seoDescription,
-                      String footerBuilt, String sourceUrl, String privacyMd, String seasonalEffect) {}
+                      String footerBuilt, String sourceUrl, String privacyMd, String seasonalEffect,
+                      /* Hay asistente (AI_ENABLED): la web oculta el chat y lo que lo menciona si no */ boolean ai) {}
 
     record Text(String title, String subtitle) {}
 
@@ -47,7 +51,7 @@ class SiteSettingsController {
                         "blog", new Text(pick(d.blogTitle(), tr), pick(d.blogSubtitle(), tr)),
                         "contact", new Text(pick(d.contactTitle(), tr), pick(d.contactBody(), tr))),
                 d.siteName(), pick(d.seoTitle(), tr), pick(d.seoDescription(), tr), pick(d.footerBuilt(), tr), d.sourceUrl(),
-                pick(d.privacyMd(), tr), d.seasonalEffect());
+                pick(d.privacyMd(), tr), d.seasonalEffect(), ai);
     }
 
     /** Vacío → null: la web usa su texto por defecto en ese idioma. */

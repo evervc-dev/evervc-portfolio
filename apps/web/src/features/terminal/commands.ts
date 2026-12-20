@@ -6,6 +6,8 @@ export type Line = { kind: "in" | "out" | "err" | "ascii" | "link" | "row"; text
 
 export interface TerminalContext {
   locale: string;
+  /** Sin asistente, «ask» no existe. */
+  ai: boolean;
   index: SearchIndex | null;
   navigate: (href: string) => void;
   setTheme: (t: "light" | "dark") => void;
@@ -62,6 +64,8 @@ const COMMANDS = ["help", "whoami", "neofetch", "ls", "cat", "open", "stack", "a
 const usage = (c: (typeof COMMANDS)[number], question: string) =>
   ({ ls: "ls projects | ls posts", cat: "cat <slug>", open: "open <slug>", ask: `ask <${question}>`, theme: "theme dark|light", lang: "lang es|en" } as Record<string, string>)[c] ?? c;
 
+const available = (ai: boolean) => COMMANDS.filter((c) => ai || c !== "ask");
+
 /** Intérprete puro (sin React): recibe la línea y devuelve la salida. Fácil de testear. */
 export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
   const [cmd = "", ...args] = input.trim().split(/\s+/);
@@ -75,11 +79,11 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
     case "":
       return [];
     case "help":
-      return COMMANDS.map((c) => ({ kind: "row", text: usage(c, t.question), aside: t.help[c] }));
+      return available(ctx.ai).map((c) => ({ kind: "row", text: usage(c, t.question), aside: t.help[c] }));
     case "whoami":
       return [out(t.whoami)];
     case "neofetch":
-      return [{ kind: "ascii", text: LOGO, aside: INFO }];
+      return [{ kind: "ascii", text: LOGO, aside: ctx.ai ? INFO : INFO.replace(/\nai .*/, "") }];
     case "ls":
       if (arg === "projects" || arg === "proyectos") return projects.length ? projects.map((p): Line => ({ kind: "row", text: p.slug, aside: p.health.state.toLowerCase() })) : [out(`  ${t.empty}`)];
       if (arg === "posts" || arg === "blog") return posts.length ? posts.map((p) => out(`  ${p.slug}`)) : [out(`  ${t.empty}`)];
@@ -103,6 +107,7 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
       return [out(all.length ? all.join(" · ") : "java · spring boot · postgresql · docker · next.js")];
     }
     case "ask":
+      if (!ctx.ai) return [{ kind: "err", text: `${cmd}: ${t.unknown}` }];
       if (!arg) return [{ kind: "err", text: `${t.usage}: ask <${t.question}>` }];
       ctx.ask(arg);
       return [out(t.assistant)];
@@ -133,10 +138,10 @@ export function run(input: string, ctx: TerminalContext): Line[] | "clear" {
 }
 
 /** Autocompletado con Tab. */
-export function complete(input: string, index: SearchIndex | null): string {
+export function complete(input: string, index: SearchIndex | null, ai = true): string {
   const parts = input.split(" ");
   if (parts.length === 1) {
-    const m = COMMANDS.find((c) => c.startsWith(parts[0]!));
+    const m = available(ai).find((c) => c.startsWith(parts[0]!));
     return m ? m + " " : input;
   }
   const [cmd, partial = ""] = parts;

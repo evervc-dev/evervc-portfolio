@@ -5,7 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, i18nEnabled } from "@/i18n/routing";
 import { api } from "@/lib/api";
-import { DEFAULT_SOURCE_URL } from "@/lib/site";
+import { DEFAULT_SOURCE_URL, hasAi } from "@/lib/site";
 import { env } from "@/lib/env";
 import { nameParts } from "@/lib/names";
 import { Providers } from "@/components/layout/providers";
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const p = data?.profile;
   // Título y descripción: los de Ajustes del sitio; si no, del perfil (nombre + puesto); los mensajes son el respaldo.
   const title = site?.seoTitle || (p?.fullName ? `${nameParts(p.fullName).short}${p.role ? ` · ${p.role}` : ""}` : t("title"));
-  const description = site?.seoDescription || p?.bio || t("description");
+  const description = site?.seoDescription || p?.bio || t(hasAi(site) ? "description" : "descriptionNoAi");
   const siteName = site?.siteName || "evervc.dev";
   return {
     metadataBase: new URL(env.siteUrl),
@@ -63,7 +63,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={locale} suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <body>
         <NextIntlClientProvider>
-          <Providers>
+          <Providers ai={hasAi(site)}>
             <Seasonal setting={site?.seasonalEffect} />
             <Header sourceUrl={site?.sourceUrl || DEFAULT_SOURCE_URL} />
             <main id="main" tabIndex={-1} className="outline-none">{children}</main>

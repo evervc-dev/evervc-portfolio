@@ -18,10 +18,11 @@ Genera cada secreto con `openssl rand -base64 48`.
 | `APP_COOKIE_SECURE` | | `true` | Solo `false` en local por HTTP |
 | `APP_MFA_REQUIRED` | | `true` | `false` salta el código 2FA **solo en local**: la API se niega a arrancar si además `APP_COOKIE_SECURE=true`. Nunca lo definas en producción |
 | `APP_CORS_ORIGINS` | prod | `http://localhost:3000` | Orígenes permitidos, separados por coma |
-| `GEMINI_API_KEY` | **sí** | — | Clave de Google AI Studio |
+| `AI_ENABLED` | | `true` | `false` apaga toda la IA: chat, traducción automática y copiloto ([qué cambia](runbook.md#apagar-o-encender-la-ia)). Solo admite `true` o `false` |
+| `GEMINI_API_KEY` | si `AI_ENABLED=true` | — | Clave de Google AI Studio |
 | `GEMINI_CHAT_MODEL` | | `gemini-3.5-flash-lite` | Modelo de chat |
 | `GEMINI_EMBEDDING_MODEL` | | `gemini-embedding-001` | Modelo de embeddings (768 dims) |
-| `AI_CHAT_PROVIDER` / `AI_EMBEDDING_PROVIDER` | | `google-genai` | `none` desactiva la IA (tests) |
+| `AI_CHAT_PROVIDER` / `AI_EMBEDDING_PROVIDER` | | `google-genai` | Para cambiar de proveedor. Para apagar la IA usa `AI_ENABLED` |
 | `AI_CHAT_PER_MINUTE` / `AI_CHAT_PER_DAY` | | `5` / `40` | Límites por visitante |
 | `TURNSTILE_SECRET` | | vacío | Si se define, el chat exige token Turnstile |
 | `MINIO_ENDPOINT` | prod | `http://localhost:9000` | Endpoint S3 interno |

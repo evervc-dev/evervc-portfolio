@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.Duration;
 import java.util.List;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,7 @@ import reactor.core.publisher.Flux;
  * POST /api/v1/public/ai/chat → text/event-stream con eventos:
  * {@code sources} (JSON con las fuentes), {@code token} (texto incremental), {@code done} y {@code error}.
  */
+@ConditionalOnBooleanProperty("app.ai.enabled")
 @RestController
 @RequestMapping("/api/v1/public/ai")
 class ChatController {
