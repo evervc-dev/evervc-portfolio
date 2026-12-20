@@ -61,7 +61,9 @@ export async function adminFetch<T>(path: string, init: RequestInit = {}): Promi
     const body = await res.json().catch(() => null) as { detail?: string } | null;
     throw new ApiError(res.status, messageFor(res.status, body?.detail), body);
   }
-  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+  // 204 y también los 202 («aceptado, en marcha») llegan sin cuerpo: res.json() fallaría con una orden que sí se aceptó
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export const json = (data: unknown) => JSON.stringify(data);

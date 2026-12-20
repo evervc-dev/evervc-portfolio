@@ -4,16 +4,29 @@ import { useTransition } from "react";
 import { cn } from "@/lib/cn";
 import { useSwitchLocale } from "./use-switch-locale";
 
-/** Cambio de idioma discreto: muestra solo el idioma al que vas ("EN" estando en español). */
+const LOCALES = [{ id: "es", name: "Español" }, { id: "en", name: "English" }] as const;
+
+/**
+ * ES | EN con el idioma actual resaltado. Antes mostraba solo el idioma de destino ("EN" estando en español) y se leía
+ * como si fuera el actual.
+ */
 export function LocaleSwitch({ label, className }: { label: string; className?: string }) {
-  const next = useLocale() === "es" ? "en" : "es";
+  const current = useLocale();
   const switchTo = useSwitchLocale();
   const [pending, start] = useTransition();
   return (
-    <button type="button" lang={next} aria-label={`${label}: ${next === "en" ? "English" : "Español"}`} disabled={pending}
-      onClick={() => start(() => switchTo(next))}
-      className={cn("inline-flex h-10 min-w-10 items-center justify-center rounded-[var(--radius-sm)] px-2 font-mono text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg", className)}>
-      {next.toUpperCase()}
-    </button>
+    <div role="group" aria-label={label} className={cn("inline-flex h-10 items-center gap-0.5 rounded-[var(--radius-sm)] border border-line p-0.5", className)}>
+      {LOCALES.map(({ id, name }) => {
+        const active = id === current;
+        return (
+          <button key={id} type="button" lang={id} aria-label={name} aria-pressed={active} disabled={pending}
+            onClick={() => { if (!active) start(() => switchTo(id)); }}
+            className={cn("h-full min-w-8 flex-1 rounded-[calc(var(--radius-sm)-3px)] px-2 font-mono text-[13px] transition-colors",
+              active ? "cursor-default bg-surface-2 font-semibold text-fg" : "text-muted hover:text-fg")}>
+            {id.toUpperCase()}
+          </button>
+        );
+      })}
+    </div>
   );
 }
