@@ -98,7 +98,7 @@ export function Header({ sourceUrl }: { sourceUrl: string }) {
           </ul>
           <div className="mt-8 space-y-4 border-t border-line pt-6">
             <BentoGrid sourceUrl={sourceUrl} onPick={() => setOpen(false)} />
-            {i18nEnabled && <LocaleSwitch label={t("language")} className="w-full border border-line" />}
+            {i18nEnabled && <LocaleSwitch label={t("language")} className="h-12 w-full" />}
           </div>
         </nav>
       )}
