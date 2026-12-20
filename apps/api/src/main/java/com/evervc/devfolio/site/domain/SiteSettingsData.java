@@ -41,7 +41,10 @@ public record SiteSettingsData(
         AssistantTone assistantTone,
         @Size(max = 600, message = "Máximo 600 caracteres") String assistantInstructions,
 
-        @LocalizedSize(max = 20000) Map<String, String> privacyMd) {
+        @LocalizedSize(max = 20000) Map<String, String> privacyMd,
+
+        // Solo se valida el formato: los efectos existen en la web (features/seasonal) y uno desconocido no se muestra
+        @Pattern(regexp = "[a-z0-9-]{1,30}", message = "Efecto no válido") String seasonalEffect) {
 
     /** Secciones de la portada que se pueden ordenar u ocultar (Contacto va siempre al final). */
     public static final List<String> SECTION_KEYS = List.of("about", "projects", "stack", "experience", "recommendations", "blog");
@@ -54,13 +57,14 @@ public record SiteSettingsData(
         siteName = blankToNull(siteName);
         sourceUrl = blankToNull(sourceUrl);
         assistantInstructions = blankToNull(assistantInstructions);
+        seasonalEffect = blankToNull(seasonalEffect);
         assistantTone = assistantTone == null ? AssistantTone.PROFESSIONAL : assistantTone;
         sections = normalize(sections);
     }
 
     public static SiteSettingsData empty() {
         return new SiteSettingsData(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 
     /** Siempre las 6 secciones conocidas, sin repetidas, en el orden guardado y las que falten al final (visibles). */

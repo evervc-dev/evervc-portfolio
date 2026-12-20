@@ -61,4 +61,6 @@ export interface SiteSettings {
   footerBuilt: string | null;
   sourceUrl: string | null;
   privacyMd: string | null;
+  /** "auto", el id de un efecto o null = ninguno. */
+  seasonalEffect: string | null;
 }

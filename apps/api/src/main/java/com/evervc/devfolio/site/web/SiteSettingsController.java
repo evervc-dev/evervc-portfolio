@@ -29,7 +29,7 @@ class SiteSettingsController {
      */
     record PublicSite(String availableLabel, String unavailableLabel, List<SectionSetting> sections,
                       Map<String, Text> texts, String siteName, String seoTitle, String seoDescription,
-                      String footerBuilt, String sourceUrl, String privacyMd) {}
+                      String footerBuilt, String sourceUrl, String privacyMd, String seasonalEffect) {}
 
     record Text(String title, String subtitle) {}
 
@@ -47,7 +47,7 @@ class SiteSettingsController {
                         "blog", new Text(pick(d.blogTitle(), tr), pick(d.blogSubtitle(), tr)),
                         "contact", new Text(pick(d.contactTitle(), tr), pick(d.contactBody(), tr))),
                 d.siteName(), pick(d.seoTitle(), tr), pick(d.seoDescription(), tr), pick(d.footerBuilt(), tr), d.sourceUrl(),
-                pick(d.privacyMd(), tr));
+                pick(d.privacyMd(), tr), d.seasonalEffect());
     }
 
     /** Vacío → null: la web usa su texto por defecto en ese idioma. */

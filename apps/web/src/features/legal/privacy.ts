@@ -31,7 +31,7 @@ Este sitio es el portafolio personal de {name}. Para cualquier duda sobre tus da
 
 Este sitio **no usa cookies de seguimiento, analítica de terceros ni publicidad**, por eso no verás un aviso de cookies. Solo guarda en tu navegador:
 
-- tu preferencia de tema claro u oscuro (almacenamiento local);
+- tu preferencia de tema claro u oscuro y si pausaste la animación de temporada (almacenamiento local);
 - el identificador de la conversación con el asistente y si ya se contó tu visita a un artículo (almacenamiento de sesión: se borra al cerrar la pestaña).
 - si el sitio está en varios idiomas, el idioma que elegiste (una cookie de preferencia).
 
@@ -73,7 +73,7 @@ This site is the personal portfolio of {name}. For any question about your data 
 
 This site **does not use tracking cookies, third-party analytics or advertising**, which is why there is no cookie banner. It only stores in your browser:
 
-- your light or dark theme preference (local storage);
+- your light or dark theme preference and whether you paused the seasonal animation (local storage);
 - the assistant conversation identifier and whether your visit to an article was already counted (session storage: cleared when you close the tab).
 - if the site is available in several languages, the language you chose (a preference cookie).
 

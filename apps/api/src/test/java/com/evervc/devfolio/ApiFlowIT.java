@@ -304,15 +304,16 @@ class ApiFlowIT {
                 .andExpect(jsonPath("$.availableLabel").doesNotExist());
 
         mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"sourceUrl":"github.com/sin-esquema","projectsTitle":{"es":"%s"}}""".formatted("x".repeat(121))))
+                        {"seasonalEffect":"<b>","sourceUrl":"github.com/sin-esquema","projectsTitle":{"es":"%s"}}""".formatted("x".repeat(121))))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.errors.sourceUrl").exists())
+                .andExpect(jsonPath("$.errors.seasonalEffect").exists())
                 .andExpect(jsonPath("$.errors.projectsTitle").value("Máximo 120 caracteres"));
 
         mvc.perform(put("/api/v1/admin/site").cookie(session).header("X-Evervc-Admin", "1").contentType(MediaType.APPLICATION_JSON).content("""
                         {"availableLabel":{"es":"Abierto a oportunidades laborales"},"projectsTitle":{"es":"Lo que he construido"},
                          "sections":[{"key":"blog","visible":false},{"key":"projects","visible":true},{"key":"inventada","visible":true},{"key":"blog","visible":true}],
-                         "assistantTone":"FORMAL","assistantInstructions":"Menciona que busca empleo en San Salvador.","siteName":"  evervc.dev  "}"""))
+                         "assistantTone":"FORMAL","assistantInstructions":"Menciona que busca empleo en San Salvador.","siteName":"  evervc.dev  ","seasonalEffect":"auto"}"""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.siteName").value("evervc.dev"))
                 .andExpect(jsonPath("$.sections.length()").value(6))
@@ -324,6 +325,7 @@ class ApiFlowIT {
         mvc.perform(get("/api/v1/public/site?locale=en"))
                 .andExpect(jsonPath("$.availableLabel").value("Abierto a oportunidades laborales"))
                 .andExpect(jsonPath("$.texts.projects.title").value("Lo que he construido"))
+                .andExpect(jsonPath("$.seasonalEffect").value("auto"))
                 .andExpect(jsonPath("$.assistantInstructions").doesNotExist());
 
         // Volver a los valores por defecto para no afectar a otras pruebas

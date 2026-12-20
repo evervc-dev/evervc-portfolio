@@ -43,6 +43,7 @@ Pocas animaciones y todas con propósito; `prefers-reduced-motion` las desactiva
 | `.reveal` | Aparece y sube 24 px al entrar en pantalla (CSS *scroll-driven*, sin JS; sin soporte se ve estático) | Encabezados de sección, tarjetas, grupos del stack, contacto |
 | `.lift` | La tarjeta sube 4 px, el borde toma el teal y proyecta una sombra suave | Tarjetas de proyecto y blog |
 | `.cursor` | El `_` del logo parpadea | Final del titular |
+| Efecto de temporada | Nieve u otras partículas detrás del contenido, opcional ([guía](seasonal-effects.md)) | Todo el sitio salvo artículos |
 
 ## Stack: `stack.json` + íconos
 
