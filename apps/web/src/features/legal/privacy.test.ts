@@ -19,4 +19,12 @@ describe("fillPrivacy", () => {
       expect(out).toMatch(/180/);
     }
   });
+
+  it("sin IA no menciona a Google ni el chat, y nunca deja marcas internas", () => {
+    for (const l of ["es", "en"]) {
+      expect(defaultPrivacyMd(l, true)).toMatch(/Gemini/);
+      expect(defaultPrivacyMd(l, false)).not.toMatch(/Gemini|Google|\bchat\b/i);
+      for (const ai of [true, false]) expect(defaultPrivacyMd(l, ai)).not.toMatch(/\[\/?(sin-)?ia\]/);
+    }
+  });
 });

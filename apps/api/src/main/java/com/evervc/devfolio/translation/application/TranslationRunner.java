@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -27,15 +28,16 @@ public class TranslationRunner {
     static final int MAX_CHARS = 6_000;
 
     private final TranslationService service;
+    /** null = IA desactivada (AI_ENABLED=false): solo se limpia lo que ya no existe. */
     private final TextTranslator translator;
     /** De una en una: guardar varias veces seguidas no debe pedir dos veces lo mismo. */
     private final ReentrantLock lock = new ReentrantLock();
     private volatile boolean queued;
     private volatile String error;
 
-    TranslationRunner(TranslationService service, TextTranslator translator) {
+    TranslationRunner(TranslationService service, ObjectProvider<TextTranslator> translator) {
         this.service = service;
-        this.translator = translator;
+        this.translator = translator.getIfAvailable();
     }
 
     public Status status() {
@@ -61,7 +63,9 @@ public class TranslationRunner {
             queued = false;
             error = null;
             int failed = 0;
-            for (List<String> batch : batches(service.prunePending())) failed += translate(batch);
+            List<String> pending = service.prunePending();
+            if (translator == null) return;
+            for (List<String> batch : batches(pending)) failed += translate(batch);
             if (failed > 0) error = failed == 1 ? "Un texto no se pudo traducir bien" : failed + " textos no se pudieron traducir bien";
         } catch (RuntimeException ex) {
             // No se relanza: lo pendiente sigue pendiente y se reintenta con el próximo cambio o desde el panel

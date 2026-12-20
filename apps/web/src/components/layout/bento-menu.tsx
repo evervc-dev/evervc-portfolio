@@ -13,14 +13,14 @@ import { useUi } from "./ui-store";
 export function BentoGrid({ onPick, sourceUrl }: { onPick: () => void; sourceUrl: string }) {
   const t = useTranslations("nav");
   const locale = useLocale();
-  const { openChat, openCommand, openTerminal } = useUi();
+  const { ai, openChat, openCommand, openTerminal } = useUi();
   const run = (fn: () => void) => () => { onPick(); fn(); };
   const tile = "flex min-h-24 flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-line bg-surface p-3 text-center text-sm text-muted transition-colors hover:text-fg focus-visible:text-fg";
   const icon = (node: ReactNode) => <span className="text-primary [&>svg]:h-5 [&>svg]:w-5" aria-hidden="true">{node}</span>;
 
   return (
     <div aria-label={t("apps")} role="group" className="grid grid-cols-3 gap-2">
-      <button type="button" className={tile} onClick={run(() => openChat())}>{icon(<Sparkles />)}{t("assistant")}</button>
+      {ai && <button type="button" className={tile} onClick={run(() => openChat())}>{icon(<Sparkles />)}{t("assistant")}</button>}
       <button type="button" className={tile} onClick={run(openCommand)}>{icon(<Search />)}{t("search")}</button>
       <button type="button" className={tile} onClick={run(openTerminal)}>{icon(<SquareTerminal />)}Terminal</button>
       <Link href="/#contact" className={tile} onClick={onPick}>{icon(<Mail />)}{t("contact")}</Link>

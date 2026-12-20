@@ -1,6 +1,7 @@
 "use client";
 import { Settings2 } from "lucide-react";
 import { Suspense } from "react";
+import { useAi } from "@/features/admin/use-ai";
 import { PageTitle } from "@/features/admin/admin-shell";
 import { ResourceManager, type Field, type FormSection } from "@/features/admin/resource-manager";
 import { EFFECTS } from "@/features/seasonal/effects";
@@ -69,14 +70,17 @@ const FIELDS: Field[] = [
 ];
 
 export default function SiteSettingsAdmin() {
+  // Con la IA apagada su sección se oculta; lo que escribiste se conserva
+  const ai = useAi();
+  const shown = (x: string | undefined) => x !== "assistant" || ai !== false;
   // ResourceManager lee ?edit= con useSearchParams: necesita un Suspense para prerenderizar
   return (
     <>
-      <PageTitle title="Ajustes del sitio" subtitle="Textos, secciones, buscadores y asistente. Lo que dejes vacío usa el texto por defecto." />
+      <PageTitle title="Ajustes del sitio" subtitle="Textos, secciones y buscadores. Lo que dejes vacío usa el texto por defecto." />
       <Suspense>
-        <ResourceManager path="site" base="/admin" single title="Ajustes del sitio" singular="Ajustes" icon={<Settings2 />} sections={SECTIONS}
-          describe={() => ({ primary: "Ajustes del sitio", secondary: "Portada, títulos, contacto, buscadores, pie, asistente IA y privacidad" })}
-          defaults={{}} fields={FIELDS} />
+        <ResourceManager path="site" base="/admin" single title="Ajustes del sitio" singular="Ajustes" icon={<Settings2 />} sections={SECTIONS.filter((x) => shown(x.id))}
+          describe={() => ({ primary: "Ajustes del sitio", secondary: `Portada, títulos, contacto, buscadores, pie${ai === false ? "" : ", asistente IA"} y privacidad` })}
+          defaults={{}} fields={FIELDS.filter((f) => shown(f.section)).map((f) => (ai === false && f.key === "contactBody" ? { ...f, placeholder: m.contact.bodyNoAi } as Field : f))} />
       </Suspense>
     </>
   );

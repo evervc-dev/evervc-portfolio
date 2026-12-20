@@ -20,6 +20,7 @@ Tres capacidades sobre Gemini vía Spring AI ([ADR-0002](../architecture/adr/000
 | AI-FR-07 | Conversación con memoria corta (≤ 12 turnos enviados por el cliente) | `ChatRequest.history` |
 | AI-FR-08 | Copiloto: resumen SEO + meta descripción, títulos y tags sugeridos (salida estructurada) | `/admin/ai/seo`, `/tags` |
 | AI-FR-09 | Copiloto: revisión de estilo/claridad del borrador | `/admin/ai/review` |
+| AI-FR-11 | `AI_ENABLED=false` apaga toda la IA: la API arranca sin clave y sin ningún cliente del proveedor; al encenderla, el índice vacío se reconstruye solo | `AiDisabledIT` · `IndexLifecycle` |
 | AI-FR-10 | Traducción ES→EN (artículos y textos del sitio) que **no toca** código, enlaces ni marcadores; todo o nada por texto | `GeminiTranslatorTest` |
 | AI-FR-11 | Cada pregunta se audita (pregunta normalizada, nº de fuentes, si tuvo respuesta) | `ChatQuestionAsked` → `analytics` |
 

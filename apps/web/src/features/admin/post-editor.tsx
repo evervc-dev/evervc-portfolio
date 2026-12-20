@@ -17,7 +17,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
+import { CopyButton } from "@/components/ui/copy-button";
 import { adminFetch, json, type AdminPost } from "./admin-api";
+import { useAi } from "./use-ai";
 import { apiFieldErrors, focusFirstError, FormField, isHttpUrl, RequiredNote, type FieldErrors } from "./form-field";
 import "@uiw/react-md-editor/markdown-editor.css";
 
@@ -61,6 +63,7 @@ export function PostEditor({ id }: { id: string | null }) {
   const existing = useQuery({ queryKey: ["post", id], queryFn: () => adminFetch<AdminPost>(`/admin/posts/${id}`), enabled: !!id });
   // Versión en inglés ya guardada: su original está en la lista, con la misma translationKey
   const all = useQuery({ queryKey: ["posts"], queryFn: () => adminFetch<AdminPost[]>("/admin/posts"), enabled: existing.data?.locale === "en" });
+  const ai = useAi();
   const source = useQuery({ queryKey: ["post", fromId], queryFn: () => adminFetch<AdminPost>(`/admin/posts/${fromId}`), enabled: !id && !!fromId });
 
   useEffect(() => {
@@ -97,16 +100,18 @@ export function PostEditor({ id }: { id: string | null }) {
       setDirty(false);
       qc.invalidateQueries({ queryKey: ["posts"] });
       qc.setQueryData(["post", post.id], post);
-      toast.success(publish ? "Publicado. Indexando para la IA…" : "Guardado");
+      toast.success(!publish ? "Guardado" : ai ? "Publicado. Indexando para la IA…" : "Publicado");
       if (!id) router.replace(`/admin/posts/${post.id}`);
     },
     onError: (e) => { const fe = apiFieldErrors(e); setErrors(fe); toast.error(e.message); if (Object.keys(fe).length) focusFirstError(rootRef.current); },
   });
 
+  const original = source.data ?? all.data?.find((p) => p.translationKey === draft.translationKey && p.locale === "es");
+
   const copilot = useMutation({
     mutationFn: async (action: "seo" | "tags" | "review" | "translate") => {
       if (action === "translate") {
-        const es = source.data ?? all.data?.find((p) => p.translationKey === draft.translationKey && p.locale === "es");
+        const es = original;
         if (!es) throw new Error("No encuentro el artículo original en español");
         const { title, excerpt, seoDescription, contentMd, tags } = es;
         return { action, data: await adminFetch<unknown>("/admin/ai/translate", { method: "POST", body: json({ title, excerpt, seoDescription, contentMd, tags }) }) };
@@ -134,7 +139,7 @@ export function PostEditor({ id }: { id: string | null }) {
   });
 
   useEffect(() => {
-    if (loaded.current) return;
+    if (loaded.current || (fromId && ai === undefined)) return;
     const s = source.data;
     const next = existing.data ? toDraft(existing.data)
       : s ? { ...empty, locale: "en" as const, translationKey: s.translationKey, coverImageUrl: s.coverImageUrl ?? "", tags: s.tags.join(", ") }
@@ -143,9 +148,9 @@ export function PostEditor({ id }: { id: string | null }) {
     loaded.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial desde el servidor (o del original a traducir)
     setDraft(next);
-    if (!existing.data) copilot.mutate("translate");
+    if (!existing.data && ai) copilot.mutate("translate");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- una sola vez, al cargar
-  }, [existing.data, source.data]);
+  }, [existing.data, source.data, ai]);
 
   const upload = async (file: File, target: "content" | "cover") => {
     setUploading(true);
@@ -208,7 +213,8 @@ export function PostEditor({ id }: { id: string | null }) {
         </div>
 
         <aside className="space-y-4">
-          <section className="card space-y-4 p-5">
+          {draft.locale === "en" && original && <SpanishOriginal post={original} open={ai === false} />}
+          {ai && <section className="card space-y-4 p-5">
             <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />Copiloto IA</h2>
             <div className="grid grid-cols-2 gap-2">
               <CopilotButton icon={<SearchCheck />} label="SEO" hint="Resumen + meta-descripción" busy={copilot.isPending && copilot.variables === "seo"} onClick={() => copilot.mutate("seo")} />
@@ -222,7 +228,7 @@ export function PostEditor({ id }: { id: string | null }) {
                 <ul className="space-y-1">{suggestions.alternativeTitles.map((t) => <li key={t}><button type="button" onClick={() => set("title", t)} className="text-left hover:text-primary"><Wand2 className="mr-1.5 inline h-3 w-3" aria-hidden="true" />{t}</button></li>)}</ul>
               </div>
             )}
-          </section>
+          </section>}
 
           <section className="card space-y-4 p-5">
             <h2 className="font-semibold">Publicación</h2>
@@ -261,6 +267,21 @@ export function PostEditor({ id }: { id: string | null }) {
         <div className="prose prose-sm max-w-none dark:prose-invert"><ReactMarkdown rehypePlugins={[rehypeSanitize]}>{review ?? ""}</ReactMarkdown></div>
       </Modal>
     </div>
+  );
+}
+
+/** El artículo en español junto al editor: para traducir a mano o comprobar lo que hizo la IA. */
+function SpanishOriginal({ post, open }: { post: AdminPost; open: boolean }) {
+  return (
+    <details className="card p-5" open={open}>
+      <summary className="cursor-pointer font-semibold">Original en español</summary>
+      <div lang="es" className="mt-4 max-h-[60vh] space-y-3 overflow-y-auto text-sm leading-relaxed">
+        <p className="font-medium">{post.title}</p>
+        {post.excerpt && <p className="text-muted">{post.excerpt}</p>}
+        <pre className="whitespace-pre-wrap break-words border-t border-line pt-3 font-mono text-xs leading-relaxed">{post.contentMd}</pre>
+      </div>
+      <CopyButton text={post.contentMd} label="Copiar el texto en español" className="mt-3 h-9 w-9" />
+    </details>
   );
 }
 

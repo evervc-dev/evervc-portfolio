@@ -12,7 +12,7 @@ public final class TestProps {
                         false, 60, "salt", null, null, true),
                 new AppProperties.Cors(List.of("http://localhost:3000")),
                 new AppProperties.Storage("http://localhost:9000", "a", "b", "bucket", "http://localhost:9000"),
-                new AppProperties.Ai(2, 5, 4, 0.5, ""),
+                new AppProperties.Ai(true, 2, 5, 4, 0.5, ""),
                 new AppProperties.Web("", ""));
     }
 }

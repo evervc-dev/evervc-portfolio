@@ -1,7 +1,8 @@
 {
   "meta": {
     "title": "Ever · Backend & Cloud Developer",
-    "description": "Ever's portfolio and tech blog: secure Spring APIs, self-hosted infrastructure and an AI assistant that answers questions about his work."
+    "description": "Ever's portfolio and tech blog: secure Spring APIs, self-hosted infrastructure and an AI assistant that answers questions about his work.",
+    "descriptionNoAi": "Ever's portfolio and tech blog: secure Spring APIs and self-hosted infrastructure."
   },
   "nav": {
     "projects": "Projects",
@@ -151,7 +152,8 @@
     "react": "What did you think?",
     "undoReaction": "Remove “{label}”",
     "shareHint": "Share or copy the link",
-    "pagination": "Pagination"
+    "pagination": "Pagination",
+    "emptyBodyNoAi": "The first one is in the oven. Meanwhile, take a look at my projects."
   },
   "contact": {
     "eyebrow": "Contact",
@@ -159,7 +161,8 @@
     "body": "Email me, or ask my AI assistant first: it knows my projects and posts.",
     "email": "Email me",
     "copy": "Copy email",
-    "copied": "Email copied"
+    "copied": "Email copied",
+    "bodyNoAi": "Tell me what you need: a role, a project or a collaboration."
   },
   "chat": {
     "open": "Open AI assistant",
@@ -200,7 +203,9 @@
     "terminal": "Open terminal mode",
     "cv": "Download CV",
     "empty": "No results. Press Enter to ask the AI.",
-    "hint": "Navigate with ↑ ↓ · Enter to open · Esc to close"
+    "hint": "Navigate with ↑ ↓ · Enter to open · Esc to close",
+    "emptyNoAi": "No results. Try another word.",
+    "placeholderNoAi": "Search pages, projects, posts…"
   },
   "terminal": {
     "welcome": "Welcome to evervc.dev — type 'help' to see the commands.",

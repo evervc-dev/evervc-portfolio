@@ -14,6 +14,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminFetch, json, type AdminPost, type PostStatus } from "@/features/admin/admin-api";
 import { i18nEnabled } from "@/i18n/routing";
+import { useAi } from "@/features/admin/use-ai";
 import { PageTitle } from "@/features/admin/admin-shell";
 
 const tone = { DRAFT: "neutral", PUBLISHED: "success", ARCHIVED: "warning" } as const;
@@ -22,6 +23,7 @@ const label = { DRAFT: "Borrador", PUBLISHED: "Publicado", ARCHIVED: "Archivado"
 export default function PostsPage() {
   const qc = useQueryClient();
   const router = useRouter();
+  const ai = useAi();
   const [filter, setFilter] = useState<"ALL" | PostStatus>("ALL");
   const [toDelete, setToDelete] = useState<AdminPost | null>(null);
   const posts = useQuery({ queryKey: ["posts"], queryFn: () => adminFetch<AdminPost[]>("/admin/posts") });
@@ -44,7 +46,7 @@ export default function PostsPage() {
 
   return (
     <>
-      <PageTitle title="Artículos" subtitle="Al publicar, el artículo se indexa para el asistente y se revalida la web."
+      <PageTitle title="Artículos" subtitle={ai === false ? "Al publicar, la web se actualiza sola." : "Al publicar, el artículo se indexa para el asistente y la web se actualiza sola."}
         action={<Link href="/admin/posts/new" className={buttonStyles({ variant: "primary" })}><FilePlus2 className="h-4 w-4" aria-hidden="true" />Nuevo artículo</Link>} />
       <Segmented label="Estado" value={filter} onChange={setFilter} className="mb-6"
         options={[{ value: "ALL", label: "Todos" }, { value: "DRAFT", label: "Borradores" }, { value: "PUBLISHED", label: "Publicados" }, { value: "ARCHIVED", label: "Archivados" }]} />
@@ -52,7 +54,7 @@ export default function PostsPage() {
       {posts.isPending ? (
         <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
       ) : shown.length === 0 ? (
-        <EmptyState icon={<FilePlus2 />} title="No hay artículos aquí" body={`Escribe el primero: el copiloto te ayuda con el SEO, las etiquetas${i18nEnabled ? " y la traducción" : " y la revisión"}.`}
+        <EmptyState icon={<FilePlus2 />} title="No hay artículos aquí" body={ai === false ? "Escribe el primero." : `Escribe el primero: el copiloto te ayuda con el SEO, las etiquetas${i18nEnabled ? " y la traducción" : " y la revisión"}.`}
           action={<Link href="/admin/posts/new" className={buttonStyles({ variant: "secondary" })}>Escribir artículo</Link>} />
       ) : (
         <ul className="card divide-y divide-line">
@@ -74,7 +76,7 @@ export default function PostsPage() {
                   : p.status === "DRAFT"
                     ? [{ label: "Publicar", icon: <Rocket className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "PUBLISHED" }) }]
                     : [{ label: "Volver a borrador", icon: <Undo2 className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "DRAFT" }) }]),
-                ...(i18nEnabled && p.locale === "es" ? [{ label: sibling(p) ? "Abrir versión en inglés" : "Traducir al inglés", icon: <Languages className="h-4 w-4" />, onSelect: () => router.push(`/admin/posts/${sibling(p)?.id ?? `new?from=${p.id}`}`) }] : []),
+                ...(i18nEnabled && p.locale === "es" ? [{ label: sibling(p) ? "Abrir versión en inglés" : ai === false ? "Escribir en inglés" : "Traducir al inglés", icon: <Languages className="h-4 w-4" />, onSelect: () => router.push(`/admin/posts/${sibling(p)?.id ?? `new?from=${p.id}`}`) }] : []),
                 ...(p.status !== "ARCHIVED" ? [{ label: "Archivar", icon: <Archive className="h-4 w-4" />, onSelect: () => status.mutate({ id: p.id, s: "ARCHIVED" }) }] : []),
                 { label: "Eliminar", icon: <Trash2 className="h-4 w-4" />, danger: true, onSelect: () => setToDelete(p) },
               ]} trigger={(t) => (

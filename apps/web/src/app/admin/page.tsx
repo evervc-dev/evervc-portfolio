@@ -10,6 +10,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { adminFetch, type Dashboard } from "@/features/admin/admin-api";
+import { useAi } from "@/features/admin/use-ai";
 import { PageTitle } from "@/features/admin/admin-shell";
 
 export default function DashboardPage() {
@@ -21,16 +22,18 @@ export default function DashboardPage() {
     onError: (e) => toast.error(e.message),
   });
   const d = q.data;
+  const ai = useAi();
+  const asked = ai !== false || !!d?.chatsPerDay.length;
 
   return (
     <>
-      <PageTitle title="Dashboard" subtitle="Qué se lee, qué le preguntan a tu IA y quién intenta entrar."
+      <PageTitle title="Dashboard" subtitle={asked ? "Qué se lee, qué le preguntan a tu IA y quién intenta entrar." : "Qué se lee y quién intenta entrar."}
         action={
           <div className="flex flex-wrap items-center gap-3">
             <Segmented label="Periodo" size="sm" value={days} onChange={setDays} options={[{ value: "7", label: "7 días" }, { value: "30", label: "30 días" }, { value: "90", label: "90 días" }]} />
-            <Tooltip content="Regenera todos los embeddings (útil si cambias de modelo)" side="bottom">
+            {ai && <Tooltip content="Regenera todos los embeddings (útil si cambias de modelo)" side="bottom">
               <Button variant="secondary" size="sm" onClick={() => reindex.mutate()} disabled={reindex.isPending}><RefreshCcw className="h-4 w-4" aria-hidden="true" />Re-indexar IA</Button>
-            </Tooltip>
+            </Tooltip>}
           </div>
         } />
 
@@ -41,9 +44,9 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <Panel title="Preguntas al asistente por día">
+        {asked && <Panel title="Preguntas al asistente por día">
           {q.isPending ? <Skeleton className="h-40 w-full" /> : d?.chatsPerDay.length ? <Bars data={d.chatsPerDay} /> : <Empty />}
-        </Panel>
+        </Panel>}
         <Panel title="Artículos más leídos">
           {q.isPending ? <Rows /> : d?.topPosts.length ? (
             <ol className="space-y-2">{d.topPosts.map((p, i) => (
@@ -55,7 +58,7 @@ export default function DashboardPage() {
             </ol>
           ) : <Empty />}
         </Panel>
-        <Panel title="Preguntas frecuentes a la IA" hint="Ideas de artículos: lo que tus visitantes quieren saber">
+        {asked && <Panel title="Preguntas frecuentes a la IA" hint="Ideas de artículos: lo que tus visitantes quieren saber">
           {q.isPending ? <Rows /> : d?.topQuestions.length ? (
             <ul className="space-y-2">{d.topQuestions.map((x) => (
               <li key={x.question} className="flex items-start gap-3 text-sm">
@@ -65,12 +68,12 @@ export default function DashboardPage() {
               </li>))}
             </ul>
           ) : <Empty />}
-        </Panel>
-        <Panel title="Sin respuesta en tu contenido" hint="El RAG no encontró fuentes: candidatos para escribir">
+        </Panel>}
+        {asked && <Panel title="Sin respuesta en tu contenido" hint="El RAG no encontró fuentes: candidatos para escribir">
           {q.isPending ? <Rows /> : d?.unanswered.length ? (
             <ul className="space-y-2">{d.unanswered.map((x) => <li key={x.question} className="flex gap-3 text-sm"><span className="flex-1">{x.question}</span><span className="font-mono text-xs text-muted">×{x.times}</span></li>)}</ul>
           ) : <Empty />}
-        </Panel>
+        </Panel>}
       </div>
 
       <Panel title="Auditoría de acceso al panel" className="mt-6">

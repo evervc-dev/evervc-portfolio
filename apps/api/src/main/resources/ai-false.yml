@@ -1,0 +1,21 @@
+# AI_ENABLED=false: no se crea ningún cliente de IA, así que nada sale hacia Google y GEMINI_API_KEY sobra.
+app:
+  ai:
+    enabled: false
+spring:
+  autoconfigure:
+    exclude:
+      # Esta lista reemplaza a la de application.yml: hay que repetir la suya
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+      # Con el proveedor en none, Spring AI aún crea esta conexión y exige la clave: la API no arrancaría
+      - org.springframework.ai.model.google.genai.autoconfigure.embedding.GoogleGenAiEmbeddingConnectionAutoConfiguration
+  ai:
+    model:
+      chat: none
+      embedding:
+        text: none
+    chat:
+      client:
+        enabled: false
+    vectorstore:
+      type: none

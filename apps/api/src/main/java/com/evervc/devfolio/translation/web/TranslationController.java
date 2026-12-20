@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/admin/translations")
 class TranslationController {
 
-    record Overview(boolean running, String error, List<TranslationService.Item> items) {}
+    /** {@code auto}: la IA traduce lo pendiente; si no, se escribe a mano. */
+    record Overview(boolean auto, boolean running, String error, List<TranslationService.Item> items) {}
     record EditRequest(@NotBlank(message = "Escribe la traducción") @Size(max = 40_000, message = "Máximo 40 000 caracteres") String text) {}
 
     private final TranslationService service;
@@ -28,7 +29,7 @@ class TranslationController {
     Overview list() {
         // El estado primero: si termina entre medias, la interfaz vuelve a preguntar en vez de quedarse con datos a medias
         TranslationRunner.Status s = runner.status();
-        return new Overview(s.running(), s.error(), service.items());
+        return new Overview(service.auto(), s.running(), s.error(), service.items());
     }
 
     @PostMapping("/run") @ResponseStatus(HttpStatus.ACCEPTED)

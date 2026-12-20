@@ -7,10 +7,12 @@ import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
 /** Asistencia IA para el editor del admin. Respuestas estructuradas (records) salvo la revisión. */
+@ConditionalOnBooleanProperty("app.ai.enabled")
 @Service
 public class CopilotService {
 

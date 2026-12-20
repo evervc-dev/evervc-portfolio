@@ -21,18 +21,18 @@ Este sitio es el portafolio personal de {name}. Para cualquier duda sobre tus da
 
 **Recomendaciones por invitación.** Si recibiste un enlace para escribir una recomendación: tu nombre, cargo, organización, cómo nos conocemos, el texto y, si lo das, tu perfil de LinkedIn. Se publican solo con tu consentimiento y después de revisarlas. Tu correo **nunca se publica**: solo sirve para contactarte sobre la recomendación. Puedes pedir que se retire en cualquier momento.
 
-**Asistente de IA.** Las preguntas que escribes en el chat se envían a Google (Gemini) para generar la respuesta. Las preguntas se guardan 180 días, sin datos que te identifiquen, para saber qué interesa y mejorar el portafolio. Te recomiendo no escribir datos personales en el chat.
+[ia]**Asistente de IA.** Las preguntas que escribes en el chat se envían a Google (Gemini) para generar la respuesta. Las preguntas se guardan 180 días, sin datos que te identifiquen, para saber qué interesa y mejorar el portafolio. Te recomiendo no escribir datos personales en el chat.[/ia][sin-ia]**Asistente de IA.** Está desactivado. Las preguntas que se hicieron mientras funcionaba se borran al cumplir 180 días.[/sin-ia]
 
 **Visitas y reacciones del blog.** Se cuentan con un identificador anónimo: una huella irreversible de la IP y el navegador que cambia cada día. No permite saber quién eres ni seguirte de un día a otro, y la IP no se guarda.
 
-**Protección contra abusos.** Los formularios y el chat usan Cloudflare Turnstile para comprobar que eres una persona, y límites de uso con el mismo identificador anónimo diario.
+**Protección contra abusos.** Los formularios[ia] y el chat[/ia] usan Cloudflare Turnstile para comprobar que eres una persona, y límites de uso con el mismo identificador anónimo diario.
 
 ## Cookies y almacenamiento en tu navegador
 
 Este sitio **no usa cookies de seguimiento, analítica de terceros ni publicidad**, por eso no verás un aviso de cookies. Solo guarda en tu navegador:
 
 - tu preferencia de tema claro u oscuro y si pausaste la animación de temporada (almacenamiento local);
-- el identificador de la conversación con el asistente y si ya se contó tu visita a un artículo (almacenamiento de sesión: se borra al cerrar la pestaña).
+- [ia]el identificador de la conversación con el asistente y [/ia]si ya se contó tu visita a un artículo (almacenamiento de sesión: se borra al cerrar la pestaña).
 - si el sitio está en varios idiomas, el idioma que elegiste (una cookie de preferencia).
 
 Cloudflare, que protege y entrega el sitio, puede usar cookies técnicas de seguridad necesarias para su funcionamiento.
@@ -42,8 +42,8 @@ Cloudflare, que protege y entrega el sitio, puede usar cookies técnicas de segu
 Tus datos no se venden ni se ceden. El sitio está autoalojado en un servidor propio y usa estos proveedores:
 
 - **Cloudflare**: red, seguridad (Turnstile) y copias de seguridad, que se conservan 30 días.
-- **Google (Gemini)**: genera las respuestas del asistente a partir de tus preguntas y traduce al inglés los textos publicados, incluidas las recomendaciones.
-
+[ia]- **Google (Gemini)**: genera las respuestas del asistente a partir de tus preguntas y traduce al inglés los textos publicados, incluidas las recomendaciones.
+[/ia]
 ## Tus derechos
 
 Puedes pedir ver, corregir o borrar tus datos, o retirar una recomendación, escribiendo a {email}.
@@ -63,18 +63,18 @@ This site is the personal portfolio of {name}. For any question about your data 
 
 **Recommendations by invitation.** If you received a link to write a recommendation: your name, title, organization, how we know each other, the text and, if you provide it, your LinkedIn profile. It is published only with your consent and after review. Your email is **never published**: it is only used to contact you about the recommendation. You can ask for it to be removed at any time.
 
-**AI assistant.** The questions you type in the chat are sent to Google (Gemini) to generate the answer. Questions are kept for 180 days, without data that identifies you, to learn what people are interested in. Please don't type personal data in the chat.
+[ia]**AI assistant.** The questions you type in the chat are sent to Google (Gemini) to generate the answer. Questions are kept for 180 days, without data that identifies you, to learn what people are interested in. Please don't type personal data in the chat.[/ia][sin-ia]**AI assistant.** It is turned off. Questions asked while it was running are deleted after 180 days.[/sin-ia]
 
 **Blog views and reactions.** They are counted with an anonymous identifier: an irreversible fingerprint of the IP and browser that changes every day. It cannot tell who you are or follow you from one day to the next, and the IP is not stored.
 
-**Abuse protection.** Forms and the chat use Cloudflare Turnstile to check that you are a person, plus usage limits based on the same daily anonymous identifier.
+**Abuse protection.** Forms[ia] and the chat[/ia] use Cloudflare Turnstile to check that you are a person, plus usage limits based on the same daily anonymous identifier.
 
 ## Cookies and browser storage
 
 This site **does not use tracking cookies, third-party analytics or advertising**, which is why there is no cookie banner. It only stores in your browser:
 
 - your light or dark theme preference and whether you paused the seasonal animation (local storage);
-- the assistant conversation identifier and whether your visit to an article was already counted (session storage: cleared when you close the tab).
+- [ia]the assistant conversation identifier and [/ia]whether your visit to an article was already counted (session storage: cleared when you close the tab).
 - if the site is available in several languages, the language you chose (a preference cookie).
 
 Cloudflare, which protects and delivers the site, may use technical security cookies required for it to work.
@@ -84,8 +84,8 @@ Cloudflare, which protects and delivers the site, may use technical security coo
 Your data is not sold or transferred. The site is self-hosted on its own server and uses these providers:
 
 - **Cloudflare**: network, security (Turnstile) and backups, kept for 30 days.
-- **Google (Gemini)**: generates the assistant's answers from your questions and translates the published texts into English, including recommendations.
-
+[ia]- **Google (Gemini)**: generates the assistant's answers from your questions and translates the published texts into English, including recommendations.
+[/ia]
 ## Your rights
 
 You can ask to see, correct or delete your data, or to remove a recommendation, by writing to {email}.
@@ -95,4 +95,8 @@ You can ask to see, correct or delete your data, or to remove a recommendation, 
 If the way data is handled changes, this page will be updated.
 `;
 
-export const defaultPrivacyMd = (locale: string) => (locale === "en" ? EN : ES);
+/** Partes [ia]…[/ia] y [sin-ia]…[/sin-ia]: el aviso solo cuenta lo que ocurre de verdad (AI_ENABLED). */
+export function defaultPrivacyMd(locale: string, ai = true): string {
+  const [keep, drop] = ai ? ["ia", "sin-ia"] : ["sin-ia", "ia"];
+  return (locale === "en" ? EN : ES).replace(new RegExp(`\\[${drop}\\][\\s\\S]*?\\[/${drop}\\]`, "g"), "").replaceAll(`[${keep}]`, "").replaceAll(`[/${keep}]`, "");
+}

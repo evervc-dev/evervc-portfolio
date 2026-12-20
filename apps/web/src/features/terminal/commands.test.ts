@@ -1,7 +1,7 @@
 import { complete, run, type TerminalContext } from "./commands";
 
 const ctx = (over: Partial<TerminalContext> = {}): TerminalContext => ({
-  locale: "es",
+  locale: "es", ai: true,
   index: {
     projects: [{ slug: "evervc-dev", title: "evervc.dev", summary: "Portafolio", techStack: ["Java", "Next.js"], coverImageUrl: null, category: "x", featured: true, repoUrl: null, liveUrl: null, health: { state: "UP", latencyMs: 10, checkedAt: null } }],
     posts: [],
@@ -43,6 +43,15 @@ describe("terminal", () => {
     const c = ctx();
     run("ask qué es pgvector", c);
     expect(c.ask).toHaveBeenCalledWith("qué es pgvector");
+  });
+
+  it("sin IA, «ask» no existe", () => {
+    const c = ctx({ ai: false });
+    expect(JSON.stringify(run("help", c))).not.toContain("ask");
+    expect(run("ask hola", c)[0]).toMatchObject({ kind: "err" });
+    expect(c.ask).not.toHaveBeenCalled();
+    expect(complete("as", null, false)).toBe("as");
+    expect(JSON.stringify(run("neofetch", c))).not.toContain("spring-ai");
   });
 
   it("autocompleta comandos y slugs", () => {

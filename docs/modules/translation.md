@@ -12,6 +12,7 @@ Inglés generado con IA a partir del contenido en español. Decisión: [ADR-0012
 | TRAD-FR-02 | Si el español cambia no se sirve la traducción anterior; sin traducción se muestra el español | `ApiFlowIT` |
 | TRAD-FR-03 | El dueño corrige una traducción o pide otra; lo generado nunca pisa una corrección | `ApiFlowIT` |
 | TRAD-FR-04 | La cita de una recomendación no se reescribe (422) y la web indica que está traducida | `ApiFlowIT` |
+| TRAD-FR-07 | Sin IA (`AI_ENABLED=false`) lo pendiente se escribe a mano, también las recomendaciones; pedir una traducción da 409 | `AiDisabledIT` |
 | TRAD-FR-05 | Al borrar un texto se borra su traducción | `ApiFlowIT` |
 | TRAD-FR-06 | Código, enlaces y `{name}`/`{email}` vuelven intactos o la traducción se descarta | `GeminiTranslatorTest` |
 
@@ -19,7 +20,7 @@ Inglés generado con IA a partir del contenido en español. Decisión: [ADR-0012
 
 | Método | Ruta | Notas |
 |---|---|---|
-| GET | `/api/v1/admin/translations` | `{running, error, items:[{id, group, label, source, text, edited, locked}]}`; `text` null = pendiente |
+| GET | `/api/v1/admin/translations` | `{auto, running, error, items:[{id, group, label, source, text, edited, authored}]}`; `text` null = pendiente; `auto` false = sin IA; `authored` = palabras de otra persona |
 | POST | `/api/v1/admin/translations/run` | 202: traduce lo pendiente |
 | PUT | `/api/v1/admin/translations/{id}` | `{text}` corrige a mano |
 | POST | `/api/v1/admin/translations/{id}/redo` | 202: descarta y vuelve a traducir |

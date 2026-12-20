@@ -20,3 +20,6 @@ export function sectionOrder(sections: SiteSettings["sections"] | undefined): Se
   for (const k of SECTION_KEYS) if (!seen.has(k)) out.push(k);
   return out;
 }
+
+/** ¿Hay asistente? Solo se oculta si la API lo dice: con la API caída o de una versión anterior se asume que sí. */
+export const hasAi = (site: { ai?: boolean } | null | undefined) => site?.ai !== false;

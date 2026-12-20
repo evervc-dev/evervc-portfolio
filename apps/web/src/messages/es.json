@@ -1,7 +1,8 @@
 {
   "meta": {
     "title": "Ever · Backend & Cloud Developer",
-    "description": "Portafolio y blog técnico de Ever: APIs seguras con Spring, infraestructura self-hosted y un asistente IA que responde sobre su experiencia."
+    "description": "Portafolio y blog técnico de Ever: APIs seguras con Spring, infraestructura self-hosted y un asistente IA que responde sobre su experiencia.",
+    "descriptionNoAi": "Portafolio y blog técnico de Ever: APIs seguras con Spring e infraestructura self-hosted."
   },
   "nav": {
     "projects": "Proyectos",
@@ -151,7 +152,8 @@
     "react": "¿Qué te pareció?",
     "undoReaction": "Quitar «{label}»",
     "shareHint": "Compartir o copiar el enlace",
-    "pagination": "Paginación"
+    "pagination": "Paginación",
+    "emptyBodyNoAi": "El primero está en el horno. Mientras tanto, puedes ver mis proyectos."
   },
   "contact": {
     "eyebrow": "Contacto",
@@ -159,7 +161,8 @@
     "body": "Escríbeme o pregúntale primero a mi asistente IA: conoce mis proyectos y artículos.",
     "email": "Escríbeme",
     "copy": "Copiar correo",
-    "copied": "Correo copiado"
+    "copied": "Correo copiado",
+    "bodyNoAi": "Cuéntame qué necesitas: un puesto, un proyecto o una colaboración."
   },
   "chat": {
     "open": "Abrir asistente IA",
@@ -200,7 +203,9 @@
     "terminal": "Abrir modo terminal",
     "cv": "Descargar CV",
     "empty": "Sin resultados. Pulsa Enter para preguntarle a la IA.",
-    "hint": "Navega con ↑ ↓ · Enter para abrir · Esc para cerrar"
+    "hint": "Navega con ↑ ↓ · Enter para abrir · Esc para cerrar",
+    "emptyNoAi": "Sin resultados. Prueba con otra palabra.",
+    "placeholderNoAi": "Busca páginas, proyectos, artículos…"
   },
   "terminal": {
     "welcome": "Bienvenido a evervc.dev — escribe 'help' para ver los comandos.",
